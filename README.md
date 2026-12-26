@@ -14,6 +14,7 @@ The repository holds three add-ons:
 | ![Movies](skin.home.minimal/resources/screenshot-03.jpg) | ![Sort panel](skin.home.minimal/resources/screenshot-04.jpg) |
 | ![Seasons of a show](skin.home.minimal/resources/screenshot-05.jpg) | ![Episodes of a season](skin.home.minimal/resources/screenshot-06.jpg) |
 | ![Genres](skin.home.minimal/resources/screenshot-07.jpg) | ![Page of a film](skin.home.minimal/resources/screenshot-08.jpg) |
+| ![Settings of the skin](skin.home.minimal/resources/screenshot-09.jpg) | |
 
 The films and shows in the pictures are made up.
 
@@ -44,6 +45,44 @@ The first time it runs, the helper changes four Kodi settings:
 
 It sets each of them once. Change them back in Kodi's settings if you like; the skin works either way. The home screen always opens the page. If Kodi crashes before its first normal exit, they are set one more time at the next start. The settings stay as they are when you remove the add-ons.
 
+You can turn this off, or put the four settings back to Kodi's own, under "Kodi settings" on the settings page of the skin.
+
+## Home screen
+
+The home screen has up to eight rows and shows one at a time. A row with nothing in it is left out.
+
+| Row | What is in it |
+|---|---|
+| Continue watching | what you have begun, and the next episode of every show you follow ("S2 E5 · Up next"), last watched first. Every show is there once. Specials are only there when you have begun one |
+| Recently added TV Shows, Recently added Movies | the newest |
+| Favourites | the films, shows and episodes among Kodi's favourites. Other favourites are left out |
+| Unwatched movies | a choice of films you have not begun; another one every day |
+| Watch again | films and shows you have seen; another choice every day |
+| Two genre rows, such as "Drama movies" | films of the two genres that have the most. Off at first |
+
+## Settings of the skin
+
+Open Settings and go up to "Home Minimal settings", or use Kodi's own way: Settings, Interface, Skin, "Configure skin".
+
+- **Home rows**: turn each row on or off, and move it with the arrows
+- **General**: next episodes in Continue watching, going round at the ends of the home screen, slide animations, scrolling of long texts, touch mode
+- **Accent colour**: red, blue, green, purple or amber, for buttons, progress bars and marks. The focus stays white. Kodi's own setting "Colours" is the same thing
+- **Kodi settings**: see above
+- **On screen display**: closing the playback controls by themselves
+- **About**: the versions of the skin and the helper
+
+Everything works at once, without a restart. Kodi loads the skin again for another colour, which takes a moment.
+
+## Search
+
+Search, at the top of the menu, shows Movies, TV Shows, Episodes and People in rows while you type. Pick letters on the row under the query field (Up from there and OK opens Kodi's keyboard instead). A group with nothing in it is left out.
+
+- Case and accents do not count. Every word has to be found; words that begin a word of a title come first. One letter only matches the beginning of words.
+- Films and shows are matched by title and original title, episodes by their title, people by name (actors of films and shows, directors of films and episodes; the cast of single episodes is not read).
+- OK on a person shows their films and shows.
+- A search is remembered once you open one of its results, not while you type. The empty page shows the last eight, and can clear them.
+- A row holds the best 30 matches. The Play key and the context menu do nothing on the search page; open the page of the title first.
+
 ## Remote and keyboard
 
 | Key | What it does |
@@ -56,7 +95,7 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 | Right or OK, on the letters | back to the posters |
 | Left or Back, on the letters | opens the menu |
 | Right or Back, in the menu | closes the menu |
-| Up and Down, on the home screen | the next or previous row, round and round |
+| Up and Down, on the home screen | the next or previous row, round and round. The settings of the skin can turn that off |
 | Right, on the home screen | the next poster. After the last one the row goes on with the first. A row of six or fewer posters does not move; there the focus goes back to the first |
 | Back, on the home screen | opens the menu, from any poster |
 | Up, from the top row of Movies or TV Shows | the Sort button. "Genre" in its list shows a card for every genre |
@@ -86,6 +125,9 @@ Without the helper there are Kodi's own dialogs for audio and subtitles, and no 
 - A genre always opens in the order Title, A to Z.
 - A genre card shows a picture from the newest film or show in it that no other card uses. Without the helper it is plain.
 - The rows of the home screen load one after the other, so right after the start Up and Down can take a second or two to work.
+- A row of the home screen takes note of a favourite that was changed elsewhere within a few seconds. A resume point that was only reset, in Kodi's context menu, shows after the next change to the library.
+- When a film is marked as watched in Kodi's context menu on the home screen, or a scan of the library ends there, Kodi itself loads all rows again, about two at a time. The helper cannot prevent that. See the next points for what it means with some versions of Python.
+- The rows and colours of the settings page need the helper. Without it the home screen has its first three rows as Kodi has them.
 - On the home screen, Left on the first poster opens the menu. If you got there by going past the last one, that takes up to a second; before that, Left goes back to the last poster.
 - While Right is held down on the home screen, a row can skip a little when it starts over. Without the helper, a row stops at its end and jumps back to the first poster.
 - Where Kodi uses Python 3.12.0 to 3.12.6, such as on Ubuntu 24.04, a fault in Python can crash Kodi when several add-ons run at the same moment. The helper avoids that for its own rows; it cannot for other add-ons. Kodi's own builds use Python 3.11, which does not have the fault.

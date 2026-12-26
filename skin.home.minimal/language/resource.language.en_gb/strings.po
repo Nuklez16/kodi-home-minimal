@@ -623,7 +623,7 @@ msgstr ""
 
 #: /xml/Custom_1150_Search.xml
 msgctxt "#31633"
-msgid "ABC"
+msgid "A-Z"
 msgstr ""
 
 #: /xml/Variables.xml

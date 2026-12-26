@@ -1568,52 +1568,52 @@
 							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>0</label>
+							<label>$NUMBER[0]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.0)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>1</label>
+							<label>$NUMBER[1]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.1)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>2</label>
+							<label>$NUMBER[2]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.2)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>3</label>
+							<label>$NUMBER[3]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.3)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>4</label>
+							<label>$NUMBER[4]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.4)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>5</label>
+							<label>$NUMBER[5]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.5)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>6</label>
+							<label>$NUMBER[6]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.6)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>7</label>
+							<label>$NUMBER[7]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.7)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>8</label>
+							<label>$NUMBER[8]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.8)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>
 						<item>
-							<label>9</label>
+							<label>$NUMBER[9]</label>
 							<onclick>NotifyAll(plugin.video.homeminimal,search.key.9)</onclick>
 							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
 						</item>

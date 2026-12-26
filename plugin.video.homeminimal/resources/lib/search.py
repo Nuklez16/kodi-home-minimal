@@ -250,16 +250,6 @@ def read_index(library):
                                                 "tvshowid", "director"]))
 
 
-def listing_entries(library, query, strings=None):
-    """Films and shows for the plugin listing ?action=search."""
-    index = read_index(library)
-    found = index.search(query)
-    cache = {}
-    result = [entry(library, "movie", i, cache, strings) for i in found["movies"][:ROW_LIMIT]]
-    result += [entry(library, "tvshow", i, cache, strings) for i in found["tvshows"][:ROW_LIMIT]]
-    return [e for e in result if e]
-
-
 # ==================== The window ====================
 
 class Page(object):
@@ -486,11 +476,6 @@ def handle(method, window, library):
     import xbmc
 
     global _page
-    global _dbg
-    import faulthandler
-    _dbg = open("/tmp/claude-0/s/326009767698/scratchpad/se-fault.txt", "a")
-    faulthandler.enable(file=_dbg)
-    log.info("DBG handle " + method)
     if not method.startswith(PREFIX):
         return
     # "opened" still counts when the result has already taken the page's place

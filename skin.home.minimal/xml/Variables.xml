@@ -251,6 +251,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<variable name="HM_HomeHeadingVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.rows.empty))"></value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$VAR[HM_HomeName501Var]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$VAR[HM_HomeName502Var]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$VAR[HM_HomeName503Var]</value>

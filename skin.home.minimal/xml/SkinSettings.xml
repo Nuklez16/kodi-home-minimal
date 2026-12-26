@@ -8,6 +8,7 @@
 	-->
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
+	<onload condition="!String.IsEqual(Window(Home).Property(hm.set.page),3)">SetFocus(9000,0,absolute)</onload>
 	<onload condition="String.IsEqual(Window(Home).Property(hm.set.page),3)">SetFocus(9000,2,absolute)</onload>
 	<onload>ClearProperty(hm.set.page,home)</onload>
 	<onload>ClearProperty(hm.defaults.done,home)</onload>

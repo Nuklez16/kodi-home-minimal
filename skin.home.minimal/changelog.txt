@@ -1,4 +1,8 @@
 [B]0.3.0[/B]
+- New search page: Movies, TV Shows, Episodes and People in rows while you type on a row of letters, with recent searches. Accents and case do not count
+- Home screen: Continue watching also has the next episode of the shows you follow
+- Home screen: new rows Favourites, Unwatched movies and Watch again, and two rows for the largest genres, which are off at first
+- A settings page for the skin, from the top of Settings: turn the rows of the home screen on and off and move them, choose an accent colour (red, blue, green, purple, amber), stop the home screen from going round, and put the Kodi settings back that the helper changed
 - Next episode: a panel near the end of an episode with "Play now" and "Hide". "Play now" marks the episode before as watched. Kodi's setting "Play next video automatically" now also works for episodes started from the home screen, and goes on with the next season
 - "Skip intro" at the start of a chapter with that name, "Skip to chapter 2" when the first chapter of an episode is short and has no name. Only for files with chapters
 - Audio and subtitles share one button in the playback controls. It opens a panel with both lists, a mark at the ones in use, "Find subtitles" and Kodi's settings
