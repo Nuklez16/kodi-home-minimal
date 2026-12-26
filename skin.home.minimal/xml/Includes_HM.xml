@@ -1,0 +1,750 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!--
+		Home Minimal: the parts every browsing screen is built from.
+
+		Canvas 1920x1080. Safe margins x 96, y 54. Content starts at x 176 (right of the menu rail) and ends at 1824.
+		Poster 248x372, pitch 280. Wide card 528x297, pitch 560.
+
+		Focus is a white ring outside the item (3px bg gap + 4px ring), plus a 1.06 zoom on cards and buttons.
+		Containers clip their items, so every item layout carries its own margin for the ring and the zoom:
+		a card's artwork sits at 16,24 inside its layout. Place the container at (176-16, artwork top-24).
+
+		Order in a window: HM_Background, HM_Backdrop, page content, HM_MenuRail.
+
+		Control ids used here, keep them free in any window that includes HM_MenuRail:
+			7100 the rail   7101 menu items   7102 Settings   7103 "open the menu"   7104 current section
+	-->
+
+	<!-- True while the menu rail has focus and is wide open -->
+	<expression name="hm_menu_open">ControlGroup(7100).HasFocus</expression>
+
+	<!-- ==================== Page ==================== -->
+
+	<!-- Opaque page background. It also hides a playing video, on purpose. -->
+	<include name="HM_Background">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="bg">hm/white.png</texture>
+		</control>
+	</include>
+
+	<!-- Put this in the words of a page that make room for the open menu (titles, headings; not artwork) -->
+	<include name="HM_FadeWithMenu">
+		<animation effect="fade" start="100" end="0" time="200" tween="cubic" easing="out" condition="$EXP[hm_menu_open]">Conditional</animation>
+	</include>
+
+	<!-- Window cross-fade -->
+	<include name="HM_WindowFade">
+		<animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">WindowOpen</animation>
+		<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
+	</include>
+
+	<!--
+		Artwork of the focused item behind the top right of the page, fading into the background.
+			image  $VAR/$INFO with the picture; cross-fades when it changes
+	-->
+	<include name="HM_Backdrop">
+		<definition>
+			<control type="group">
+				<left>480</left>
+				<top>0</top>
+				<width>1440</width>
+				<height>810</height>
+				<control type="image">
+					<width>1440</width>
+					<height>810</height>
+					<aspectratio>scale</aspectratio>
+					<fadetime>300</fadetime>
+					<texture background="true">$PARAM[image]</texture>
+				</control>
+				<control type="image">
+					<width>1440</width>
+					<height>810</height>
+					<texture colordiffuse="bg">hm/scrim_hero_left.png</texture>
+				</control>
+				<control type="image">
+					<width>1440</width>
+					<height>810</height>
+					<texture colordiffuse="bg">hm/scrim_hero_bottom.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!--
+		Title, facts line and plot of the focused item, top left. Fades out while the menu is open.
+			title, facts, plot  labels
+		The title takes up to two lines, the plot up to three; a longer plot scrolls after a while.
+	-->
+	<include name="HM_HeroText">
+		<definition>
+			<control type="grouplist">
+				<left>176</left>
+				<top>69</top>
+				<width>860</width>
+				<height>395</height>
+				<orientation>vertical</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>HM_FadeWithMenu</include>
+				<control type="textbox">
+					<width>860</width>
+					<height min="1" max="171">auto</height>
+					<font>hm_display</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="label">
+					<top>6</top>
+					<width>860</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[facts]</label>
+				</control>
+				<control type="textbox">
+					<top>25</top>
+					<width>860</width>
+					<height min="1" max="126">auto</height>
+					<font>hm_body</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[plot]</label>
+					<autoscroll delay="10000" time="3000" repeat="10000">!System.HasActiveModalDialog</autoscroll>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!--
+		Heading above a row of cards, with a quiet note at the right edge.
+			heading  row name; fades out while the menu is open
+			hint     text at the right, e.g. the name of the next row or "8 episodes"
+			icon     optional 40x40 icon after the hint, shown when the condition icon_visible is true
+			top      474 on hero screens (artwork then starts at 550)
+	-->
+	<include name="HM_RowHeading">
+		<param name="hint"></param>
+		<param name="icon"></param>
+		<param name="icon_visible">false</param>
+		<param name="top">474</param>
+		<definition>
+			<control type="group">
+				<left>176</left>
+				<top>$PARAM[top]</top>
+				<width>1648</width>
+				<height>44</height>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>1000</width>
+					<height>44</height>
+					<aligny>center</aligny>
+					<font>hm_heading</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[heading]</label>
+					<include>HM_FadeWithMenu</include>
+				</control>
+				<control type="grouplist">
+					<right>0</right>
+					<top>2</top>
+					<width>640</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<width min="1" max="592">auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$PARAM[hint]</label>
+					</control>
+					<control type="image">
+						<width>40</width>
+						<height>40</height>
+						<texture colordiffuse="text_secondary">$PARAM[icon]</texture>
+						<visible>$PARAM[icon_visible]</visible>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ==================== Cards ==================== -->
+
+	<!--
+		Progress bar, 8px high: accent_bright on track. Give it a place with left/right/top/bottom.
+			info  numeric info label, 0-100
+	-->
+	<include name="HM_ProgressBar">
+		<param name="info">ListItem.PercentPlayed</param>
+		<param name="left">0</param>
+		<param name="right">0</param>
+		<param name="bottom">0</param>
+		<definition>
+			<control type="progress">
+				<left>$PARAM[left]</left>
+				<right>$PARAM[right]</right>
+				<bottom>$PARAM[bottom]</bottom>
+				<height>8</height>
+				<info>$PARAM[info]</info>
+				<texturebg border="3" colordiffuse="track">hm/fill_r2.png</texturebg>
+				<midtexture border="3" colordiffuse="accent_bright">hm/fill_r2.png</midtexture>
+			</control>
+		</definition>
+	</include>
+
+	<!--
+		One card inside an item layout: artwork (rounded, with the title as placeholder), progress bar,
+		title, sub line and a tick. Normally used through HM_PosterLayouts / HM_WideLayouts.
+	-->
+	<include name="HM_Card">
+		<definition>
+			<control type="group">
+				<left>16</left>
+				<top>24</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<include condition="$PARAM[focused]">HM_FocusZoom</include>
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+				</control>
+				<control type="textbox">
+					<left>24</left>
+					<right>24</right>
+					<top>24</top>
+					<bottom>24</bottom>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="$PARAM[mask]">$PARAM[art]</texture>
+				</control>
+				<control type="group">
+					<visible>$PARAM[started]</visible>
+					<control type="image">
+						<left>0</left>
+						<right>0</right>
+						<bottom>0</bottom>
+						<height>96</height>
+						<texture colordiffuse="bg">hm/scrim_card.png</texture>
+					</control>
+					<include content="HM_ProgressBar">
+						<param name="info" value="$PARAM[progress]" />
+						<param name="left" value="16" />
+						<param name="right" value="16" />
+						<param name="bottom" value="16" />
+					</include>
+				</control>
+				<include content="HM_FocusRing" condition="$PARAM[focused]">
+					<param name="id" value="$PARAM[id]" />
+				</include>
+			</control>
+			<control type="group">
+				<left>16</left>
+				<top>$PARAM[label_top]</top>
+				<width>$PARAM[width]</width>
+				<height>72</height>
+				<control type="label">
+					<width>$PARAM[width]</width>
+					<height>38</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<include content="HM_CardTitleFocused" condition="$PARAM[focused]">
+					<param name="id" value="$PARAM[id]" />
+					<param name="width" value="$PARAM[width]" />
+					<param name="title" value="$PARAM[title]" />
+				</include>
+				<control type="label">
+					<top>38</top>
+					<width>$PARAM[width]</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[sub]</label>
+					<visible>![$PARAM[watched]]</visible>
+				</control>
+				<control type="label">
+					<top>38</top>
+					<left>0</left>
+					<right>34</right>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[sub]</label>
+					<visible>$PARAM[watched]</visible>
+				</control>
+				<control type="image">
+					<top>38</top>
+					<right>0</right>
+					<width>34</width>
+					<height>34</height>
+					<texture colordiffuse="text">hm/icon_tick.png</texture>
+					<visible>$PARAM[watched]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="HM_CardTitleFocused">
+		<definition>
+			<control type="label">
+				<width>$PARAM[width]</width>
+				<height>38</height>
+				<aligny>center</aligny>
+				<font>hm_label</font>
+				<textcolor>text</textcolor>
+				<label>$PARAM[title]</label>
+				<include content="HM_FocusFade">
+					<param name="id" value="$PARAM[id]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!--
+		Focus motion for things inside a focusedlayout.
+			id  the container; a focusedlayout is also drawn while its container is not focused, the fade hides it then
+	-->
+	<include name="HM_FocusFade">
+		<definition>
+			<animation effect="fade" start="0" end="100" time="150" tween="cubic" easing="out">Focus</animation>
+			<animation effect="fade" start="100" end="0" time="150" tween="cubic" easing="out">UnFocus</animation>
+			<animation effect="fade" start="100" end="0" time="150" tween="cubic" easing="out" condition="!Control.HasFocus($PARAM[id])">Conditional</animation>
+		</definition>
+	</include>
+	<include name="HM_FocusZoom">
+		<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out">Focus</animation>
+		<animation effect="zoom" start="106" end="100" center="auto" time="150" tween="cubic" easing="out">UnFocus</animation>
+	</include>
+
+	<!-- The focus ring around its parent group, for use in a focusedlayout. id: the container -->
+	<include name="HM_FocusRing">
+		<definition>
+			<control type="image">
+				<left>-7</left>
+				<right>-7</right>
+				<top>-7</top>
+				<bottom>-7</bottom>
+				<texture border="16">hm/ring.png</texture>
+				<include content="HM_FocusFade">
+					<param name="id" value="$PARAM[id]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!--
+		itemlayout + focusedlayout of a poster card, for any list, fixedlist or panel. The item is 280x516
+		(six per row across 1680px), the poster is at 16,24, the title 32px under it.
+			id        id of the container this is in (required)
+			title     label under the card, also the placeholder while there is no artwork
+			sub       second line
+			art       poster
+			progress  numeric info label for the bar, 0-100
+			started   condition: show the bar
+			watched   condition: show the tick
+	-->
+	<include name="HM_PosterLayouts">
+		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="sub">$VAR[HM_CardSubVar]</param>
+		<param name="art">$VAR[HM_PosterVar]</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="started">ListItem.IsResumable</param>
+		<param name="watched">Integer.IsGreater(ListItem.PlayCount,0)</param>
+		<definition>
+			<itemlayout width="280" height="516">
+				<include content="HM_Card">
+					<param name="focused" value="false" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="width" value="248" />
+					<param name="height" value="372" />
+					<param name="label_top" value="428" />
+					<param name="mask" value="hm/mask_poster.png" />
+					<param name="title" value="$PARAM[title]" />
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="art" value="$PARAM[art]" />
+					<param name="progress" value="$PARAM[progress]" />
+					<param name="started" value="$PARAM[started]" />
+					<param name="watched" value="$PARAM[watched]" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="280" height="516">
+				<include content="HM_Card">
+					<param name="focused" value="true" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="width" value="248" />
+					<param name="height" value="372" />
+					<param name="label_top" value="428" />
+					<param name="mask" value="hm/mask_poster.png" />
+					<param name="title" value="$PARAM[title]" />
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="art" value="$PARAM[art]" />
+					<param name="progress" value="$PARAM[progress]" />
+					<param name="started" value="$PARAM[started]" />
+					<param name="watched" value="$PARAM[watched]" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<!-- The same for wide 528x297 cards. The item is 560x440. Same parameters as HM_PosterLayouts. -->
+	<include name="HM_WideLayouts">
+		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="sub">$VAR[HM_CardSubVar]</param>
+		<param name="art">$VAR[HM_WideVar]</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="started">ListItem.IsResumable</param>
+		<param name="watched">Integer.IsGreater(ListItem.PlayCount,0)</param>
+		<definition>
+			<itemlayout width="560" height="440">
+				<include content="HM_Card">
+					<param name="focused" value="false" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="width" value="528" />
+					<param name="height" value="297" />
+					<param name="label_top" value="353" />
+					<param name="mask" value="hm/mask_wide.png" />
+					<param name="title" value="$PARAM[title]" />
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="art" value="$PARAM[art]" />
+					<param name="progress" value="$PARAM[progress]" />
+					<param name="started" value="$PARAM[started]" />
+					<param name="watched" value="$PARAM[watched]" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="560" height="440">
+				<include content="HM_Card">
+					<param name="focused" value="true" />
+					<param name="id" value="$PARAM[id]" />
+					<param name="width" value="528" />
+					<param name="height" value="297" />
+					<param name="label_top" value="353" />
+					<param name="mask" value="hm/mask_wide.png" />
+					<param name="title" value="$PARAM[title]" />
+					<param name="sub" value="$PARAM[sub]" />
+					<param name="art" value="$PARAM[art]" />
+					<param name="progress" value="$PARAM[progress]" />
+					<param name="started" value="$PARAM[started]" />
+					<param name="watched" value="$PARAM[watched]" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<!-- Changing between the rows of Home: one fades out, the other fades in and settles -->
+	<include name="HM_HomeRowSwitch">
+		<animation type="Visible" reversible="false">
+			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
+			<effect type="slide" start="0,24" end="0,0" time="200" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" reversible="false">
+			<effect type="fade" start="100" end="0" time="100" />
+		</animation>
+	</include>
+
+	<!-- ==================== Buttons ==================== -->
+
+	<!--
+		Look of a stand-alone 80px button, to include inside a <control type="button">. The control is 7px
+		larger than the visible button on every side (room for the ring): place it at x-7, y-7 with height 94.
+			style  "button" (surface_raised) or "button-accent" (the one main action of a page)
+			zoom   "true" to grow by 1.06 on focus
+	-->
+	<include name="HM_Button">
+		<param name="style">button</param>
+		<param name="zoom">true</param>
+		<definition>
+			<height>94</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<textoffsetx>47</textoffsetx>
+			<font>hm_label</font>
+			<textcolor>text</textcolor>
+			<texturefocus border="16">hm/$PARAM[style]-fo.png</texturefocus>
+			<texturenofocus border="16">hm/$PARAM[style]-nofo.png</texturenofocus>
+			<include condition="$PARAM[zoom]">HM_FocusZoom</include>
+		</definition>
+	</include>
+
+	<!-- ==================== Menu rail ==================== -->
+
+	<!--
+		The main menu: icons at rest, 360px wide with labels and the clock while it has focus.
+		Include it once, after the page content (it also draws the scrim over the page).
+			section  what the page belongs to: search, home, movies, tvshows, livetv or settings.
+			         Text, $INFO or $VAR, so a window that serves several sections can pass a variable.
+			page     id of the control that takes the focus when the menu closes (Right, Back)
+		Open it with SetFocus(7103) (onleft of the first card, onback): that focuses the current section.
+	-->
+	<include name="HM_MenuRail">
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="bg">hm/scrim_rail.png</texture>
+				<visible>$EXP[hm_menu_open]</visible>
+				<include>HM_MenuFade</include>
+			</control>
+			<control type="label" id="7104">
+				<description>Holds the current section, so conditions can compare with it</description>
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<label>$PARAM[section]</label>
+			</control>
+			<control type="button" id="7103">
+				<description>Opens the menu on the current section</description>
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus></texturefocus>
+				<texturenofocus></texturenofocus>
+				<onfocus condition="String.IsEqual(Control.GetLabel(7104),search)">SetFocus(7101,0,absolute)</onfocus>
+				<onfocus condition="String.IsEqual(Control.GetLabel(7104),home)">SetFocus(7101,1,absolute)</onfocus>
+				<onfocus condition="String.IsEqual(Control.GetLabel(7104),movies)">SetFocus(7101,2,absolute)</onfocus>
+				<onfocus condition="String.IsEqual(Control.GetLabel(7104),tvshows)">SetFocus(7101,3,absolute)</onfocus>
+				<onfocus condition="String.IsEqual(Control.GetLabel(7104),livetv)">SetFocus(7101,4,absolute)</onfocus>
+				<onfocus condition="String.IsEqual(Control.GetLabel(7104),settings)">SetFocus(7102)</onfocus>
+				<onfocus condition="!ControlGroup(7100).HasFocus">SetFocus(7101)</onfocus>
+			</control>
+			<control type="group" id="7100">
+				<left>0</left>
+				<top>0</top>
+				<width>360</width>
+				<height>1080</height>
+				<control type="group">
+					<left>36</left>
+					<top>54</top>
+					<visible>$EXP[hm_menu_open]</visible>
+					<include>HM_MenuFade</include>
+					<control type="label">
+						<width>300</width>
+						<height>56</height>
+						<aligny>center</aligny>
+						<font>hm_title</font>
+						<textcolor>text</textcolor>
+						<label>$VAR[HM_TimeVar]</label>
+					</control>
+					<control type="label">
+						<top>56</top>
+						<width>300</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$VAR[HM_DateVar]</label>
+					</control>
+				</control>
+				<control type="list" id="7101">
+					<left>0</left>
+					<top>300</top>
+					<width>360</width>
+					<height>480</height>
+					<!-- four items instead of five: keep them centred -->
+					<animation effect="slide" end="0,48" time="0" condition="!System.HasPVRAddon">Conditional</animation>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<onup>noop</onup>
+					<ondown>7102</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[page]</onright>
+					<onback>$PARAM[page]</onback>
+					<include content="HM_MenuItemLayouts">
+						<param name="id" value="7101" />
+					</include>
+					<content>
+						<item>
+							<label>$LOCALIZE[137]</label>
+							<icon>hm/icon_search.png</icon>
+							<property name="section">search</property>
+							<onclick>SetFocus($PARAM[page])</onclick>
+							<onclick>ActivateWindow(Videos,plugin://plugin.video.homeminimal/?action=search,return)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[10000]</label>
+							<icon>hm/icon_home.png</icon>
+							<property name="section">home</property>
+							<onclick>SetFocus($PARAM[page])</onclick>
+							<onclick condition="!Window.IsActive(home)">ActivateWindow(Home)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[342]</label>
+							<icon>hm/icon_movies.png</icon>
+							<property name="section">movies</property>
+							<onclick>SetFocus($PARAM[page])</onclick>
+							<onclick>ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31206]</label>
+							<icon>hm/icon_tvshows.png</icon>
+							<property name="section">tvshows</property>
+							<onclick>SetFocus($PARAM[page])</onclick>
+							<onclick>ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+						</item>
+						<item>
+							<label>$LOCALIZE[31207]</label>
+							<icon>hm/icon_livetv.png</icon>
+							<property name="section">livetv</property>
+							<onclick>SetFocus($PARAM[page])</onclick>
+							<onclick>ActivateWindow(TVChannels)</onclick>
+							<visible>System.HasPVRAddon</visible>
+						</item>
+					</content>
+				</control>
+				<control type="list" id="7102">
+					<left>0</left>
+					<top>938</top>
+					<width>360</width>
+					<height>96</height>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<onup>SetFocus(7101,99,absolute)</onup>
+					<ondown>noop</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[page]</onright>
+					<onback>$PARAM[page]</onback>
+					<include content="HM_MenuItemLayouts">
+						<param name="id" value="7102" />
+					</include>
+					<content>
+						<item>
+							<label>$LOCALIZE[5]</label>
+							<icon>hm/icon_settings.png</icon>
+							<property name="section">settings</property>
+							<onclick>SetFocus($PARAM[page])</onclick>
+							<onclick>ActivateWindow(Settings)</onclick>
+						</item>
+					</content>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<include name="HM_MenuFade">
+		<animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">Visible</animation>
+		<animation effect="fade" start="100" end="0" time="200" tween="cubic" easing="out">Hidden</animation>
+	</include>
+
+	<!-- A menu item is 360x96: the 328x80 button sits at 16,8 and leaves room for the ring -->
+	<include name="HM_MenuItemLayouts">
+		<definition>
+			<itemlayout width="360" height="96">
+				<include>HM_MenuItem</include>
+			</itemlayout>
+			<focusedlayout width="360" height="96">
+				<include>HM_MenuItem</include>
+				<control type="group">
+					<left>16</left>
+					<top>8</top>
+					<width>328</width>
+					<height>80</height>
+					<include content="HM_FocusRing">
+						<param name="id" value="$PARAM[id]" />
+					</include>
+					<control type="group">
+						<include content="HM_FocusFade">
+							<param name="id" value="$PARAM[id]" />
+						</include>
+						<control type="image">
+							<left>20</left>
+							<top>20</top>
+							<width>40</width>
+							<height>40</height>
+							<texture colordiffuse="text">$INFO[ListItem.Icon]</texture>
+						</control>
+						<control type="label">
+							<left>84</left>
+							<top>0</top>
+							<width>224</width>
+							<height>80</height>
+							<aligny>center</aligny>
+							<font>hm_label</font>
+							<textcolor>text</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+					</control>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="HM_MenuItem">
+		<control type="group">
+			<left>16</left>
+			<top>8</top>
+			<width>328</width>
+			<height>80</height>
+			<control type="group">
+				<visible>String.IsEqual(ListItem.Property(section),Control.GetLabel(7104))</visible>
+				<control type="image">
+					<left>4</left>
+					<top>22</top>
+					<width>5</width>
+					<height>36</height>
+					<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+				</control>
+				<control type="image">
+					<left>20</left>
+					<top>20</top>
+					<width>40</width>
+					<height>40</height>
+					<texture colordiffuse="text">$INFO[ListItem.Icon]</texture>
+				</control>
+				<control type="label">
+					<left>84</left>
+					<top>0</top>
+					<width>224</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[hm_menu_open]">Conditional</animation>
+				</control>
+			</control>
+			<control type="group">
+				<visible>!String.IsEqual(ListItem.Property(section),Control.GetLabel(7104))</visible>
+				<control type="image">
+					<left>20</left>
+					<top>20</top>
+					<width>40</width>
+					<height>40</height>
+					<texture colordiffuse="text_secondary">$INFO[ListItem.Icon]</texture>
+				</control>
+				<control type="label">
+					<left>84</left>
+					<top>0</top>
+					<width>224</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[hm_menu_open]">Conditional</animation>
+				</control>
+			</control>
+		</control>
+	</include>
+</includes>

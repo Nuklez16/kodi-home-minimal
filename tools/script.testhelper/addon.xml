@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="script.testhelper" name="Test Helper" version="1.0.0" provider-name="test harness">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Test only: runs a Kodi builtin passed in via JSON-RPC</summary>
+    <platform>all</platform>
+  </extension>
+</addon>

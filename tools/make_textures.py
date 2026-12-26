@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Generate every drawn texture of skin.home.minimal.
+
+    pip install pillow cairosvg
+    python3 tools/make_textures.py
+
+Writes media/hm/*.png (the skin's own parts), the restyled Estuary parts in
+media/{buttons,lists,dialogs,frame,osd,progress}/ (same file names, canvas sizes
+and transparent padding as the originals, so Estuary-derived windows keep their
+layout) and resources/icon.png + fanart.jpg. The output is committed.
+
+Colour rule: media/hm parts are plain white and are tinted in the XML with
+colordiffuse, except the focus ring and the buttons, which need several colours
+(white ring, bg gap, fill) and have them baked in. The restyled Estuary parts have their colours baked in and
+are drawn with a white colordiffuse.
+
+Kodi pads loose textures to a multiple of 16px in width and the padding bleeds into
+the right edge when a small texture is stretched, so stretched parts are 16n wide.
+"""
+import io
+import os
+
+import cairosvg
+from PIL import Image, ImageDraw
+
+SKIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skin.home.minimal")
+MEDIA = os.path.join(SKIN, "media")
+SS = 8  # supersampling
+
+BG = (0x12, 0x14, 0x16)
+SURFACE = (0x1C, 0x1F, 0x23)
+RAISED = (0x2A, 0x2E, 0x34)
+GREY = (0xB4, 0xBA, 0xC2)
+ACCENT = (0x85, 0x28, 0x21)
+ACCENT_BRIGHT = (0xE0, 0x47, 0x3A)
+MID = (0x5A, 0x60, 0x69)  # a step above RAISED, for tracks on it
+WHITE = (0xFF, 0xFF, 0xFF)
+
+GAP, RING = 3, 4        # focus = 3px bg gap, then a 4px white ring, outside the item
+OUT = GAP + RING        # how far the ring reaches past the item
+
+ICONS = {
+    "search": "M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM21 21l-4.3-4.3",
+    "home": "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999"
+            "A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+    "movies": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v18M3 7.5h4M3 12h18"
+              "M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4",
+    "tvshows": "M4 7h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM17 2l-5 5l-5-5",
+    "livetv": "M4.9 16.1C1 12.2 1 5.8 4.9 1.9M7.8 4.7a6.14 6.14 0 0 0-.8 7.5M14 9a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"
+              "M16.2 4.8c2 2 2.26 5.11.8 7.47M19.1 1.9a9.96 9.96 0 0 1 0 14.1M9.5 18h5M8 22l4-11l4 11",
+    "settings": "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73"
+                "l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73"
+                "l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0"
+                " 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73"
+                "l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73"
+                "l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z",
+    "sort": "M3 16l4 4l4-4M7 20V4M11 4h10M11 8h7M11 12h4",
+    "tick": "M20 6 9 17l-5-5",
+    "chevron_down": "M6 9l6 6l6-6",
+    "chevron_up": "M18 15l-6-6l-6 6",
+}
+STROKE = {"tick": 2.75}
+
+
+def save(image, path):
+    full = os.path.join(MEDIA, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    image.save(full, optimize=True)
+
+
+def mask(size, box, radius):
+    """Anti-aliased rounded rectangle as an L image; box is (x1, y1, x2, y2) in px."""
+    image = Image.new("L", (size[0] * SS, size[1] * SS), 0)
+    x1, y1, x2, y2 = (int(round(v * SS)) for v in box)
+    ImageDraw.Draw(image).rounded_rectangle((x1, y1, x2 - 1, y2 - 1), int(radius * SS), fill=255)
+    return image.resize(size, Image.LANCZOS)
+
+
+def solid(size, colour, alpha):
+    image = Image.new("RGBA", size, colour + (0,))
+    image.putalpha(alpha)
+    return image
+
+
+def inset(size, by):
+    return (by, by, size[0] - by, size[1] - by)
+
+
+def focus(size, item, radius=4, fill=None):
+    """Focus ring around the box `item`: white ring, bg gap, then `fill` (or a hole)."""
+    x1, y1, x2, y2 = item
+
+    def grown(by):
+        return mask(size, (x1 - by, y1 - by, x2 + by, y2 + by), radius + by)
+
+    outer, gap, hole = grown(OUT), grown(GAP), grown(0)
+    image = Image.new("RGB", size, WHITE)
+    image.paste(Image.new("RGB", size, BG), mask=gap)
+    if fill:
+        image.paste(Image.new("RGB", size, fill), mask=hole)
+        alpha = outer
+    else:
+        alpha = Image.eval(hole, lambda v: 255 - v)
+        alpha = Image.composite(alpha, Image.new("L", size, 0), outer)
+    image = image.convert("RGBA")
+    image.putalpha(alpha)
+    return image
+
+
+def ramp(length, stops, vertical=False, flip=False):
+    """White alpha ramp. stops: [(position 0..1, alpha 0..1), ...], as in a CSS gradient."""
+    values = []
+    for i in range(length):
+        at = (i + 0.5) / length
+        value = stops[0][1] if at <= stops[0][0] else stops[-1][1]
+        for (p1, a1), (p2, a2) in zip(stops, stops[1:]):
+            if p1 <= at <= p2:
+                value = a1 + (a2 - a1) * (at - p1) / (p2 - p1)
+        values.append(round(value * 255))
+    if flip:
+        values.reverse()
+    alpha = Image.new("L", (length, 1))
+    alpha.putdata(values)
+    alpha = alpha.resize((length, 16), Image.NEAREST)
+    if vertical:
+        alpha = alpha.transpose(Image.ROTATE_270)  # first stop at the top
+    return solid(alpha.size, WHITE, alpha)
+
+
+def icon(path, stroke, size=80):
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{0}" viewBox="0 0 24 24" fill="none" '
+           'stroke="#fff" stroke-width="{1}" stroke-linecap="round" stroke-linejoin="round"><path d="{2}"/></svg>'
+           ).format(size * 4, stroke, path)
+    image = Image.open(io.BytesIO(cairosvg.svg2png(svg.encode()))).convert("RGBA")
+    return solid((size, size), WHITE, image.getchannel("A").resize((size, size), Image.LANCZOS))
+
+
+def hm_parts():
+    save(solid((16, 16), WHITE, Image.new("L", (16, 16), 255)), "hm/white.png")
+    for name, size, radius in (("fill_r2", 16, 2), ("fill_r4", 32, 4), ("fill_r6", 32, 6)):
+        save(solid((size, size), WHITE, mask((size, size), (0, 0, size, size), radius)), "hm/%s.png" % name)
+    # corner masks for artwork, drawn at twice the size: radius 4 on screen
+    for name, size in (("poster", (496, 744)), ("wide", (1056, 594))):
+        save(solid(size, WHITE, mask(size, (0, 0) + size, 8)), "hm/mask_%s.png" % name)
+    # placed 7px outside the item, use with border="16"
+    save(focus((48, 48), inset((48, 48), OUT)), "hm/ring.png")
+    # buttons, 7px of padding on every side for the ring, use with border="16"
+    size, box = (48, 48), inset((48, 48), OUT)
+    for name, fill in (("button", RAISED), ("button-accent", ACCENT)):
+        save(focus(size, box, fill=fill), "hm/%s-fo.png" % name)
+        save(solid(size, fill, mask(size, box, 4)), "hm/%s-nofo.png" % name)
+
+    dense = 0.88
+    save(ramp(1440, [(0, 1), (.34, dense), (.72, 0)]), "hm/scrim_hero_left.png")
+    save(ramp(810, [(0, 1), (.30, dense), (.74, 0)], True, True), "hm/scrim_hero_bottom.png")
+    save(ramp(1920, [(0, 1), (.17, 1), (.32, dense), (.78, 0)]), "hm/scrim_rail.png")
+    save(ramp(1920, [(0, 1), (.32, 1), (.44, dense), (.82, 0)], flip=True), "hm/scrim_panel.png")
+    save(ramp(96, [(0, dense), (1, 0)], True, True), "hm/scrim_card.png")
+    save(ramp(56, [(0, 1), (1, 0)], True), "hm/scrim_top.png")
+
+    for name, path in ICONS.items():
+        save(icon(path, STROKE.get(name, 2.25)), "hm/icon_%s.png" % name)
+
+
+def estuary_parts():
+    """Same names, canvases and padding as Estuary, new look."""
+    # 80x80 buttons with 20px of transparent padding: use with border="30"
+    size = (80, 80)
+    box = inset(size, 20)
+    for name in ("button", "dialogbutton"):
+        save(focus(size, box, fill=RAISED), "buttons/%s-fo.png" % name)
+        save(solid(size, RAISED, mask(size, box, 4)), "buttons/%s-nofo.png" % name)
+    save(solid(size, SURFACE, mask(size, box, 4)), "buttons/button-alt-nofo.png")
+    save(solid(size, SURFACE, mask(size, box, 6)), "dialogs/dialog-bg.png")
+    save(solid((48, 48), SURFACE, Image.new("L", (48, 48), 255)), "dialogs/dialog-bg-nobo.png")
+    save(solid((48, 48), SURFACE, Image.new("L", (48, 48), 255)), "lists/panel.png")
+    save(solid((48, 48), SURFACE, Image.new("L", (48, 48), 255)), "lists/panel-mediamenu.png")
+    for name, colour, alpha in (("black", (0, 0, 0), 255), ("grey", (212, 212, 212), 255), ("white", WHITE, 255),
+                                ("white70", WHITE, 179), ("white50", WHITE, 128)):
+        save(solid((16, 16), colour, Image.new("L", (16, 16), alpha)), "colors/%s.png" % name)
+    # full-bleed list rows: the ring is inside the row, use with border="16"
+    save(focus((48, 48), inset((48, 48), OUT), fill=RAISED), "lists/focus.png")
+    # ring over a thumbnail, inside its bounds, use with border="8"
+    save(focus((32, 32), inset((32, 32), OUT), radius=1), "buttons/thumbnail_focused.png")
+    # round buttons
+    save(focus((120, 120), inset((120, 120), 20), radius=40, fill=RAISED), "buttons/roundbutton-fo.png")
+    save(focus((128, 128), inset((128, 128), OUT), radius=57, fill=RAISED), "osd/fullscreen/buttons/button-fo.png")
+
+    # switches, 120x75, pill at 29,21 - 88,52
+    size, pill = (120, 75), (28, 21, 88, 53)
+    off = solid(size, GREY, mask(size, pill, 16))
+    off.paste(Image.new("RGBA", size, RAISED + (255,)), mask=mask(size, (31, 24, 85, 50), 13))
+    off.paste(Image.new("RGBA", size, GREY + (255,)), mask=mask(size, (35, 28, 53, 46), 9))
+    save(off, "buttons/radio-button-off.png")
+    on = solid(size, WHITE, mask(size, pill, 16))
+    on.paste(Image.new("RGBA", size, BG + (255,)), mask=mask(size, (63, 28, 81, 46), 9))
+    save(on, "buttons/radio-button-on.png")
+
+    # sliders: an 8px track in the 28px high canvas, and a round nib
+    size = (150, 28)
+    save(solid(size, MID, mask(size, (0, 10, 150, 18), 2)), "buttons/slider-back.png")
+    size = (28, 28)
+    save(solid(size, WHITE, mask(size, (4, 4, 24, 24), 10)), "buttons/slider-nib.png")
+
+    # progress bar: a third of the canvas height, square ends (it is stretched)
+    bar = mask((32, 30), (0, 10, 32, 20), 0)
+    for name in ("texturebg_white", "texturebg_border_white"):
+        save(solid((32, 30), WHITE, bar), "progress/%s.png" % name)
+
+    # bars behind the header and footer text: bg fading out
+    for name, top in (("InfoBar", 0.92), ("osdfade", 0.95)):
+        fade = ramp(512, [(0, top), (.4, top * .7), (1, 0)], True).resize((16, 512))
+        save(solid(fade.size, BG, fade.getchannel("A")), "frame/%s.png" % name)
+
+
+def addon_art():
+    def motif(draw, cx, cy, unit, scale):
+        """A focused card: white ring, bg gap, raised card with an accent progress bar."""
+        def box(w, h, radius, colour, dx=0, dy=0):
+            x, y = (cx + dx * unit) * scale, (cy + dy * unit) * scale
+            w, h = w * unit * scale / 2, h * unit * scale / 2
+            draw.rounded_rectangle((x - w, y - h, x + w, y + h), radius * unit * scale, fill=colour)
+        box(300, 300, 58, WHITE)
+        box(256, 256, 36, BG)
+        box(224, 224, 20, RAISED)
+        box(168, 20, 6, MID, dy=70)
+        box(96, 20, 6, ACCENT_BRIGHT, dx=-36, dy=70)
+
+    big = Image.new("RGB", (2048, 2048), BG)
+    motif(ImageDraw.Draw(big), 256, 256, 1, 4)
+    big.resize((512, 512), Image.LANCZOS).save(os.path.join(SKIN, "resources/icon.png"), optimize=True)
+    big = Image.new("RGB", (3840, 2160), BG)
+    motif(ImageDraw.Draw(big), 960, 540, 1.2, 2)
+    big.resize((1920, 1080), Image.LANCZOS).save(os.path.join(SKIN, "resources/fanart.jpg"), quality=90)
+
+
+if __name__ == "__main__":
+    hm_parts()
+    estuary_parts()
+    addon_art()

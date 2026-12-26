@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+	<!-- Home Minimal palette: use these names in new XML -->
+	<color name="bg">FF121416</color>
+	<color name="surface">FF1C1F23</color>
+	<color name="surface_raised">FF2A2E34</color>
+	<color name="black">FF000000</color>
+	<color name="text">FFFFFFFF</color>
+	<color name="text_secondary">FFB4BAC2</color>
+	<color name="accent">FF852821</color>
+	<color name="accent_bright">FFE0473A</color>
+	<color name="on_accent">FFFFFFFF</color>
+	<color name="focus">FFFFFFFF</color>
+	<color name="track">FF30343A</color>
+	<color name="scrim">E0121416</color>
+	<!-- Estuary names, for the windows that come from it -->
+	<color name="primary_background">FF121416</color>
+	<color name="secondary_background">00121416</color>
+	<color name="dialog_tint">FF1C1F23</color>
+	<color name="background">FF121416</color>
+	<color name="bg_image">FFFFFFFF</color>
+	<color name="bg_overlay">30FFFFFF</color>
+	<color name="white">FFFFFFFF</color>
+	<color name="grey">FFB4BAC2</color>
+	<color name="lightgrey">FFB4BAC2</color>
+	<color name="blue">FFB4BAC2</color>
+	<color name="red">FFE0473A</color>
+	<!-- white: tints the restyled focus textures, which have their colours baked in -->
+	<color name="button_focus">FFFFFFFF</color>
+	<color name="button_alt_focus">80FFFFFF</color>
+	<color name="text_shadow">00000000</color>
+	<color name="border_alpha">60FFFFFF</color>
+	<color name="disabled">66B4BAC2</color>
+	<color name="selected">FFFFFFFF</color>
+	<color name="invalid">FFE0473A</color>
+</colors>

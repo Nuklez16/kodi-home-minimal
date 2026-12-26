@@ -1,0 +1,174 @@
+"""Pure formatting and merging logic. Must not import any xbmc module."""
+
+SEPARATOR = " \u00b7 "
+
+# English defaults. The plugin replaces these with the strings.po translations.
+STRINGS = {
+    "hours": "{n} h",
+    "minutes": "{n} min",
+    "min_left": "{time} left",
+    "new_episode": "{n} new episode",
+    "new_episodes": "{n} new episodes",
+    "all_watched": "All watched",
+    "season": "{n} season",
+    "seasons": "{n} seasons",
+    "episode_code": "S{season} E{episode}",
+}
+
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December")
+
+
+def join(*parts):
+    """Join the non-empty parts with a middle dot."""
+    return SEPARATOR.join(str(p) for p in parts if p)
+
+
+def _text(strings, key, **values):
+    return (strings or STRINGS)[key].format(**values)
+
+
+def duration(seconds, strings=None):
+    """'1 h 52 min', '48 min', '2 h'; '' when unknown."""
+    if not seconds or seconds <= 0:
+        return ""
+    total = max(1, int(seconds / 60.0 + 0.5))
+    hours, minutes = divmod(total, 60)
+    parts = []
+    if hours:
+        parts.append(_text(strings, "hours", n=hours))
+    if minutes:
+        parts.append(_text(strings, "minutes", n=minutes))
+    return " ".join(parts)
+
+
+def resume_times(item):
+    """(position, total) in seconds; total falls back to the runtime."""
+    resume = item.get("resume") or {}
+    position = resume.get("position") or 0
+    total = resume.get("total") or item.get("runtime") or 0
+    return position, total
+
+
+def time_left(item, strings=None):
+    """'48 min left', or '' when not started or the length is unknown."""
+    position, total = resume_times(item)
+    if position <= 0 or total <= position:
+        return ""
+    return _text(strings, "min_left", time=duration(total - position, strings))
+
+
+def year_text(item):
+    year = item.get("year") or 0
+    return str(year) if year > 0 else ""
+
+
+def first_genre(item):
+    genres = item.get("genre") or []
+    return genres[0] if genres else ""
+
+
+def episode_code(item, strings=None):
+    season, episode = item.get("season"), item.get("episode")
+    if season is None or episode is None or season < 0 or episode < 0:
+        return ""
+    return _text(strings, "episode_code", season=season, episode=episode)
+
+
+def season_count(count, strings=None):
+    if not count or count < 0:
+        return ""
+    return _text(strings, "season" if count == 1 else "seasons", n=count)
+
+
+def new_episodes(count, strings=None):
+    if not count or count < 0:
+        return ""
+    return _text(strings, "new_episode" if count == 1 else "new_episodes", n=count)
+
+
+# Each *_lines function returns (facts, sub).
+
+def movie_continue_lines(movie, strings=None):
+    left = time_left(movie, strings)
+    facts = join(year_text(movie), duration(movie.get("runtime"), strings),
+                 first_genre(movie), left)
+    return facts, left
+
+
+def episode_continue_lines(episode, genre="", strings=None):
+    code = episode_code(episode, strings)
+    left = time_left(episode, strings)
+    return join(code, episode.get("title"), genre, left), join(code, left)
+
+
+def movie_lines(movie, strings=None):
+    """Recently added movies and movie search results."""
+    year = year_text(movie)
+    length = duration(movie.get("runtime"), strings)
+    return join(year, length, first_genre(movie)), join(year, length)
+
+
+def next_episode(episodes):
+    """First unwatched episode in viewing order; specials only as a last resort."""
+    unwatched = [e for e in episodes if not e.get("playcount")]
+    if not unwatched:
+        return None
+    return min(unwatched, key=lambda e: (e.get("season", 0) == 0,
+                                         e.get("season", 0), e.get("episode", 0)))
+
+
+def show_status(show, upcoming=None, strings=None):
+    """'6 new episodes', 'S2 E4' or 'All watched'."""
+    total = show.get("episode") or 0
+    watched = show.get("watchedepisodes") or 0
+    if total <= 0:
+        return ""
+    if watched >= total:
+        return _text(strings, "all_watched")
+    if watched <= 0:
+        return new_episodes(total, strings)
+    if upcoming:
+        return episode_code(upcoming, strings)
+    return ""
+
+
+def show_lines(show, seasons, upcoming=None, strings=None):
+    """Recently added TV shows."""
+    status = show_status(show, upcoming, strings)
+    facts = join(year_text(show), season_count(seasons, strings), first_genre(show), status)
+    return facts, status
+
+
+def show_search_lines(show, seasons, strings=None):
+    count = season_count(seasons, strings)
+    return join(year_text(show), count, first_genre(show)), count
+
+
+def merge_continue(movies, episodes, limit=20):
+    """Merge in-progress movies and episodes, most recently played first.
+
+    Returns [(kind, item)]. 'lastplayed' is 'YYYY-MM-DD HH:MM:SS' so it sorts
+    as text; items never played (empty value) go last.
+    """
+    merged = [("movie", m) for m in movies] + [("episode", e) for e in episodes]
+    merged.sort(key=lambda pair: pair[1].get("lastplayed") or "", reverse=True)
+    return merged[:limit]
+
+
+def clock_text(hour, minute, use_24h=False):
+    """'8:42 pm' or '20:42'."""
+    if use_24h:
+        return "%02d:%02d" % (hour, minute)
+    return "%d:%02d %s" % (hour % 12 or 12, minute, "am" if hour < 12 else "pm")
+
+
+def uses_24h(region_time_format):
+    """True for Kodi region time formats such as 'HH:mm:ss' or '%H:%M:%S'."""
+    return "H" in (region_time_format or "")
+
+
+def date_text(date, weekdays=WEEKDAYS, months=MONTHS):
+    """'Sat 26 December' (weekdays Monday first)."""
+    return "%s %d %s" % (weekdays[date.weekday()], date.day, months[date.month - 1])

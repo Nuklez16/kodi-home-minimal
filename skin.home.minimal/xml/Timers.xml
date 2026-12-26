@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<timers>
+    <timer>
+        <name>autoclosevideoosd</name>
+        <description>Timer to auto close the video OSD (if enabled in the skin settings)</description>
+        <start reset="true">Window.IsActive(videoosd) + Skin.HasSetting(OSDAutoClose) + !String.IsEqual(window(home).Property(settingslist_content),osd) + !Window.IsActive(osdsubtitlesettings) + !Window.IsActive(osdaudiosettings) + !Window.IsActive(osdvideosettings) + !Window.IsActive(OSDCMSSettings)</start>
+        <reset>Window.IsActive(videoosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 1) | String.IsEqual(window(home).Property(settingslist_content),osd) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(osdvideosettings) | Window.IsActive(OSDCMSSettings)</reset>
+        <stop>!Window.IsActive(videoosd) | String.IsEmpty(Skin.String(OSDAutoCloseTime)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 4) | !String.IsEmpty(Skin.String(OSDAutoCloseTime)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),Skin.Numeric(OSDAutoCloseTime))</stop>
+        <onstop>Dialog.Close(videoosd)</onstop>
+    </timer>
+    <timer>
+        <name>1109_topbaroverlay</name>
+        <description>A timer that is activated when the topbaroverlay is loaded and stops automatically after 5 seconds (or playback is resumed)</description>
+        <start reset="true">[Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo)] | [Window.IsActive(1109) + [Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)]]</start>
+        <reset>Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)</reset>
+        <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
+    </timer>
+    <!--
+        Home: 100 is an invisible control that has the focus while the rows load. These timers move the focus to
+        the first row with items, or to the button of the empty library, and catch it when its row runs empty.
+        The row that was on screen (hm.row) goes before the others, also when it is still loading. 100 itself
+        returns to it at once when it has items (see Home.xml).
+    -->
+    <timer>
+        <name>hm_home_row1</name>
+        <description>Home: focus Continue watching</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Container(501).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.row),501) | [![[String.IsEqual(Window(Home).Property(hm.row),502) + [Integer.IsGreater(Container(502).NumItems,0) | Container(502).IsUpdating]] | [String.IsEqual(Window(Home).Property(hm.row),503) + [Integer.IsGreater(Container(503).NumItems,0) | Container(503).IsUpdating]]]]]</start>
+        <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
+        <onstart>SetFocus(501)</onstart>
+    </timer>
+    <timer>
+        <name>hm_home_row2</name>
+        <description>Home: focus Recently added TV Shows, nothing to continue</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Container(502).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.row),502) | [!Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating + ![[String.IsEqual(Window(Home).Property(hm.row),501) + [Integer.IsGreater(Container(501).NumItems,0) | Container(501).IsUpdating]] | [String.IsEqual(Window(Home).Property(hm.row),503) + [Integer.IsGreater(Container(503).NumItems,0) | Container(503).IsUpdating]]]]]</start>
+        <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
+        <onstart>SetFocus(502)</onstart>
+    </timer>
+    <timer>
+        <name>hm_home_row3</name>
+        <description>Home: focus Recently added Movies, the other rows are empty</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Container(503).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.row),503) | [!Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating + !Integer.IsGreater(Container(502).NumItems,0) + !Container(502).IsUpdating + ![[String.IsEqual(Window(Home).Property(hm.row),501) + [Integer.IsGreater(Container(501).NumItems,0) | Container(501).IsUpdating]] | [String.IsEqual(Window(Home).Property(hm.row),502) + [Integer.IsGreater(Container(502).NumItems,0) | Container(502).IsUpdating]]]]]</start>
+        <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
+        <onstart>SetFocus(503)</onstart>
+    </timer>
+    <timer>
+        <name>hm_home_empty</name>
+        <description>Home: focus Open Settings in an empty library</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + !Library.HasContent(movies) + !Library.HasContent(tvshows)</start>
+        <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
+        <onstart>SetFocus(9100)</onstart>
+    </timer>
+    <timer>
+        <name>hm_home_lost</name>
+        <description>Home: the focused row ran empty, the empty library got its first items, or nothing has the focus</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [![Control.HasFocus(100) | Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503) | Control.HasFocus(9100) | ControlGroup(7100).HasFocus] | [[Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503)] + !Library.HasContent(movies) + !Library.HasContent(tvshows)] | [Control.HasFocus(9100) + [Library.HasContent(movies) | Library.HasContent(tvshows)]] | [Control.HasFocus(501) + !Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating] | [Control.HasFocus(502) + !Integer.IsGreater(Container(502).NumItems,0) + !Container(502).IsUpdating] | [Control.HasFocus(503) + !Integer.IsGreater(Container(503).NumItems,0) + !Container(503).IsUpdating]]</start>
+        <stop>Control.HasFocus(100) | !Window.IsActive(home)</stop>
+        <onstart>SetFocus(100)</onstart>
+    </timer>
+</timers>

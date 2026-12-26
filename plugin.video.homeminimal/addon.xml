@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.homeminimal" name="Home Minimal Helper" version="0.1.0" provider-name="Nuklez16">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Widgets, clock and search for the Home Minimal skin</summary>
+    <description lang="en_GB">Helper for the Home Minimal skin. Provides the Continue watching, recently added and search listings, keeps the clock and date up to date, and tells the home screen when to refresh.</description>
+    <license>GPL-2.0-or-later</license>
+    <platform>all</platform>
+    <source>https://github.com/Nuklez16/kodi-home-minimal</source>
+    <assets>
+      <icon>resources/icon.png</icon>
+    </assets>
+  </extension>
+</addon>
