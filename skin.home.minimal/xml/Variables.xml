@@ -382,6 +382,13 @@
 	<variable name="OSDHelpTextVar">
 		<value condition="Control.HasFocus(87) + !Player.Paused">$LOCALIZE[31560]</value>
 		<value condition="Control.HasFocus(87) + [Player.Paused + Window.IsVisible(videoosd)]">$LOCALIZE[31561]</value>
+		<value condition="Control.HasFocus(600)">$LOCALIZE[210]</value>
+		<value condition="Control.HasFocus(601)">$LOCALIZE[31038]</value>
+		<value condition="Control.HasFocus(602) + Player.Playing">$LOCALIZE[31562]</value>
+		<value condition="Control.HasFocus(602)">$LOCALIZE[208]</value>
+		<value condition="Control.HasFocus(603)">$LOCALIZE[31563]</value>
+		<value condition="Control.HasFocus(606)">$LOCALIZE[31039]</value>
+		<value condition="Control.HasFocus(607)">$LOCALIZE[209]</value>
 		<value condition="Control.HasFocus(608)+ PVR.IsRecordingPlayingChannel">$LOCALIZE[19059]</value>
 		<value condition="Control.HasFocus(608)">$LOCALIZE[264]</value>
 		<value condition="Control.HasFocus(804)">$LOCALIZE[33061]</value>

@@ -18,7 +18,9 @@
 			<control type="button" id="1">
 				<top>7</top>
 				<width>auto</width>
-				<include>HM_Button</include>
+				<include content="HM_Button">
+					<param name="style" value="glass_dark"/>
+				</include>
 				<label>$VAR[HM_SkipVar]</label>
 				<onleft>StepBack</onleft>
 				<onright>StepForward</onright>

@@ -68,7 +68,7 @@ ICONS = {
     "chevron_down": "M6 9l6 6l6-6",
     "chevron_up": "M18 15l-6-6l-6 6",
     "play": "M7 4v16l13-8z",
-    "pause": "M7 5h3v14H7zM14 5h3v14h-3z",
+    "pause": "M8 5v14M16 5v14",
     "stop": "M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z",
     "previous": "M19 20L9 12l10-8zM5 19V5",
     "next": "M5 4l10 8l-10 8zM19 5v14",
@@ -98,7 +98,7 @@ ICONS = {
     "space": "M3 11v4h18v-4",
     "backspace": "M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-7-7zM17 9l-6 6M11 9l6 6",
 }
-STROKE = {"tick": 2.75}
+STROKE = {"tick": 2.75, "pause": 3.5}
 
 HEART = "M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"
 CIRCLE = "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z"
@@ -170,6 +170,24 @@ def focus(size, item, radius=4, fill=None):
         alpha = Image.composite(alpha, Image.new("L", size, 0), outer)
     image = image.convert("RGBA")
     image.putalpha(alpha)
+    return image
+
+
+def glass(size, item, radius=4, shade=(WHITE, .22), ring=True):
+    """Parts that lie over a video: a see-through box with a ring at its edge, or a thin outline without focus."""
+    x1, y1, x2, y2 = item
+
+    def grown(by):
+        return mask(size, (x1 - by, y1 - by, x2 + by, y2 + by), radius + by)
+
+    outer, inner = (grown(OUT), grown(GAP)) if ring else (grown(0), grown(-2))
+    colour, alpha = shade
+    image = Image.new("RGB", size, WHITE)
+    image.paste(Image.new("RGB", size, colour), mask=inner)
+    edge = ImageChops.subtract(outer, inner)
+    alpha = Image.eval(inner, lambda v: round(v * alpha))
+    image = image.convert("RGBA")
+    image.putalpha(ImageChops.add(alpha, edge if ring else Image.eval(edge, lambda v: round(v * .5))))
     return image
 
 
@@ -255,11 +273,35 @@ def hm_parts():
     # under the name of a genre card, over all of the card: light enough to keep the picture down to its edge
     save(ramp(297, [(0, 0), (.25, 0), (.70, .62), (1, .68)], True), "hm/scrim_genre.png")
     save(ramp(56, [(0, 1), (1, 0)], True), "hm/scrim_top.png")
-    # bottom of the screen during playback: clear at the top
-    save(ramp(512, [(0, 0), (.22, .45), (.45, .8), (1, .96)], True), "hm/scrim_osd.png")
+    video_parts()
 
     for name, path in ICONS.items():
         save(icon(path, STROKE.get(name, 2.25)), "hm/icon_%s.png" % name)
+
+
+def video_parts():
+    """Playback controls and panels over the video. Everything is see-through, the names of the colours are video_*."""
+    # behind the title at the top and the controls at the bottom
+    save(ramp(512, [(0, .76), (.42, .64), (.7, .3), (1, 0)], True), "hm/scrim_osd_top.png")
+    save(ramp(512, [(0, 0), (.25, .3), (.5, .66), (1, .82)], True), "hm/scrim_osd.png")
+    # only the seek bar: lighter under it, where the subtitles are
+    save(ramp(512, [(0, 0), (.25, .3), (.5, .66), (.61, .66), (.76, .4), (1, .4)], True), "hm/scrim_osd_bar.png")
+    # round focus of the icons: 4px of padding, so it can grow inside the list of buttons
+    size = (112, 112)
+    save(glass(size, (12, 12, 100, 100), radius=44), "hm/osd_focus.png")
+    save(solid(size, WHITE, mask(size, (0, 0) + size, 56)), "hm/osd_disc.png")  # behind the spinner
+    # position in the video, drawn as the nib of a slider of the same height
+    thumb = ImageChops.lighter(mask((64, 64), (16, 16, 48, 48), 16),
+                               Image.eval(mask((64, 64), (4, 4, 60, 60), 28), lambda v: round(v * .35)))
+    save(solid((64, 64), WHITE, thumb), "hm/osd_thumb.png")
+    save(solid((16, 16), WHITE, mask((16, 16), (6, 0, 9, 16), 0)), "hm/osd_chapter.png")
+    # buttons and rows, the same measures as button-*, dlg-* and lists/focus.png
+    for name, size, by in (("glass", (48, 48), OUT), ("glass_dlg", (80, 80), 10)):
+        save(glass(size, inset(size, by)), "hm/%s-fo.png" % name)
+        save(glass(size, inset(size, by), shade=(WHITE, .1), ring=False), "hm/%s-nofo.png" % name)
+    # a button with nothing but the video behind it brings its own dark
+    save(glass((48, 48), inset((48, 48), OUT), shade=((0, 0, 0), .66)), "hm/glass_dark-fo.png")
+    save(glass((48, 48), inset((48, 48), OUT), shade=((0, 0, 0), .66), ring=False), "hm/glass_dark-nofo.png")
 
 
 def estuary_parts():

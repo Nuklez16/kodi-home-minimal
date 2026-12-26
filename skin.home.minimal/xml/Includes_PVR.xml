@@ -12,6 +12,7 @@
 				<width>1072</width>
 				<height>80</height>
 				<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+				<visible>!$EXP[hm_over_video]</visible>
 			</control>
 			<control type="image">
 				<left>8</left>
@@ -123,11 +124,12 @@
 				<width>1072</width>
 				<height>80</height>
 				<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+				<visible>!$EXP[hm_over_video]</visible>
 			</control>
 			<control type="image">
 				<width>1072</width>
 				<height>80</height>
-				<texture border="16">lists/focus.png</texture>
+				<include>HM_RowFocusTexture</include>
 				<visible>Control.HasFocus($PARAM[list_id])</visible>
 			</control>
 			<control type="image">
@@ -303,7 +305,7 @@
 					<left>0</left>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
+					<include>HM_RowFocusTexture</include>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="image">
@@ -353,6 +355,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>hm_meta</font>
+					<shadowcolor>video_shadow</shadowcolor>
 					<label>$INFO[PVR.TimeshiftProgressEndTime]</label>
 				</control>
 				<control type="label">
@@ -363,6 +366,7 @@
 					<align>left</align>
 					<aligny>center</aligny>
 					<font>hm_meta</font>
+					<shadowcolor>video_shadow</shadowcolor>
 					<label>$INFO[PVR.TimeshiftProgressStartTime]</label>
 				</control>
 				<control type="label">
@@ -373,6 +377,7 @@
 					<align>center</align>
 					<aligny>center</aligny>
 					<font>hm_meta</font>
+					<shadowcolor>video_shadow</shadowcolor>
 					<label>$LOCALIZE[31026] $INFO[PVR.TimeshiftCur] (-$INFO[PVR.TimeshiftOffset])</label>
 					<visible>PVR.IsTimeShift</visible>
 				</control>
@@ -386,7 +391,7 @@
 					<height>$PARAM[epg_bar_height]</height>
 					<info2>PVR.TimeshiftProgressEpgStart</info2>
 					<info>PVR.TimeshiftProgressPlayPos</info>
-					<texturebg border="3" colordiffuse="track">colors/white.png</texturebg>
+					<texturebg border="3" colordiffuse="video_track">colors/white.png</texturebg>
 					<midtexture colordiffuse="accent_bright">colors/white.png</midtexture>
 				</control>
 				<control type="progress">
@@ -396,8 +401,8 @@
 					<height>$PARAM[epg_bar_height]</height>
 					<info2>PVR.TimeshiftProgressPlayPos</info2>
 					<info>PVR.TimeshiftProgressEpgEnd</info>
-					<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
-					<midtexture colordiffuse="66B4BAC2">colors/white.png</midtexture>
+					<texturebg border="3" colordiffuse="clear">colors/white50.png</texturebg>
+					<midtexture colordiffuse="video_track">colors/white.png</midtexture>
 				</control>
 			</control>
 			<control type="progress">
@@ -407,8 +412,8 @@
 				<height>$PARAM[ts_bar_height]</height>
 				<info2>PVR.TimeshiftProgressBufferStart</info2>
 				<info>PVR.TimeshiftProgressBufferEnd</info>
-				<texturebg border="3" colordiffuse="track">colors/white.png</texturebg>
-				<midtexture colordiffuse="66B4BAC2">colors/white.png</midtexture>
+				<texturebg border="3" colordiffuse="video_track">colors/white.png</texturebg>
+				<midtexture colordiffuse="video_track">colors/white.png</midtexture>
 				<visible>Player.SeekEnabled</visible>
 			</control>
 		</control>
@@ -423,6 +428,7 @@
 				<align>right</align>
 				<aligny>center</aligny>
 				<font>hm_meta</font>
+				<shadowcolor>video_shadow</shadowcolor>
 				<label>$INFO[VideoPlayer.EndTime]</label>
 			</control>
 			<control type="label">
@@ -433,6 +439,7 @@
 				<align>left</align>
 				<aligny>center</aligny>
 				<font>hm_meta</font>
+				<shadowcolor>video_shadow</shadowcolor>
 				<label>$INFO[VideoPlayer.StartTime]</label>
 			</control>
 			<control type="progress">
@@ -441,7 +448,7 @@
 				<width>100%</width>
 				<height>8</height>
 				<info>PVR.EpgEventProgress</info>
-				<texturebg border="3" colordiffuse="track">colors/white.png</texturebg>
+				<texturebg border="3" colordiffuse="video_track">colors/white.png</texturebg>
 				<midtexture colordiffuse="accent_bright">colors/white.png</midtexture>
 			</control>
 		</control>
@@ -772,7 +779,7 @@
 					<control type="image" id="2">
 						<width>58</width>
 						<height>78</height>
-						<texture border="16">lists/focus.png</texture>
+						<include>HM_RowFocusTexture</include>
 						<visible>Control.HasFocus($PARAM[control_id])</visible>
 					</control>
 					<control type="label" id="1">

@@ -16,26 +16,17 @@
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackOSDButton</include>
 		<control type="group">
-			<visible>!Window.IsActive(osdaudiosettings) + !Window.IsActive(osdvideosettings) + !Window.IsActive(playerprocessinfo)</visible>
+			<visible>!$EXP[hm_player_dialog]</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
-			<control type="label">
-				<right>96</right>
-				<top>764</top>
-				<width>500</width>
-				<height>34</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<font>hm_meta</font>
-				<textcolor>text_secondary</textcolor>
-				<label>$VAR[OSDHelpTextVar]</label>
-			</control>
+			<include>HM_OSDNames</include>
 			<control type="group" id="200">
 				<control type="grouplist" id="201">
-				<left>89</left>
-				<top>939</top>
-				<width>740</width>
-				<height>94</height>
-				<itemgap>2</itemgap>
+				<left>74</left>
+				<top>872</top>
+				<width>800</width>
+				<height>140</height>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<scrolltime tween="sine">200</scrolltime>
 				<orientation>horizontal</orientation>
 				<onup>87</onup>
@@ -43,59 +34,29 @@
 				<onleft>70048</onleft>
 				<onright>70040</onright>
 				<control type="radiobutton" id="600">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_previous.png"/>
 					</include>
 					<onclick>PlayerControl(Previous)</onclick>
 					<visible>Player.ChapterCount | MusicPlayer.HasPrevious | [Player.SeekEnabled + MusicPlayer.Content(livetv)]</visible>
 				</control>
 				<control type="radiobutton" id="601">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_rewind.png"/>
 					</include>
 					<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
 					<onclick condition="!Player.Paused">PlayerControl(Rewind)</onclick>
 					<visible>Player.SeekEnabled + !MusicPlayer.Content(livetv)</visible>
 				</control>
-				<control type="group" id="698">
-						<width>94</width>
-						<height>94</height>
-						<visible>Player.PauseEnabled</visible>
-						<control type="button" id="602">
-							<left>0</left>
-							<top>0</top>
-							<width>94</width>
-							<height>94</height>
-							<label></label>
-							<font></font>
-							<include content="HM_AccentButton">
-								<param name="style" value="button-accent" />
-							</include>
-							<texturefocus border="16">hm/button-accent-fo.png</texturefocus>
-							<texturenofocus border="16">hm/button-accent-nofo.png</texturenofocus>
-							<include>HM_FocusZoom</include>
-							<onleft>601</onleft>
-							<onright>603</onright>
-							<onup>87</onup>
-							<ondown>noop</ondown>
-							<onclick>PlayerControl(Play)</onclick>
-						</control>
-						<control type="image">
-							<left>27</left>
-							<top>27</top>
-							<width>40</width>
-							<height>40</height>
-							<texture colordiffuse="on_accent">$VAR[PlayerControlsPlayImageVar]</texture>
-						</control>
-					</control>
+				<include>HM_OSDPlay</include>
 				<control type="radiobutton" id="603">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_stop.png"/>
 					</include>
 					<onclick>PlayerControl(Stop)</onclick>
 				</control>
 				<control type="radiobutton" id="606">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_forward.png"/>
 					</include>
 					<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
@@ -103,7 +64,7 @@
 					<visible>Player.SeekEnabled + !MusicPlayer.Content(livetv)</visible>
 				</control>
 				<control type="radiobutton" id="607">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_next.png"/>
 					</include>
 					<onclick>PlayerControl(Next)</onclick>
@@ -112,7 +73,7 @@
 				<control type="radiobutton" id="608">
 						<textureradioofffocus colordiffuse="accent_bright">hm/icon_record.png</textureradioofffocus>
 						<textureradiooffnofocus colordiffuse="accent_bright">hm/icon_record.png</textureradiooffnofocus>
-						<include content="OSDButton">
+						<include content="HM_OSDButton">
 							<param name="texture" value="hm/icon_record.png"/>
 						</include>
 						<selected>!PVR.IsRecordingPlayingChannel</selected>
@@ -122,12 +83,13 @@
 				</control>
 			</control>
 			<control type="grouplist" id="202">
-				<right>89</right>
-				<top>939</top>
+				<right>74</right>
+				<top>872</top>
 				<width>970</width>
-				<height>94</height>
+				<height>140</height>
 				<align>right</align>
-				<itemgap>2</itemgap>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<scrolltime tween="sine">200</scrolltime>
 				<orientation>horizontal</orientation>
 				<onup>87</onup>
@@ -135,7 +97,7 @@
 				<onleft>608</onleft>
 				<onright>600</onright>
 				<control type="radiobutton" id="70040">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_channels.png"/>
 					</include>
 					<onclick>Dialog.Close(MusicOSD)</onclick>
@@ -143,7 +105,7 @@
 					<visible>MusicPlayer.Content(LiveTV)</visible>
 				</control>
 				<control type="radiobutton" id="70041">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_guide.png"/>
 					</include>
 					<onclick>Dialog.Close(MusicOSD)</onclick>
@@ -151,7 +113,7 @@
 					<visible>MusicPlayer.Content(LiveTV) + VideoPlayer.HasEPG</visible>
 				</control>
 				<control type="radiobutton" id="70050">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_radio.png"/>
 					</include>
 					<onclick>Dialog.Close(MusicOSD)</onclick>
@@ -159,7 +121,7 @@
 					<visible>MusicPlayer.Content(LiveTV) + RDS.HasRadiotext</visible>
 				</control>
 				<control type="radiobutton" id="70051">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_playlist.png"/>
 					</include>
 					<onclick>Dialog.Close(all, true)</onclick>
@@ -167,24 +129,25 @@
 					<visible>Integer.IsGreater(Playlist.Length(music),0)</visible>
 				</control>
 				<control type="radiobutton" id="70052">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_star.png"/>
 					</include>
 					<onclick>SetRating</onclick>
 				</control>
 				<control type="group" id="699">
-						<width>94</width>
-						<height>94</height>
+						<top>26</top>
+						<width>88</width>
+						<height>88</height>
 						<visible>![MusicPlayer.Content(LiveTV) | MusicPartyMode.Enabled]</visible>
 						<control type="button" id="70053">
 							<left>0</left>
 							<top>0</top>
-							<width>94</width>
-							<height>94</height>
+							<width>88</width>
+							<height>88</height>
 							<label></label>
 							<font></font>
-							<texturefocus border="16">hm/button-fo.png</texturefocus>
-							<texturenofocus border="16">hm/button-nofo.png</texturenofocus>
+							<texturefocus>hm/osd_focus.png</texturefocus>
+							<texturenofocus />
 							<include>HM_FocusZoom</include>
 							<onleft>70052</onleft>
 							<onright>70054</onright>
@@ -193,26 +156,26 @@
 							<onclick>PlayerControl(Repeat)</onclick>
 						</control>
 						<control type="image">
-							<left>27</left>
-							<top>27</top>
-							<width>40</width>
-							<height>40</height>
+							<left>22</left>
+							<top>22</top>
+							<width>44</width>
+							<height>44</height>
 							<texture colordiffuse="text">$VAR[PlayerControlsRepeatImageVar]</texture>
 							<visible>Playlist.IsRepeat | Playlist.IsRepeatOne</visible>
 						</control>
 						<control type="image">
-							<left>27</left>
-							<top>27</top>
-							<width>40</width>
-							<height>40</height>
-							<texture colordiffuse="disabled">hm/icon_repeat.png</texture>
+							<left>22</left>
+							<top>22</top>
+							<width>44</width>
+							<height>44</height>
+							<texture colordiffuse="video_icon_off">hm/icon_repeat.png</texture>
 							<visible>!Playlist.IsRepeat + !Playlist.IsRepeatOne</visible>
 						</control>
 					</control>
 					<control type="radiobutton" id="70054">
-						<textureradioofffocus colordiffuse="disabled">hm/icon_shuffle.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="disabled">hm/icon_shuffle.png</textureradiooffnofocus>
-						<include content="OSDButton">
+						<textureradioofffocus colordiffuse="video_icon_off">hm/icon_shuffle.png</textureradioofffocus>
+						<textureradiooffnofocus colordiffuse="video_icon_off">hm/icon_shuffle.png</textureradiooffnofocus>
+						<include content="HM_OSDButton">
 							<param name="texture" value="hm/icon_shuffle.png"/>
 						</include>
 						<selected>Playlist.IsRandom</selected>
@@ -220,7 +183,7 @@
 						<onclick>PlayerControl(Random)</onclick>
 					</control>
 					<control type="radiobutton" id="70055">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_lyrics.png"/>
 					</include>
 					<onclick>Close</onclick>
@@ -230,7 +193,7 @@
 					<onclick condition="String.IsEmpty(Skin.String(LyricScript_Path))">RunScript($INFO[Skin.String(LyricScript_Path)])</onclick>
 				</control>
 				<control type="radiobutton" id="70048">
-					<include content="OSDButton">
+					<include content="HM_OSDButton">
 						<param name="texture" value="hm/icon_settings.png"/>
 					</include>
 					<onclick>ActivateWindow(1105)</onclick>
@@ -247,9 +210,9 @@
 				<onright condition="!Player.Paused">StepForward</onright>
 				<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
 			</control>
-			<include>HM_SeekFocusRing</include>
+			<include>HM_SeekFocus</include>
 			<include content="HM_SeekSlider">
-				<param name="nib" value="00FFFFFF"/>
+				<param name="nib" value="clear"/>
 				<param name="info" value="Player.Progress"/>
 				<param name="action" value="seek"/>
 				<param name="visible" value="!Control.HasFocus(87) + !MusicPlayer.Content(LiveTV)"/>
@@ -258,10 +221,10 @@
 				<param name="nib" value="focus"/>
 				<param name="info" value="Player.Progress"/>
 				<param name="action" value="seek"/>
-				<param name="visible" value="Control.HasFocus(87) + !MusicPlayer.Content(LiveTV)"/>
+				<param name="visible" value="Control.HasFocus(87) + !Player.Seeking + !MusicPlayer.Content(LiveTV)"/>
 			</include>
 			<include content="HM_SeekSlider">
-				<param name="nib" value="00FFFFFF"/>
+				<param name="nib" value="clear"/>
 				<param name="info" value="PVR.TimeshiftProgressPlayPos"/>
 				<param name="action" value="pvr.seek"/>
 				<param name="visible" value="!Control.HasFocus(87) + MusicPlayer.Content(LiveTV)"/>
@@ -270,7 +233,7 @@
 				<param name="nib" value="focus"/>
 				<param name="info" value="PVR.TimeshiftProgressPlayPos"/>
 				<param name="action" value="pvr.seek"/>
-				<param name="visible" value="Control.HasFocus(87) + MusicPlayer.Content(LiveTV)"/>
+				<param name="visible" value="Control.HasFocus(87) + !Player.Seeking + MusicPlayer.Content(LiveTV)"/>
 			</include>
 		</control>
 		</control>

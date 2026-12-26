@@ -604,12 +604,92 @@
 		</animation>
 	</include>
 
+	<!-- ==================== Dialogs, which can be over a video ==================== -->
+
+	<!-- Kodi evaluates the conditions of includes each time a window opens -->
+	<expression name="hm_over_video">Window.IsVisible(fullscreenvideo) | Window.IsVisible(visualisation)</expression>
+	<!-- The texture of a panel, to include in an image. colour: the opaque one, elsewhere -->
+	<include name="HM_PanelTexture">
+		<param name="colour">surface</param>
+		<param name="file">fill_r6</param>
+		<definition>
+			<include content="HM_PanelFill" condition="$EXP[hm_over_video]">
+				<param name="colour" value="video_glass" />
+				<param name="file" value="$PARAM[file]" />
+			</include>
+			<include content="HM_PanelFill" condition="![$EXP[hm_over_video]]">
+				<param name="colour" value="$PARAM[colour]" />
+				<param name="file" value="$PARAM[file]" />
+			</include>
+		</definition>
+	</include>
+	<include name="HM_PanelFill">
+		<definition>
+			<texture border="8" colordiffuse="$PARAM[colour]">hm/$PARAM[file].png</texture>
+		</definition>
+	</include>
+	<!-- What dims the screen behind a dialog -->
+	<include name="HM_DimTexture">
+		<include content="HM_DimVideo" condition="$EXP[hm_over_video]" />
+		<texture colordiffuse="scrim">hm/white.png</texture>
+	</include>
+	<include name="HM_DimVideo">
+		<texture colordiffuse="video_dim">hm/white.png</texture>
+	</include>
+	<!-- The tile under a list in a dialog. Over a video the panel is enough -->
+	<include name="HM_TileTexture">
+		<include content="HM_NoTile" condition="$EXP[hm_over_video]" />
+		<texture border="30">buttons/dialogbutton-nofo.png</texture>
+	</include>
+	<include name="HM_NoTile">
+		<texture colordiffuse="clear">hm/white.png</texture>
+	</include>
+	<!-- These go before the textures of a button. Kodi uses the first it finds -->
+	<include name="HM_GlassButton">
+		<definition>
+			<include content="HM_GlassButtonTextures" condition="$EXP[hm_over_video]">
+				<param name="file" value="$PARAM[file]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+		</definition>
+	</include>
+	<include name="HM_GlassButtonTextures">
+		<definition>
+			<texturefocus border="$PARAM[border]">hm/$PARAM[file]-fo.png</texturefocus>
+			<texturenofocus border="$PARAM[border]">hm/$PARAM[file]-nofo.png</texturenofocus>
+		</definition>
+	</include>
+	<include name="HM_GlassRow">
+		<include content="HM_GlassRowTextures" condition="$EXP[hm_over_video]" />
+	</include>
+	<include name="HM_GlassRowTextures">
+		<texturefocus border="16">hm/glass-fo.png</texturefocus>
+		<texturenofocus />
+	</include>
+	<!-- For rows without a panel behind them -->
+	<include name="HM_GlassRowDark">
+		<include content="HM_GlassRowDarkTextures" condition="$EXP[hm_over_video]" />
+	</include>
+	<include name="HM_GlassRowDarkTextures">
+		<texturefocus border="16">hm/glass_dark-fo.png</texturefocus>
+		<texturenofocus colordiffuse="video_glass">hm/white.png</texturenofocus>
+	</include>
+	<!-- The focus of a row in a list, to include in an image -->
+	<include name="HM_RowFocusTexture">
+		<include content="HM_RowFocusGlass" condition="$EXP[hm_over_video]" />
+		<texture border="16">lists/focus.png</texture>
+	</include>
+	<include name="HM_RowFocusGlass">
+		<texture border="16">hm/glass-fo.png</texture>
+	</include>
+
 	<!-- ==================== Buttons ==================== -->
 
 	<!--
 		Look of a stand-alone 80px button, to include inside a <control type="button">. The control is 7px
 		larger than the visible button on every side (room for the ring): place it at x-7, y-7 with height 94.
-			style  "button" (surface_raised) or "button-accent" (the one main action of a page)
+			style  "button" (surface_raised), "button-accent" (the one main action of a page), or over a video "glass"
+			       on a panel and "glass_dark" on nothing but the video
 			zoom   "true" to grow by 1.06 on focus
 	-->
 	<include name="HM_Button">

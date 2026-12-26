@@ -9,6 +9,8 @@
 			<width>1520</width>
 			<height>880</height>
 			<include>Animation_DialogPopupVisible</include>
+			<!-- Over a video the dialogs are see-through: only show the upper one. A fade keeps the focus -->
+			<animation effect="fade" start="100" end="0" time="120" condition="$EXP[hm_over_video] + [Window.IsVisible(selectdialog) | Window.IsVisible(filebrowser) | Window.IsVisible(yesnodialog)]">Conditional</animation>
 			<visible>!Window.IsVisible(sliderdialog)</visible>
 			<include content="DialogBackgroundCommons">
 				<param name="width" value="1520" />

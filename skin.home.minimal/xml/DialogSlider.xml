@@ -13,7 +13,7 @@
 				<top>0</top>
 				<width>800</width>
 				<height>144</height>
-				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
+				<include>HM_PanelTexture</include>
 			</control>
 			<control type="label" id="10">
 				<description>Dialog header</description>

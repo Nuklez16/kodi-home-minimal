@@ -1075,6 +1075,16 @@ msgctxt "#31561"
 msgid "Left: step back, Right: next frame"
 msgstr ""
 
+#: /xml/Variables.xml
+msgctxt "#31562"
+msgid "Pause"
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31563"
+msgid "Stop"
+msgstr ""
+
 #: /xml/Home.xml
 #. The rows of the home screen and the settings page of the skin: ids 31500-31549
 msgctxt "#31500"

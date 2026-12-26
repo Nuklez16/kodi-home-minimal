@@ -30,7 +30,7 @@
 				<top>0</top>
 				<width>560</width>
 				<height>800</height>
-				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
+				<include>HM_PanelTexture</include>
 			</control>
 			<control type="grouplist" id="996">
 				<description>grouplist for context buttons</description>
@@ -54,6 +54,7 @@
 			<font>hm_label</font>
 			<textcolor>text_secondary</textcolor>
 			<focusedcolor>text</focusedcolor>
+			<include>HM_GlassRow</include>
 			<texturefocus border="16">lists/focus.png</texturefocus>
 			<texturenofocus />
 		</control>

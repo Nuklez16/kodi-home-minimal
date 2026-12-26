@@ -12,7 +12,7 @@
 				<top>54</top>
 				<width>1728</width>
 				<height>452</height>
-				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
+				<include>HM_PanelTexture</include>
 			</control>
 			<control type="grouplist">
 				<left>128</left>
@@ -280,6 +280,7 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<control type="button" id="5551">
 					<include content="HM_Button">
+						<param name="style" value="glass"/>
 						<param name="zoom" value="false"/>
 					</include>
 					<width>auto</width>
@@ -290,6 +291,7 @@
 				</control>
 				<control type="button" id="5552">
 					<include content="HM_Button">
+						<param name="style" value="glass"/>
 						<param name="zoom" value="false"/>
 					</include>
 					<width>auto</width>
@@ -299,6 +301,7 @@
 				</control>
 				<control type="button" id="5553">
 					<include content="HM_Button">
+						<param name="style" value="glass"/>
 						<param name="zoom" value="false"/>
 					</include>
 					<width>auto</width>
@@ -308,6 +311,7 @@
 				</control>
 				<control type="button" id="5554">
 					<include content="HM_Button">
+						<param name="style" value="glass"/>
 						<param name="zoom" value="false"/>
 					</include>
 					<width>auto</width>

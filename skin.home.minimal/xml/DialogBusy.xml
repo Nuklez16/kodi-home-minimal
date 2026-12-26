@@ -15,6 +15,14 @@
 			<control type="group">
 				<depth>DepthMax</depth>
 				<control type="image">
+					<left>904</left>
+					<top>484</top>
+					<width>112</width>
+					<height>112</height>
+					<texture colordiffuse="video_glass">hm/osd_disc.png</texture>
+					<visible>$EXP[hm_over_video]</visible>
+				</control>
+				<control type="image">
 					<left>920</left>
 					<top>500</top>
 					<width>80</width>

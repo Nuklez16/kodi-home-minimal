@@ -250,6 +250,28 @@ def test_waits_for_other_dialogs():
     assert playing.at(2976) == {player.NEXT}
 
 
+def test_offered_in_the_open_controls():
+    playing = Playing(as_item(episode(1, 1)))
+    playing.kodi.dialogs.add(player.OSD)
+    assert playing.at(2000) == {player.OSD} and "hm.next.offer" not in playing.window
+    assert playing.at(2975) == {player.OSD} and playing.window["hm.next.offer"] == "1"
+    playing.at(1000)
+    assert "hm.next.offer" not in playing.window
+    playing.at(2975)
+    playing.kodi.dialogs.clear()  # the controls close: now the dialog
+    assert playing.at(2976) == {player.NEXT} and "hm.next.offer" not in playing.window
+
+
+def test_hidden_in_the_open_controls():
+    playing = Playing(as_item(episode(1, 1)))
+    playing.kodi.dialogs.add(player.OSD)
+    playing.at(2975)
+    playing.notify("Other.player.hide")
+    assert "hm.next.offer" not in playing.window
+    playing.kodi.dialogs.clear()
+    assert playing.at(2977) == set()
+
+
 @pytest.mark.parametrize("item, queue", [
     (as_item(episode(2, 3)), {}),  # the last one
     (dict(as_item(episode(1, 1), "movie")), {}),

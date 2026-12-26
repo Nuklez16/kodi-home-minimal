@@ -9,7 +9,7 @@
 			<control type="image">
 				<width>1264</width>
 				<height>1080</height>
-				<texture colordiffuse="bg">hm/white.png</texture>
+				<texture colordiffuse="video_sheet">hm/white.png</texture>
 			</control>
 			<control type="label" id="2">
 				<left>96</left>

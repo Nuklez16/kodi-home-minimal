@@ -9,7 +9,7 @@
 			<control type="image">
 				<width>1264</width>
 				<height>1080</height>
-				<texture colordiffuse="bg">hm/white.png</texture>
+				<texture colordiffuse="video_sheet">hm/white.png</texture>
 			</control>
 			<control type="label" id="2">
 				<left>96</left>
@@ -33,11 +33,6 @@
 				<pagecontrol>60</pagecontrol>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<itemlayout width="1072" height="88">
-					<control type="image">
-						<width>1072</width>
-						<height>80</height>
-						<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
-					</control>
 					<control type="label">
 						<left>24</left>
 						<width>140</width>
@@ -62,12 +57,7 @@
 					<control type="image">
 						<width>1072</width>
 						<height>80</height>
-						<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
-					</control>
-					<control type="image">
-						<width>1072</width>
-						<height>80</height>
-						<texture border="16">lists/focus.png</texture>
+						<include>HM_RowFocusTexture</include>
 						<visible>Control.HasFocus(11)</visible>
 					</control>
 					<control type="label">
@@ -97,7 +87,7 @@
 					<left>1264</left>
 					<width>656</width>
 					<height>1080</height>
-					<texture colordiffuse="surface">hm/white.png</texture>
+					<texture colordiffuse="video_sheet">hm/white.png</texture>
 				</control>
 				<control type="textbox">
 					<left>1304</left>

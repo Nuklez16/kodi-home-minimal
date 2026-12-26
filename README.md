@@ -14,7 +14,7 @@ The repository holds three add-ons:
 | ![Movies](skin.home.minimal/resources/screenshot-03.jpg) | ![Sort panel](skin.home.minimal/resources/screenshot-04.jpg) |
 | ![Seasons of a show](skin.home.minimal/resources/screenshot-05.jpg) | ![Episodes of a season](skin.home.minimal/resources/screenshot-06.jpg) |
 | ![Genres](skin.home.minimal/resources/screenshot-07.jpg) | ![Page of a film](skin.home.minimal/resources/screenshot-08.jpg) |
-| ![Settings of the skin](skin.home.minimal/resources/screenshot-09.jpg) | |
+| ![Settings of the skin](skin.home.minimal/resources/screenshot-09.jpg) | ![Playback controls](skin.home.minimal/resources/screenshot-10.jpg) |
 
 The films and shows in the pictures are made up.
 
@@ -110,7 +110,8 @@ Search, at the top of the menu, shows Movies, TV Shows, Episodes and People in r
 
 ## During playback
 
-- **Next episode**: in the last 30 seconds of an episode, or from a chapter called "Credits" or the like, a panel offers the episode after it. "Play now" starts it and marks the one before as watched. "Hide" only closes the panel. There is none after the last episode, for films, or for a video that is not in the library. In a list of your own it offers what Kodi would play next, if that is an episode.
+- The controls lie over the video without boxes: the title at the top, the seek bar and the buttons at the bottom. Panels and dialogs let the video shine through. The progress has the accent colour. Kodi draws subtitles behind all of this and a skin cannot move them, so they are dimmed while the controls are open.
+- **Next episode**: in the last 30 seconds of an episode, or from a chapter called "Credits" or the like, a panel offers the episode after it. "Play now" starts it and marks the one before as watched. "Hide" only closes the panel. While the playback controls are open the panel is part of them: go up from the seek bar to reach it. There is none after the last episode, for films, or for a video that is not in the library. In a list of your own it offers what Kodi would play next, if that is an episode.
 - Left alone, the video plays to its end. Whether the next episode then starts by itself is up to Kodi's setting "Play next video automatically" (Settings, Player, Videos). It is off in a new Kodi; turn it on for "Episodes". Kodi alone only does this for an episode started from a season. The helper adds the next episode to Kodi's playlist, so it also works from the home screen and from one season to the next.
 - **Skip intro**: a button for 10 seconds at the start of a chapter called "Intro", "Opening" or the like, of up to 3 minutes. When the chapters of an episode have no names and the first is that short, the button says "Skip to chapter 2", because it can be part of the story. Files without chapters have no button.
 - **Audio & subtitles**: one button in the controls opens both lists. The mark shows what is in use, OK changes it, Back closes the panel. "Find subtitles" and Kodi's own settings are under the lists.

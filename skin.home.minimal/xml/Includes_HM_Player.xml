@@ -3,7 +3,9 @@
 	<!--
 		Home Minimal: the playback UI (seek bar, video and music OSD).
 		The title block and the progress bar are drawn by DialogSeekBar, the buttons under them by the OSD:
-		title 752, meta 810, times 858, bar 906, buttons 946 (screen y, OSD open).
+		title 54, meta 112, times 820, bar 870, the middle of the buttons 942, their names 1002 (screen y, OSD open).
+		Nothing here is opaque: white on two soft scrims, panels in video_glass and video_sheet. The accent is only
+		in the progress and in the mark of the current track. The focus is a light fill with a white ring.
 	-->
 	<variable name="HM_PlayerTitleVar">
 		<value condition="Player.HasVideo + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
@@ -24,17 +26,243 @@
 
 	<expression name="hm_player_info">[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + !Window.IsActive(playerprocessinfo) + !Window.IsActive(musicosd)</expression>
 
-	<!-- The seek bar of an OSD, over the one DialogSeekBar draws. Control 87 seeks with left/right. -->
+	<!-- Something with its own panel is open: the controls make room, they would shine through -->
+	<expression name="hm_player_dialog">Window.IsVisible(sliderdialog) | Window.IsVisible(1110) | Window.IsVisible(1192) | Window.IsVisible(1101) | Window.IsVisible(1105) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | Window.IsVisible(selectdialog) | Window.IsVisible(videobookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide)</expression>
+
+	<!-- The seek bar without buttons, while subtitles are on. Kodi draws those at the bottom, and a skin cannot move them -->
+	<expression name="hm_bar_over_subtitles">!Window.IsVisible(videoosd) + !Window.IsVisible(musicosd) + Player.HasVideo + VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled</expression>
+
+	<!-- ==================== Buttons of the OSD ==================== -->
+
+	<!-- A bare icon of 44px in 88px, in a horizontal grouplist of 140px with usecontrolcoords -->
+	<include name="HM_OSDButton">
+		<definition>
+			<textureradioonfocus colordiffuse="text">$PARAM[texture]</textureradioonfocus>
+			<textureradioonnofocus colordiffuse="video_icon">$PARAM[texture]</textureradioonnofocus>
+			<textureradioofffocus colordiffuse="text">$PARAM[texture]</textureradioofffocus>
+			<textureradiooffnofocus colordiffuse="video_icon">$PARAM[texture]</textureradiooffnofocus>
+			<textureradioondisabled colordiffuse="video_icon_off">$PARAM[texture]</textureradioondisabled>
+			<textureradiooffdisabled colordiffuse="video_icon_off">$PARAM[texture]</textureradiooffdisabled>
+			<texturefocus>hm/osd_focus.png</texturefocus>
+			<texturenofocus />
+			<include>HM_FocusZoom</include>
+			<top>26</top>
+			<width>88</width>
+			<height>88</height>
+			<radiowidth>44</radiowidth>
+			<radioheight>44</radioheight>
+			<radioposx>22</radioposx>
+			<radioposy>22</radioposy>
+			<font></font>
+		</definition>
+	</include>
+	<!-- The large one -->
+	<include name="HM_OSDPlay">
+		<control type="group" id="698">
+			<top>14</top>
+			<width>112</width>
+			<height>112</height>
+			<visible>Player.PauseEnabled</visible>
+			<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(602)">Conditional</animation>
+			<control type="button" id="602">
+				<width>112</width>
+				<height>112</height>
+				<label></label>
+				<font></font>
+				<texturefocus>hm/osd_focus.png</texturefocus>
+				<texturenofocus />
+				<onleft>601</onleft>
+				<onright>603</onright>
+				<onup>87</onup>
+				<ondown>noop</ondown>
+				<onclick>PlayerControl(Play)</onclick>
+			</control>
+			<control type="image">
+				<left>24</left>
+				<top>24</top>
+				<width>64</width>
+				<height>64</height>
+				<texture colordiffuse="text">$VAR[PlayerControlsPlayImageVar]</texture>
+			</control>
+		</control>
+	</include>
+	<!-- The name of the button in focus, under it: two lists as wide as those of the buttons, with only names.
+	     They know every button of the video and the music OSD, in the same order. -->
+	<include name="HM_OSDNames">
+		<control type="grouplist">
+			<left>0</left>
+			<top>1002</top>
+			<width>960</width>
+			<height>36</height>
+			<itemgap>8</itemgap>
+			<orientation>horizontal</orientation>
+			<control type="group">
+				<width>66</width>
+				<height>36</height>
+			</control>
+			<include content="HM_OSDName">
+				<param name="id" value="600"/>
+				<param name="item" value="600"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="601"/>
+				<param name="item" value="601"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="602"/>
+				<param name="item" value="698"/>
+				<param name="width" value="112"/>
+				<param name="left" value="-94"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="603"/>
+				<param name="item" value="603"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="606"/>
+				<param name="item" value="606"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="607"/>
+				<param name="item" value="607"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="608"/>
+				<param name="item" value="608"/>
+			</include>
+		</control>
+		<control type="grouplist">
+			<right>0</right>
+			<top>1002</top>
+			<width>1120</width>
+			<height>36</height>
+			<align>right</align>
+			<itemgap>8</itemgap>
+			<orientation>horizontal</orientation>
+			<include content="HM_OSDName">
+				<param name="id" value="804"/>
+				<param name="item" value="804"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70040"/>
+				<param name="item" value="70040"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70041"/>
+				<param name="item" value="70041"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70050"/>
+				<param name="item" value="70050"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70051"/>
+				<param name="item" value="70051"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70052"/>
+				<param name="item" value="70052"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70053"/>
+				<param name="item" value="699"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70054"/>
+				<param name="item" value="70054"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70055"/>
+				<param name="item" value="70055"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70042"/>
+				<param name="item" value="70042"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70043"/>
+				<param name="item" value="70043"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70044"/>
+				<param name="item" value="70044"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70045"/>
+				<param name="item" value="70045"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70046"/>
+				<param name="item" value="70046"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70049"/>
+				<param name="item" value="70049"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70047"/>
+				<param name="item" value="70047"/>
+			</include>
+			<include content="HM_OSDName">
+				<param name="id" value="70048"/>
+				<param name="item" value="70048"/>
+			</include>
+			<control type="group">
+				<width>66</width>
+				<height>36</height>
+			</control>
+		</control>
+		<control type="label">
+			<left>360</left>
+			<top>820</top>
+			<width>560</width>
+			<height>34</height>
+			<aligny>center</aligny>
+			<font>hm_meta</font>
+			<textcolor>video_text</textcolor>
+			<shadowcolor>video_shadow</shadowcolor>
+			<label>$VAR[OSDHelpTextVar]</label>
+			<visible>Control.HasFocus(87)</visible>
+		</control>
+	</include>
+	<!-- id: the button; item: the same, or the group in the list it is in -->
+	<include name="HM_OSDName">
+		<param name="width">88</param>
+		<param name="left">-106</param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>36</height>
+				<visible>Control.IsVisible($PARAM[item])</visible>
+				<control type="label">
+					<left>$PARAM[left]</left>
+					<width>300</width>
+					<height>36</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text</textcolor>
+					<shadowcolor>video_shadow</shadowcolor>
+					<label>$VAR[OSDHelpTextVar]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- ==================== Seek bar of the OSD ==================== -->
+
+	<!-- Over the one DialogSeekBar draws. Control 87 seeks with left/right. The nib of a slider is as high as its bar texture -->
 	<include name="HM_SeekSlider">
 		<definition>
 			<control type="slider">
-				<left>83</left>
-				<top>897</top>
-				<width>1754</width>
-				<height>26</height>
-				<texturesliderbar colordiffuse="00FFFFFF">buttons/slider-back.png</texturesliderbar>
-				<textureslidernib colordiffuse="$PARAM[nib]">buttons/slider-nib.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="focus">buttons/slider-nib.png</textureslidernibfocus>
+				<left>64</left>
+				<top>841</top>
+				<width>1792</width>
+				<height>64</height>
+				<texturesliderbar colordiffuse="clear">hm/osd_thumb.png</texturesliderbar>
+				<textureslidernib colordiffuse="$PARAM[nib]">hm/osd_thumb.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="focus">hm/osd_thumb.png</textureslidernibfocus>
 				<info>$PARAM[info]</info>
 				<action>$PARAM[action]</action>
 				<onup>200</onup>
@@ -43,16 +271,53 @@
 			</control>
 		</definition>
 	</include>
-	<include name="HM_SeekFocusRing">
-		<control type="image">
-			<left>82</left>
-			<top>894</top>
-			<width>1756</width>
-			<height>32</height>
-			<texture border="16">hm/ring.png</texture>
-			<visible>Control.HasFocus(87)</visible>
+	<!-- With the focus the bar is thicker -->
+	<include name="HM_SeekFocus">
+		<control type="group">
+			<visible>Control.HasFocus(87) + !VideoPlayer.Content(LiveTV) + !MusicPlayer.Content(LiveTV)</visible>
 			<animation effect="fade" time="150">Visible</animation>
+			<control type="progress">
+				<left>96</left>
+				<top>867</top>
+				<width>1728</width>
+				<height>12</height>
+				<info>Player.Progress</info>
+				<texturebg border="3" colordiffuse="video_track_focus">hm/fill_r2.png</texturebg>
+				<midtexture border="3" colordiffuse="accent_bright">hm/fill_r2.png</midtexture>
+			</control>
+			<include content="HM_Chapters">
+				<param name="top" value="867"/>
+				<param name="height" value="12"/>
+			</include>
 		</control>
+	</include>
+	<!-- Chapters and scene markers, as marks in the bar -->
+	<include name="HM_Chapters">
+		<definition>
+			<include content="HM_ChapterMarks">
+				<param name="top" value="$PARAM[top]"/>
+				<param name="height" value="$PARAM[height]"/>
+				<param name="info" value="Player.SceneMarkers"/>
+			</include>
+			<include content="HM_ChapterMarks">
+				<param name="top" value="$PARAM[top]"/>
+				<param name="height" value="$PARAM[height]"/>
+				<param name="info" value="Player.Chapters"/>
+			</include>
+		</definition>
+	</include>
+	<include name="HM_ChapterMarks">
+		<definition>
+			<control type="ranges">
+				<left>96</left>
+				<top>$PARAM[top]</top>
+				<width>1728</width>
+				<height>$PARAM[height]</height>
+				<texturebg border="3" colordiffuse="clear">colors/white50.png</texturebg>
+				<righttexture colordiffuse="video_mark">hm/osd_chapter.png</righttexture>
+				<info>$PARAM[info]</info>
+			</control>
+		</definition>
 	</include>
 
 	<!-- ==================== Over the video: next episode (1190), skip (1191), sound and subtitles (1192) ==================== -->
@@ -61,6 +326,67 @@
 	<include name="HM_OverSeekBar">
 		<!-- the title and the seek bar are at the bottom while the video is paused, or moved in -->
 		<animation effect="slide" end="0,-236" time="200" tween="cubic" easing="out" condition="Window.IsVisible(seekbar)">Conditional</animation>
+	</include>
+
+	<!-- What comes next, 640x220. play and hide: ids of the buttons; down: where to go from them; done: closes it -->
+	<include name="HM_NextPanel">
+		<definition>
+			<control type="image">
+				<width>640</width>
+				<height>220</height>
+				<texture border="8" colordiffuse="video_glass">hm/fill_r4.png</texture>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>18</top>
+				<width>592</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>video_text</textcolor>
+				<label>$LOCALIZE[31552]$INFO[Window(Home).Property(hm.next.code), · ]</label>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>54</top>
+				<width>592</width>
+				<height>44</height>
+				<aligny>center</aligny>
+				<font>hm_heading</font>
+				<textcolor>text</textcolor>
+				<label>$INFO[Window(Home).Property(hm.next.title)]</label>
+			</control>
+			<control type="button" id="$PARAM[play]">
+				<left>17</left>
+				<top>109</top>
+				<width>302</width>
+				<include content="HM_Button">
+					<param name="style" value="glass"/>
+				</include>
+				<label>$LOCALIZE[31550]</label>
+				<onleft>noop</onleft>
+				<onright>$PARAM[hide]</onright>
+				<onup>noop</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onclick>NotifyAll(plugin.video.homeminimal,player.next)</onclick>
+				<onclick>$PARAM[done]</onclick>
+			</control>
+			<control type="button" id="$PARAM[hide]">
+				<left>321</left>
+				<top>109</top>
+				<width>302</width>
+				<include content="HM_Button">
+					<param name="style" value="glass"/>
+				</include>
+				<label>$LOCALIZE[31551]</label>
+				<onleft>$PARAM[play]</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onclick>NotifyAll(plugin.video.homeminimal,player.hide)</onclick>
+				<onclick>$PARAM[done]</onclick>
+			</control>
+		</definition>
 	</include>
 
 	<!-- One row of the panel, 480x80 at 16,8.  current  condition: the track in use -->
@@ -72,18 +398,19 @@
 				</include>
 			</itemlayout>
 			<focusedlayout width="512" height="96">
-				<include content="HM_TrackRow">
-					<param name="current" value="$PARAM[current]"/>
-				</include>
-				<control type="group">
-					<left>16</left>
-					<top>8</top>
-					<width>480</width>
-					<height>80</height>
-					<include content="HM_FocusRing">
+				<control type="image">
+					<left>9</left>
+					<top>1</top>
+					<width>494</width>
+					<height>94</height>
+					<texture border="16">hm/glass-fo.png</texture>
+					<include content="HM_FocusFade">
 						<param name="id" value="$PARAM[id]"/>
 					</include>
 				</control>
+				<include content="HM_TrackRow">
+					<param name="current" value="$PARAM[current]"/>
+				</include>
 			</focusedlayout>
 		</definition>
 	</include>
@@ -95,11 +422,6 @@
 				<width>480</width>
 				<height>80</height>
 				<control type="image">
-					<width>480</width>
-					<height>80</height>
-					<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
-				</control>
-				<control type="image">
 					<left>10</left>
 					<top>22</top>
 					<width>5</width>
@@ -107,10 +429,18 @@
 					<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
 					<visible>$PARAM[current]</visible>
 				</control>
+				<control type="image">
+					<left>424</left>
+					<top>22</top>
+					<width>36</width>
+					<height>36</height>
+					<texture colordiffuse="text">hm/icon_tick.png</texture>
+					<visible>$PARAM[current]</visible>
+				</control>
 				<control type="label">
 					<left>32</left>
 					<top>4</top>
-					<width>424</width>
+					<width>376</width>
 					<height>38</height>
 					<aligny>center</aligny>
 					<font>hm_label</font>
@@ -121,16 +451,16 @@
 				<control type="label">
 					<left>32</left>
 					<top>40</top>
-					<width>424</width>
+					<width>376</width>
 					<height>34</height>
 					<aligny>center</aligny>
 					<font>hm_meta</font>
-					<textcolor>text_secondary</textcolor>
+					<textcolor>video_text</textcolor>
 					<label>$INFO[ListItem.Label2]</label>
 				</control>
 				<control type="label">
 					<left>32</left>
-					<width>424</width>
+					<width>376</width>
 					<height>80</height>
 					<aligny>center</aligny>
 					<font>hm_label</font>
@@ -469,6 +799,7 @@
 			<align>left</align>
 			<textoffsetx>39</textoffsetx>
 			<include content="HM_Button">
+				<param name="style" value="glass"/>
 				<param name="zoom" value="false"/>
 			</include>
 		</definition>

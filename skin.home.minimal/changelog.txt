@@ -6,7 +6,11 @@
 - Next episode: a panel near the end of an episode with "Play now" and "Hide". "Play now" marks the episode before as watched. Kodi's setting "Play next video automatically" now also works for episodes started from the home screen, and goes on with the next season
 - "Skip intro" at the start of a chapter with that name, "Skip to chapter 2" when the first chapter of an episode is short and has no name. Only for files with chapters
 - Audio and subtitles share one button in the playback controls. It opens a panel with both lists, a mark at the ones in use, "Find subtitles" and Kodi's settings
-- The name of the focused playback button is larger
+- The playback controls are see-through: plain white icons and the title directly over the video, a thin seek bar with marks at the chapters, and the name of the focused button under it. The panels and Kodi's own dialogs are see-through too while a video plays
+- The controls also show the time that is left
+- Next episode: also offered while the playback controls are open, above the seek bar, without taking the focus
+- With subtitles on, the seek bar without buttons stays above them
+- Audio and subtitles: Up and Down stop at the ends of the lists
 - Kodi 20: "From start" on a page starts the video without asking whether to resume
 - The dialog to find subtitles has a focus when no subtitle add-on is installed
 

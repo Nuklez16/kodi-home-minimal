@@ -11,10 +11,12 @@
 			<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
 			<!-- below a notification, which would cover its right end -->
 			<animation effect="slide" end="0,150" time="150" condition="Window.IsActive(notification)">Conditional</animation>
+			<!-- over a video the title is there -->
+			<animation effect="slide" end="624,0" time="0" condition="$EXP[hm_over_video]">Conditional</animation>
 			<control type="image">
 				<width>480</width>
 				<height>88</height>
-				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
+				<include>HM_PanelTexture</include>
 			</control>
 			<control type="image">
 				<left>24</left>

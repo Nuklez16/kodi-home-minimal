@@ -4,6 +4,7 @@ The skin sends NotifyAll(plugin.video.homeminimal,player.<action>[.<number>]). I
 running anyway, so no script has to start during playback. The answers are properties of the Home window:
 
     hm.next.code, hm.next.title         the episode after this one, "S3 E3" and its name (dialog 1190)
+    hm.next.offer                       1 while it is time for it but the playback controls are open: they show it then
     hm.skip                             "intro", or the number of the next chapter where chapters have no names (dialog 1191)
     hm.audio.<n>, hm.audio.<n>.sub      sound tracks in the order of Kodi, from 0: language, details (dialog 1192)
     hm.subtitle.<n>, hm.subtitle.<n>.sub
@@ -25,6 +26,7 @@ PREFIX = "Other.player."
 SKIN = "skin.home.minimal"
 ADDON_ID = "plugin.video.homeminimal"
 NEXT, SKIP, TRACKS = 1190, 1191, 1192  # dialogs of the skin
+OSD = 12901  # videoosd
 
 NEXT_SECONDS = 30  # before the end
 SHORTEST = 60  # seconds; nothing is offered in a video shorter than this
@@ -170,7 +172,7 @@ def parse(method):
     if not method.startswith(PREFIX):
         return None
     parts = method[len(PREFIX):].split(".")
-    if parts[0] in ("next", "skip", "tracks", "off") and len(parts) == 1:
+    if parts[0] in ("next", "hide", "skip", "tracks", "off") and len(parts) == 1:
         return parts[0], None
     if parts[0] in ("audio", "subtitle", "movie", "episode") and len(parts) == 2 and parts[1].isdigit():
         return parts[0], int(parts[1])
@@ -259,6 +261,9 @@ class Player(object):
         action, number = request
         if action == "next":
             self._play_next()
+        elif action == "hide":
+            self._done.add(NEXT)
+            self._offer(False)
         elif action == "skip":
             self._skip()
         elif action in ("movie", "episode"):  # from the start, without the question of Kodi 20
@@ -275,6 +280,7 @@ class Player(object):
 
     def _begin(self):
         self._close()
+        self._offer(False)
         self._reset()
         if not self._kodi.ours():
             return
@@ -362,7 +368,10 @@ class Player(object):
         offer = to_skip(name, chapter, starts, self._item.get("type") == "episode") if times[1] >= SHORTEST else ""
         if self._next and near_end(times[0], times[1], name):
             self._show(NEXT, NEXT)
-        elif offer:
+            self._offer(NEXT not in self._done and self._visible(OSD))
+            return
+        self._offer(False)
+        if offer:
             if self._open != SKIP:
                 self._window.setProperty("hm.skip", offer)
             self._show(SKIP, "chapter %d" % chapter)
@@ -404,6 +413,13 @@ class Player(object):
         self._since = self._clock()
         self._kodi.run("ActivateWindow(%d)" % dialog)
 
+    def _offer(self, on):
+        """In the playback controls, where a dialog would take the focus from the button that is about to be pressed."""
+        if on:
+            self._window.setProperty("hm.next.offer", "1")
+        else:
+            self._window.clearProperty("hm.next.offer")
+
     def _close(self):
         if self._open:
             self._kodi.run("Dialog.Close(%d)" % self._open)
@@ -424,7 +440,7 @@ class Player(object):
         self._published = set(values)
 
     def _clear(self):
-        for key in self._published | {"hm.next.code", "hm.next.title", "hm.skip"}:
+        for key in self._published | {"hm.next.code", "hm.next.title", "hm.next.offer", "hm.skip"}:
             self._window.clearProperty(key)
         self._published = set()
 

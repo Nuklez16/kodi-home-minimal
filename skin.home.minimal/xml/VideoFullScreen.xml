@@ -43,7 +43,7 @@
 			<control type="image" id="1">
 				<width>320</width>
 				<height>104</height>
-				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
+				<texture border="8" colordiffuse="video_glass">hm/fill_r6.png</texture>
 			</control>
 			<control type="label" id="1">
 				<description>buffering value</description>
@@ -63,7 +63,7 @@
 				<width>272</width>
 				<height>8</height>
 				<info>Player.CacheLevel</info>
-				<texturebg border="3" colordiffuse="track">hm/fill_r2.png</texturebg>
+				<texturebg border="3" colordiffuse="video_track">hm/fill_r2.png</texturebg>
 				<midtexture border="3" colordiffuse="accent_bright">hm/fill_r2.png</midtexture>
 			</control>
 		</control>

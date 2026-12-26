@@ -33,6 +33,7 @@
 			<focusedcolor>text</focusedcolor>
 			<invalidcolor>invalid</invalidcolor>
 			<selectedcolor>selected</selectedcolor>
+			<include>HM_GlassRow</include>
 			<texturefocus border="16">$PARAM[tex]</texturefocus>
 			<texturenofocus />
 		</definition>
@@ -51,6 +52,7 @@
 			<focusedcolor>text</focusedcolor>
 			<invalidcolor>invalid</invalidcolor>
 			<selectedcolor>selected</selectedcolor>
+			<include>HM_GlassRowDark</include>
 			<texturefocus border="16">$PARAM[tex]</texturefocus>
 			<texturenofocus colordiffuse="surface">hm/white.png</texturenofocus>
 		</definition>
@@ -105,6 +107,10 @@
 				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
 				<align>center</align>
 				<aligny>center</aligny>
+				<include content="HM_GlassButton">
+					<param name="file" value="glass_dlg" />
+					<param name="border" value="30" />
+				</include>
 				<include content="HM_AccentButton">
 					<param name="style" value="$PARAM[style]" />
 					<param name="border" value="30" />

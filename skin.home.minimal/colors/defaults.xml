@@ -13,6 +13,19 @@
 	<color name="focus">FFFFFFFF</color>
 	<color name="track">FF30343A</color>
 	<color name="scrim">E0121416</color>
+	<!-- Over a playing video: nothing is opaque. The progress is accent_bright. -->
+	<color name="video_scrim">FF000000</color>
+	<color name="video_dim">59000000</color>
+	<color name="video_glass">A6000000</color>
+	<color name="video_sheet">B8000000</color>
+	<color name="video_text">D9FFFFFF</color>
+	<color name="video_icon">B8FFFFFF</color>
+	<color name="video_icon_off">66FFFFFF</color>
+	<color name="video_track">4DFFFFFF</color>
+	<color name="video_track_focus">66FFFFFF</color>
+	<color name="video_mark">D9FFFFFF</color>
+	<color name="video_shadow">CC000000</color>
+	<color name="clear">00FFFFFF</color>
 	<!-- The presets on the settings page of the skin, to show them there. accent and accent_bright of <name>.xml -->
 	<color name="preset_red">FF852821</color>
 	<color name="preset_red_bright">FFE0473A</color>

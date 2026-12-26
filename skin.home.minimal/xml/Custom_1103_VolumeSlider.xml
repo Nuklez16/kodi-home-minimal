@@ -24,9 +24,7 @@
 				<top>0</top>
 				<width>525</width>
 				<height>152</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
-				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-				<bordersize>20</bordersize>
+				<include>HM_PanelTexture</include>
 			</control>
 			<control type="progress">
 				<left>40</left>

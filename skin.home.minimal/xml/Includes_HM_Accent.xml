@@ -14,6 +14,8 @@
 	<!-- Which button styles are in the accent colour -->
 	<expression name="hm_accented_button">false</expression>
 	<expression name="hm_accented_button-accent">true</expression>
+	<expression name="hm_accented_glass">false</expression>
+	<expression name="hm_accented_glass_dark">false</expression>
 	<expression name="hm_accented_dlg">false</expression>
 	<expression name="hm_accented_dlg-accent">true</expression>
 
