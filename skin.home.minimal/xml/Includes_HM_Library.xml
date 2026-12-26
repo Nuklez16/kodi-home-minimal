@@ -23,7 +23,10 @@
 			           5402 5404 invisible, first step after a change to the title order. 5403 "ask": the timer
 			           hm_az_letters asks the helper which letters the list has
 			5009       invisible, where the menu returns to when it closes: the letters if it was opened there, or 5000
-			5301       "Cast and details" above the seasons: the show's information, like the Info key
+			5308       buttons of a show, above its seasons or the episodes of its only season
+			5310 5314 5311 5312 5301   play (with a line for the time left, or without), watched, favourite, cast and details
+			5309       invisible, first of them. 5305 which show they are about, for the timer hm_show_ask
+			5331-5342  whether a title is long: 5331 5332 show, 5341 5342 episode, see HM_PageHeadline
 			5300       button of an empty list. Timers.xml (hm_videos_empty) gives it the focus
 			5900 5901  invisible lists: the show of the open seasons, and the started episodes with their time left
 			5920-5959  the time left (5920+) and the ids (5940+) of the items of 5901, because a card cannot read the
@@ -76,6 +79,15 @@
 	<expression name="hm_sort_other">![$EXP[hm_sort_movies]] + ![$EXP[hm_sort_tvshows]]</expression>
 	<!-- Kodi disables its sort button (3) when a list has only one order -->
 	<expression name="hm_can_sort">[Control.IsEnabled(3) | $EXP[hm_watched_filter] | $EXP[hm_is_genres]] + !Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_videos_empty]]</expression>
+
+	<!-- The episodes of a show that has one season: Kodi leaves the seasons out and adds /-2/ to the address -->
+	<expression name="hm_show_flat">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://) + String.Contains(Container.FolderPath,/-2/)</expression>
+	<!-- The page of a show -->
+	<expression name="hm_show_page">Container.Content(seasons) | $EXP[hm_show_flat]</expression>
+	<!-- The helper's properties hm.show.* are about this show -->
+	<expression name="hm_show_answered">!String.IsEmpty(Window(Home).Property(hm.show.id)) + String.IsEqual(Window(Home).Property(hm.show.id),ListItem.TvShowDBID)</expression>
+	<!-- The list of a favourite, see page_address in page.py of the helper. The timers hm_page_open and hm_page_closed do the rest. -->
+	<expression name="hm_page_wanted">String.Contains(Container.FolderPath,hm=page)</expression>
 
 	<!-- ==================== Labels ==================== -->
 
@@ -237,7 +249,7 @@
 	</variable>
 	<!-- The show itself, for what Kodi does not tell about it in its list of seasons. A folder of the skin when not needed: Kodi logs an error for an empty path -->
 	<variable name="HM_ShowPathVar">
-		<value condition="Container.Content(seasons) + !String.IsEmpty(Container.ShowTitle)">videodb://tvshows/titles/?xsp={&quot;rules&quot;:{&quot;and&quot;:[{&quot;field&quot;:&quot;title&quot;,&quot;operator&quot;:&quot;is&quot;,&quot;value&quot;:[$ESCINFO[Container.ShowTitle]]}]},&quot;type&quot;:&quot;tvshows&quot;}</value>
+		<value condition="[$EXP[hm_show_page]] + !String.IsEmpty(Container.ShowTitle)">videodb://tvshows/titles/?xsp={&quot;rules&quot;:{&quot;and&quot;:[{&quot;field&quot;:&quot;title&quot;,&quot;operator&quot;:&quot;is&quot;,&quot;value&quot;:[$ESCINFO[Container.ShowTitle]]}]},&quot;type&quot;:&quot;tvshows&quot;}</value>
 		<value>special://skin/colors/</value>
 	</variable>
 	<variable name="HM_ShowTitleVar">
@@ -254,11 +266,17 @@
 		<value condition="!String.IsEmpty(Container.ShowPlot)">$INFO[Container.ShowPlot]</value>
 		<value>$INFO[ListItem.Plot]</value>
 	</variable>
-	<variable name="HM_ShowHintVar">
-		<value condition="!String.IsEqual(Container(5900).ListItem.Title,Container.ShowTitle)"></value>
-		<value condition="String.IsEqual(Container(5900).ListItem.Property(UnWatchedEpisodes),0)">$LOCALIZE[31233]</value>
-		<value condition="String.IsEqual(Container(5900).ListItem.Property(UnWatchedEpisodes),1)">$INFO[Container(5900).ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31230] $LOCALIZE[31232]]</value>
-		<value>$INFO[Container(5900).ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31231] $LOCALIZE[31232]]</value>
+	<variable name="HM_ShowDateVar">
+		<value condition="$EXP[hm_show_answered] + !String.IsEmpty(Window(Home).Property(hm.show.date))">$INFO[Window(Home).Property(hm.show.date)]</value>
+		<value>$INFO[Container(5900).ListItem.Premiered]</value>
+	</variable>
+	<variable name="HM_ShowPlayVar">
+		<value condition="$EXP[hm_show_answered]">$INFO[Window(Home).Property(hm.show.play)]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<!-- The helper is asked again when this changes -->
+	<variable name="HM_ShowAskVar">
+		<value condition="[$EXP[hm_show_page]] + Integer.IsGreater(ListItem.TvShowDBID,0)">$INFO[ListItem.TvShowDBID]-$INFO[Window(Home).Property(hm.reload)]</value>
 	</variable>
 	<variable name="HM_ShowBackdropVar">
 		<value condition="!String.IsEmpty(Container.Art(tvshow.fanart))">$INFO[Container.Art(tvshow.fanart)]</value>
@@ -392,6 +410,10 @@
 		<value condition="String.Contains(Container.FolderPath,/-1/)">$LOCALIZE[31259] · $INFO[Container.NumItems,, $LOCALIZE[31231]]</value>
 		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31230]]</value>
 		<value>$INFO[Container.NumItems,, $LOCALIZE[31231]]</value>
+	</variable>
+	<variable name="HM_EpisodesBackdropVar">
+		<value condition="$EXP[hm_show_flat] + !Control.HasFocus(52) + !String.IsEmpty(Container.Art(tvshow.fanart))">$INFO[Container.Art(tvshow.fanart)]</value>
+		<value>$VAR[HM_EpisodeBackdropVar]</value>
 	</variable>
 	<variable name="HM_EpisodeBackdropVar">
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
@@ -1166,6 +1188,71 @@
 		<onfocus condition="$EXP[hm_sort_other]">SetFocus(5121)</onfocus>
 	</include>
 
+	<include name="HM_ShowText">
+		<!-- The page of a show. The facts come from 5900 and are held back until that is about this show. -->
+		<include content="HM_PageText">
+			<param name="left" value="176" />
+			<param name="probe" value="533" />
+			<param name="height" value="306" />
+			<param name="lines_height" value="126" />
+			<param name="title" value="$VAR[HM_ShowTitleVar]" />
+			<param name="line" value="$VAR[HM_ShowFactsVar]" />
+			<param name="plot" value="$VAR[HM_ShowPlotVar]" />
+			<param name="label1" value="$LOCALIZE[572]" />
+			<param name="value1" value="$INFO[Container(5900).ListItem.Studio]" />
+			<param name="visible1" value="$EXP[hm_show_known] + !String.IsEmpty(Container(5900).ListItem.Studio) + !Control.IsVisible(5332)" />
+			<param name="label2" value="$LOCALIZE[31407]" />
+			<param name="value2" value="$VAR[HM_ShowDateVar]" />
+			<param name="visible2" value="$EXP[hm_show_known] + !String.IsEmpty(Container(5900).ListItem.Premiered)" />
+			<param name="label3" value="$LOCALIZE[16102]" />
+			<param name="value3" value="$INFO[Container(5900).ListItem.Property(WatchedEpisodes)] $LOCALIZE[31235] $INFO[Container(5900).ListItem.Property(TotalEpisodes)]" />
+			<param name="visible3" value="$EXP[hm_show_known] + Integer.IsGreater(Container(5900).ListItem.Property(TotalEpisodes),0)" />
+		</include>
+	</include>
+	<!-- Title, facts and plot of the focused episode. As HM_HeroText, but a long title is smaller, so the text ends above the buttons. -->
+	<include name="HM_EpisodeText">
+		<include content="HM_PageHeadlineProbe">
+			<param name="probe" value="534" />
+			<param name="title" value="$VAR[HM_EpisodeTitleVar]" />
+			<param name="width" value="860" />
+		</include>
+		<control type="grouplist">
+			<left>176</left>
+			<top>69</top>
+			<width>860</width>
+			<height>306</height>
+			<orientation>vertical</orientation>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include>HM_FadeWithMenu</include>
+			<include content="HM_PageHeadline">
+				<param name="probe" value="534" />
+				<param name="title" value="$VAR[HM_EpisodeTitleVar]" />
+				<param name="width" value="860" />
+			</include>
+			<control type="label">
+				<top>6</top>
+				<width>860</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$VAR[HM_EpisodeFactsVar]</label>
+			</control>
+			<control type="textbox">
+				<top>22</top>
+				<width>860</width>
+				<height>126</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$VAR[HM_EpisodePlotVar]</label>
+			</control>
+		</control>
+	</include>
+	<!-- The two play buttons. When they had the focus they get it again after playback, also when the other one is on screen then. -->
+	<include name="HM_ShowPlay">
+		<onfocus>ClearProperty(hm.show.entered,home)</onfocus>
+		<onclick>NotifyAll(plugin.video.homeminimal,page.next.tvshow.$INFO[ListItem.TvShowDBID])</onclick>
+	</include>
 	<include name="HM_InvisibleButton">
 		<left>-100</left>
 		<top>0</top>

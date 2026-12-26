@@ -13,9 +13,10 @@ EPISODE_PROPERTIES = ["title", "plot", "runtime", "rating", "playcount", "resume
 SHOW_PROPERTIES = ["title", "plot", "year", "genre", "rating", "playcount", "episode",
                    "watchedepisodes", "lastplayed", "dateadded", "art"]
 PAGE_PROPERTIES = {
-    "movie": ["title", "file", "art", "playcount", "resume", "runtime"],
-    "episode": ["title", "file", "art", "playcount", "resume", "runtime", "showtitle", "season", "episode"],
-    "tvshow": ["title", "art", "playcount"],
+    "movie": ["title", "file", "art", "playcount", "resume", "runtime", "year", "premiered", "lastplayed"],
+    "episode": ["title", "file", "art", "playcount", "resume", "runtime", "showtitle", "season", "episode",
+                "firstaired", "lastplayed"],
+    "tvshow": ["title", "art", "playcount", "premiered", "lastplayed"],
 }
 METHOD_NAMES = {"movie": "Movie", "episode": "Episode", "tvshow": "TVShow"}
 
@@ -97,6 +98,17 @@ class Library(object):
         return self._rpc("VideoLibrary.GetEpisodes",
                          {"tvshowid": tvshowid,
                           "properties": ["season", "episode", "playcount"]}).get("episodes") or []
+
+    def show_episodes(self, tvshowid):
+        """All episodes of a show with what its page needs to know of them."""
+        return self._rpc("VideoLibrary.GetEpisodes",
+                         {"tvshowid": tvshowid,
+                          "properties": ["season", "episode", "playcount", "resume", "runtime",
+                                         "lastplayed"]}).get("episodes") or []
+
+    def play_episode(self, episodeid):
+        """Play an episode, from where it was left if it was."""
+        self._rpc("Player.Open", {"item": {"episodeid": episodeid}, "options": {"resume": True}})
 
     def titles_with_genres(self, kind):
         """[(id, [genre, ...])] of all films ("movie") or shows ("tvshow"), the newest first."""

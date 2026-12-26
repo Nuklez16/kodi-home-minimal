@@ -688,12 +688,6 @@ msgid "episodes"
 msgstr ""
 
 #: /xml/Includes_HM_Library.xml
-#. After a number of episodes: 7 episodes to watch
-msgctxt "#31232"
-msgid "to watch"
-msgstr ""
-
-#: /xml/Includes_HM_Library.xml
 #. Nothing of the show or season is left to watch
 msgctxt "#31233"
 msgid "All watched"
@@ -926,6 +920,20 @@ msgctxt "#31412"
 msgid "More"
 msgstr ""
 
-msgctxt "#31413"
-msgid "Cast and details"
+#: /xml/DialogVideoInfo.xml
+#. Button on the page of a film, episode or show that is not watched yet. Kodi's "Watched" is for the other state
+msgctxt "#31450"
+msgid "Mark watched"
+msgstr ""
+
+#: /xml/DialogVideoInfo.xml
+#. Button on the page of a title that is not among the favourites. 31411 is for the other state
+msgctxt "#31451"
+msgid "Add favourite"
+msgstr ""
+
+#: /xml/MyVideoNav.xml
+#. Button on the page of a show, two lines of at most 13 characters
+msgctxt "#31452"
+msgid "Cast and[CR]details"
 msgstr ""

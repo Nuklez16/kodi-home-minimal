@@ -6,14 +6,18 @@
 	-->
 	<defaultcontrol always="true">5200</defaultcontrol>
 	<onload>SetProperty(infobackground,$ESCINFO[ListItem.Art(fanart)],home)</onload>
+	<onload>SetProperty(hm.page.shown,1,home)</onload>
 	<onload>ClearProperty(hm.page.watched,home)</onload>
 	<onload>ClearProperty(hm.page.favourite,home)</onload>
 	<onload>ClearProperty(hm.page.resume,home)</onload>
 	<onload>ClearProperty(hm.page.more,home)</onload>
+	<onload>ClearProperty(hm.page.date,home)</onload>
+	<onload>ClearProperty(hm.page.lastplayed,home)</onload>
 	<onload condition="$EXP[hm_page_in_library]">NotifyAll(plugin.video.homeminimal,page.open.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onload>
 	<onunload>ClearProperty(infobackground,home)</onunload>
 	<!-- Kodi reads a list again after changes of its own, but does not know of the one made with "Watched" -->
 	<onunload condition="!String.IsEmpty(Window(Home).Property(hm.page.watched)) + Window.IsVisible(videos)">Container.Refresh</onunload>
+	<onunload>ClearProperty(hm.page.watched,home)</onunload>
 	<controls>
 		<control type="group">
 			<include>HM_WindowFade</include>
@@ -26,6 +30,7 @@
 				<param name="title" value="$VAR[HM_InfoTitleVar]"/>
 				<param name="line" value="$VAR[HM_PageLineVar]"/>
 				<param name="plot" value="$INFO[ListItem.Plot]"/>
+				<param name="height" value="400"/>
 				<param name="badges" value="true"/>
 				<param name="label1" value="$VAR[HM_PageMakerLabelVar]"/>
 				<param name="value1" value="$VAR[HM_PageMakerVar]"/>
@@ -37,7 +42,7 @@
 				<param name="value3" value="$VAR[HM_PageEndsVar]"/>
 				<param name="visible3" value="$EXP[hm_page_plays] + !String.IsEmpty(ListItem.Duration)"/>
 				<param name="label4" value="$LOCALIZE[31409]"/>
-				<param name="value4" value="$INFO[ListItem.LastPlayed]"/>
+				<param name="value4" value="$VAR[HM_PageLastPlayedVar]"/>
 				<param name="visible4" value="!String.IsEmpty(ListItem.LastPlayed)"/>
 			</include>
 			<!--
@@ -53,67 +58,81 @@
 				<texturefocus></texturefocus>
 				<texturenofocus></texturenofocus>
 				<onfocus condition="$EXP[hm_page_resumes]">SetFocus(9)</onfocus>
-				<onfocus condition="![$EXP[hm_page_resumes]]">SetFocus(8)</onfocus>
+				<onfocus condition="![$EXP[hm_page_resumes]] + $EXP[hm_page_plays]">SetFocus(8)</onfocus>
+				<onfocus condition="![$EXP[hm_page_plays]]">SetFocus(5204)</onfocus>
 			</control>
 			<control type="grouplist" id="5000">
-				<left>89</left>
-				<top>526</top>
-				<width>1742</width>
-				<height>134</height>
+				<left>80</left>
+				<top>469</top>
+				<width>1760</width>
+				<height>166</height>
 				<orientation>horizontal</orientation>
-				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>1</itemgap>
 				<scrolltime>200</scrolltime>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<ondown>50</ondown>
 				<onup>noop</onup>
 				<control type="button" id="9">
-					<include content="HM_PageButton">
+					<include content="HM_PageTileTall">
 						<param name="icon" value="play"/>
 					</include>
 					<label>$VAR[HM_PageResumeVar]</label>
 					<visible>$EXP[hm_page_resumes]</visible>
 				</control>
 				<control type="togglebutton" id="8">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="play"/>
 						<param name="alt" value="restart"/>
 					</include>
-					<label>$VAR[HM_PagePlayVar]</label>
+					<label>$LOCALIZE[208]</label>
 					<altlabel>$LOCALIZE[31410]</altlabel>
 					<usealttexture>$EXP[hm_page_resumes]</usealttexture>
+					<visible>$EXP[hm_page_plays]</visible>
+				</control>
+				<!-- Shows, seasons and sets. Kodi's button 8 opens them too, but on Kodi 20 no show without an episode guide. -->
+				<control type="button" id="5204">
+					<include content="HM_PageTile">
+						<param name="icon" value="browse"/>
+					</include>
+					<label>$LOCALIZE[1024]</label>
+					<onclick condition="String.IsEqual(ListItem.DBType,tvshow)">Dialog.Close(MovieInformation)</onclick>
+					<onclick condition="String.IsEqual(ListItem.DBType,tvshow) + String.IsEmpty(Window(Home).Property(hm.show.details))">ActivateWindow(Videos,videodb://tvshows/titles/$INFO[ListItem.DBID]/,return)</onclick>
+					<onclick condition="!String.IsEqual(ListItem.DBType,tvshow)">SendClick(8)</onclick>
+					<visible>![$EXP[hm_page_plays]]</visible>
 				</control>
 				<control type="button" id="11">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="trailer"/>
 					</include>
 					<label>$LOCALIZE[20410]</label>
 					<visible>!String.IsEmpty(ListItem.Trailer) + ![String.StartsWith(Container.FolderPath,plugin://) + String.Contains(Container.FolderPath,trailer)]</visible>
 				</control>
 				<control type="togglebutton" id="5201">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="watched"/>
 						<param name="alt" value="watched-on"/>
 					</include>
-					<label>$LOCALIZE[16102]</label>
+					<label>$LOCALIZE[31450]</label>
 					<altlabel>$LOCALIZE[16102]</altlabel>
 					<usealttexture>$EXP[hm_page_watched]</usealttexture>
 					<onclick>NotifyAll(plugin.video.homeminimal,page.watched.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onclick>
-					<visible>$EXP[hm_page_in_library] + !String.IsEqual(ListItem.DBType,tvshow)</visible>
+					<visible>$EXP[hm_page_in_library]</visible>
 				</control>
 				<control type="togglebutton" id="5202">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="favourite"/>
 						<param name="alt" value="favourite-on"/>
 					</include>
-					<label>$LOCALIZE[31411]</label>
+					<label>$LOCALIZE[31451]</label>
 					<altlabel>$LOCALIZE[31411]</altlabel>
 					<usealttexture>String.IsEqual(Window(Home).Property(hm.page.favourite),1)</usealttexture>
 					<onclick>NotifyAll(plugin.video.homeminimal,page.favourite.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onclick>
 					<visible>$EXP[hm_page_in_library]</visible>
 				</control>
 				<control type="button" id="138">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="plot"/>
 					</include>
 					<label>$LOCALIZE[207]</label>
@@ -123,7 +142,7 @@
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
 				<control type="button" id="5203">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="more"/>
 					</include>
 					<label>$LOCALIZE[31412]</label>
@@ -131,7 +150,7 @@
 					<onclick condition="String.IsEmpty(Window(Home).Property(hm.page.more))">SetProperty(hm.page.more,1,home)</onclick>
 				</control>
 				<control type="button" id="7">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="rating"/>
 					</include>
 					<label>$LOCALIZE[31033]$INFO[ListItem.UserRating,: ]</label>
@@ -139,14 +158,14 @@
 					<enable>String.IsEmpty(Container.PluginName) + !Container.Content(Sets)</enable>
 				</control>
 				<control type="button" id="13">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="director"/>
 					</include>
 					<label>$LOCALIZE[31123]</label>
 					<visible>!String.IsEmpty(ListItem.Director) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="443">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="set"/>
 					</include>
 					<label>$LOCALIZE[20457]</label>
@@ -155,7 +174,7 @@
 					<visible>!String.IsEmpty(ListItem.SetID) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="999">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="set"/>
 					</include>
 					<label>$LOCALIZE[132]</label>
@@ -164,7 +183,7 @@
 					<visible>String.IsEqual(ListItem.DBType,musicvideo) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="14">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="versions"/>
 					</include>
 					<label>$LOCALIZE[40000]</label>
@@ -172,14 +191,14 @@
 					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(14)) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="15">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="extras"/>
 					</include>
 					<label>$LOCALIZE[40211]</label>
 					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(15)) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="102">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="expand"/>
 					</include>
 					<label>$LOCALIZE[31028]</label>
@@ -188,21 +207,21 @@
 					<visible>!String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="10">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="art"/>
 					</include>
 					<label>$LOCALIZE[13511]</label>
 					<visible>Control.IsEnabled(10) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="6">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="refresh"/>
 					</include>
 					<label>$LOCALIZE[184]</label>
 					<visible>Control.IsEnabled(6) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="101">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="info"/>
 					</include>
 					<label>$LOCALIZE[31034]</label>
@@ -212,7 +231,7 @@
 					<visible>System.AddonIsEnabled(script.embuary.info) + !String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DbType,movie) | String.IsEqual(ListItem.DbType,tvshow) | String.IsEqual(ListItem.DbType,episode)] + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 				<control type="button" id="441">
-					<include content="HM_PageButton">
+					<include content="HM_PageTile">
 						<param name="icon" value="trailer"/>
 					</include>
 					<label>$LOCALIZE[31003]</label>
@@ -220,10 +239,11 @@
 					<onclick>RunScript(script.cinemavision,experience)</onclick>
 					<visible>System.AddonIsEnabled(script.cinemavision) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
+				<include>HM_PageTileEnd</include>
 			</control>
 			<control type="label">
 				<left>96</left>
-				<top>680</top>
+				<top>644</top>
 				<width>960</width>
 				<height>44</height>
 				<aligny>center</aligny>
@@ -234,44 +254,44 @@
 			</control>
 			<control type="list" id="50">
 				<left>84</left>
-				<top>716</top>
+				<top>692</top>
 				<width>1752</width>
 				<height>320</height>
 				<orientation>horizontal</orientation>
 				<scrolltime>200</scrolltime>
 				<onup>5000</onup>
 				<ondown>noop</ondown>
-				<itemlayout width="212" height="320" condition="!Container.Content(Sets)">
+				<itemlayout width="248" height="320" condition="!Container.Content(Sets)">
 						<control type="group">
 							<left>12</left>
 							<top>12</top>
 							<control type="group">
-								<width>140</width>
-								<height>210</height>
+								<width>152</width>
+								<height>228</height>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>30</left>
-									<top>65</top>
+									<left>36</left>
+									<top>74</top>
 									<width>80</width>
 									<height>80</height>
 									<texture colordiffuse="text_secondary">hm/icon_person.png</texture>
 									<visible>String.IsEmpty(ListItem.Thumb) | String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<aspectratio scalediffuse="false">scale</aspectratio>
 									<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Thumb]</texture>
 									<visible>!String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 							</control>
 							<control type="label">
-								<top>218</top>
-								<width>192</width>
+								<top>236</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -280,8 +300,8 @@
 								<scroll>false</scroll>
 							</control>
 							<control type="label">
-								<top>252</top>
-								<width>192</width>
+								<top>270</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -290,29 +310,29 @@
 							</control>
 						</control>
 					</itemlayout>
-				<focusedlayout width="212" height="320" condition="!Container.Content(Sets)">
+				<focusedlayout width="248" height="320" condition="!Container.Content(Sets)">
 						<control type="group">
 							<left>12</left>
 							<top>12</top>
 							<control type="group">
-								<width>140</width>
-								<height>210</height>
+								<width>152</width>
+								<height>228</height>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>30</left>
-									<top>65</top>
+									<left>36</left>
+									<top>74</top>
 									<width>80</width>
 									<height>80</height>
 									<texture colordiffuse="text_secondary">hm/icon_person.png</texture>
 									<visible>String.IsEmpty(ListItem.Thumb) | String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<aspectratio scalediffuse="false">scale</aspectratio>
 									<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Thumb]</texture>
 									<visible>!String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
@@ -322,8 +342,8 @@
 								</include>
 							</control>
 							<control type="label">
-								<top>218</top>
-								<width>192</width>
+								<top>236</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -333,8 +353,8 @@
 								<visible>Control.HasFocus(50)</visible>
 							</control>
 							<control type="label">
-								<top>218</top>
-								<width>192</width>
+								<top>236</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -343,8 +363,8 @@
 								<visible>!Control.HasFocus(50)</visible>
 							</control>
 							<control type="label">
-								<top>252</top>
-								<width>192</width>
+								<top>270</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -353,36 +373,36 @@
 							</control>
 						</control>
 					</focusedlayout>
-				<itemlayout width="212" height="320" condition="Container.Content(Sets)">
+				<itemlayout width="248" height="320" condition="Container.Content(Sets)">
 						<control type="group">
 							<left>12</left>
 							<top>12</top>
 							<control type="group">
-								<width>140</width>
-								<height>210</height>
+								<width>152</width>
+								<height>228</height>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>30</left>
-									<top>65</top>
+									<left>36</left>
+									<top>74</top>
 									<width>80</width>
 									<height>80</height>
 									<texture colordiffuse="text_secondary">hm/icon_movies.png</texture>
 									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 								</control>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<aspectratio scalediffuse="false">scale</aspectratio>
 									<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Art(poster)]</texture>
 								</control>
 							</control>
 							<control type="label">
-								<top>218</top>
-								<width>192</width>
+								<top>236</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -391,8 +411,8 @@
 								<scroll>false</scroll>
 							</control>
 							<control type="label">
-								<top>252</top>
-								<width>192</width>
+								<top>270</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -401,29 +421,29 @@
 							</control>
 						</control>
 					</itemlayout>
-				<focusedlayout width="212" height="320" condition="Container.Content(Sets)">
+				<focusedlayout width="248" height="320" condition="Container.Content(Sets)">
 						<control type="group">
 							<left>12</left>
 							<top>12</top>
 							<control type="group">
-								<width>140</width>
-								<height>210</height>
+								<width>152</width>
+								<height>228</height>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>30</left>
-									<top>65</top>
+									<left>36</left>
+									<top>74</top>
 									<width>80</width>
 									<height>80</height>
 									<texture colordiffuse="text_secondary">hm/icon_movies.png</texture>
 									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 								</control>
 								<control type="image">
-									<width>140</width>
-									<height>210</height>
+									<width>152</width>
+									<height>228</height>
 									<aspectratio scalediffuse="false">scale</aspectratio>
 									<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Art(poster)]</texture>
 								</control>
@@ -432,8 +452,8 @@
 								</include>
 							</control>
 							<control type="label">
-								<top>218</top>
-								<width>192</width>
+								<top>236</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -443,8 +463,8 @@
 								<visible>Control.HasFocus(50)</visible>
 							</control>
 							<control type="label">
-								<top>218</top>
-								<width>192</width>
+								<top>236</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>
@@ -453,8 +473,8 @@
 								<visible>!Control.HasFocus(50)</visible>
 							</control>
 							<control type="label">
-								<top>252</top>
-								<width>192</width>
+								<top>270</top>
+								<width>224</width>
 								<height>34</height>
 								<aligny>center</aligny>
 								<font>hm_meta</font>

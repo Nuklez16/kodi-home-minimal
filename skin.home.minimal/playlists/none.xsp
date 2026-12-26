@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<smartplaylist type="movies">
+    <name>Nothing, for a row of the home screen that waits for the helper</name>
+    <match>all</match>
+    <rule field="title" operator="is">
+        <value>hm:none</value>
+    </rule>
+</smartplaylist>

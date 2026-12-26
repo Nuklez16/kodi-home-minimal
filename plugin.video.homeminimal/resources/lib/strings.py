@@ -13,6 +13,11 @@ FORMAT_IDS = {
     "season": 32006,
     "seasons": 32007,
     "episode_code": 32008,
+    "resume_episode": 32030,
+    "play_episode": 32031,
+    "resume": 32032,
+    "watch_show": 32033,
+    "unwatch_show": 32034,
 }
 
 SEARCH_PROMPT = 32020

@@ -1,3 +1,11 @@
+[B]0.2.1[/B]
+- Fewer crashes of Kodi right after it starts, seen where Kodi uses Python 3.12.0 to 3.12.6, such as on Ubuntu 24.04. The rows of the home screen now load one after the other instead of all at once, and only once at the start. The other rows can appear a second or two after the first
+- Larger buttons on the pages of films, episodes and shows, with their name inside, in one even row. "Mark watched" and "Add favourite" change to "Watched" and "Favourite" with a filled icon
+- The page of a show starts with a button that plays or resumes the next episode, next to Watched for the whole show, Favourite, and "Cast and details". Shows with one season have the buttons too
+- A film or episode added with "Add favourite" opens its page from Kodi's favourites instead of playing
+- Dates on the pages are written as 24 Dec 2026
+- Long titles on the pages are smaller instead of pushing the text down
+
 [B]0.2.0[/B]
 - Power button at the bottom of the menu
 - Letters at the left edge of Movies and TV Shows: go there with Left, then Up and Down jump from letter to letter

@@ -92,7 +92,7 @@ STROKE = {"tick": 2.75}
 
 HEART = "M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"
 CIRCLE = "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z"
-# Buttons of the information page, hm/action_*.png: name: (path, filled shape under it or None, accent)
+# Tiles on the pages of films and shows, hm/action_*.png: name: (path, filled shape under it or None, accent)
 ACTIONS = {
     "play": (ICONS["play"], None, True),
     "restart": ("M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", None, False),
@@ -104,6 +104,7 @@ ACTIONS = {
     "plot": ("M4 6h16M4 10h16M4 14h16M4 18h9", None, False),
     "rating": (ICONS["star"], None, False),
     "set": ("M8 3h11a2 2 0 0 1 2 2v11M5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", None, False),
+    "browse": ("M8 3h11a2 2 0 0 1 2 2v11M5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", None, True),
     "director": (ICONS["person"], None, False),
     "versions": ("M12 3l9 5l-9 5l-9-5zM3 12.5l9 5l9-5M3 17l9 5l9-5", None, False),
     "extras": ("M12 5v14M5 12h14", None, False),
@@ -114,6 +115,7 @@ ACTIONS = {
     "info": (ICONS["info"], None, False),
 }
 ACTION_STROKE = {"more": 3.5, "watched-on": 2.75}
+TWO_LINES = ("play", "info")  # also drawn for a label of two lines
 
 
 def save(image, path):
@@ -190,25 +192,28 @@ def icon(path, stroke, size=80):
 
 
 def action_parts():
-    """Buttons of the information page with their icon baked in: 208x134, the 80px button at 7,7, the caption goes below.
+    """Tiles of the pages of a film and a show with their icon baked in: 238x150, the 224x136 tile at 7,7.
 
     Kodi draws a texture per button state and has no icon of its own in a button. In the filled icons the
-    drawing on top is cut out of the shape.
+    drawing on top is cut out of the shape. The icon sits higher in the "-2" tiles, over a label of two lines.
     """
-    size, box = (208, 134), (OUT, OUT, OUT + 80, OUT + 80)
+    size, box, side = (238, 150), (OUT, OUT, OUT + 224, OUT + 136), 48
     for name, (path, shape, accent) in ACTIONS.items():
         fill = ACCENT if accent else RAISED
-        drawing = icon(path, ACTION_STROKE.get(name, 2.25), 40).getchannel("A") if path else Image.new("L", (40, 40), 0)
+        drawing = icon(path, ACTION_STROKE.get(name, 2.25), side).getchannel("A") if path else Image.new("L", (side, side), 0)
         if shape:
-            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 24 24"><path d="%s" '
+            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24"><path d="%s" '
                    'fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>' % shape)
             solid_shape = Image.open(io.BytesIO(cairosvg.svg2png(svg.encode()))).convert("RGBA").getchannel("A")
-            drawing = ImageChops.subtract(solid_shape.resize((40, 40), Image.LANCZOS), drawing)
-        place = Image.new("L", size, 0)
-        place.paste(drawing, (OUT + 20, OUT + 20))
-        for state, image in (("fo", focus(size, box, fill=fill)), ("nofo", solid(size, fill, mask(size, box, 4)))):
-            image.paste(Image.new("RGBA", size, WHITE + (255,)), mask=place)
-            save(image, "hm/action_%s-%s.png" % (name, state))
+            drawing = ImageChops.subtract(solid_shape.resize((side, side), Image.LANCZOS), drawing)
+        for lines, top in (("", 22), ("-2", 8)):
+            if lines and name not in TWO_LINES:
+                continue
+            place = Image.new("L", size, 0)
+            place.paste(drawing, (OUT + (224 - side) // 2, OUT + top))
+            for state, image in (("fo", focus(size, box, fill=fill)), ("nofo", solid(size, fill, mask(size, box, 4)))):
+                image.paste(Image.new("RGBA", size, WHITE + (255,)), mask=place)
+                save(image, "hm/action_%s%s-%s.png" % (name, lines, state))
 
 
 def hm_parts():

@@ -13,11 +13,18 @@ STRINGS = {
     "season": "{n} season",
     "seasons": "{n} seasons",
     "episode_code": "S{season} E{episode}",
+    "resume_episode": "Resume {code}",
+    "play_episode": "Play {code}",
+    "resume": "Resume",
+    "watch_show": "{watched} of {n} episodes are watched. Mark all as watched?",
+    "unwatch_show": "All {n} episodes are watched. Mark all as not watched?",
 }
 
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
+SHORT_MONTHS = tuple(month[:3] for month in MONTHS)
+TILE_CHARACTERS = 13  # that fit on a line of a button on the page of a show
 
 
 def join(*parts):
@@ -126,6 +133,27 @@ def next_episode(episodes):
                                          e.get("season", 0), e.get("episode", 0)))
 
 
+def episode_to_play(episodes):
+    """What to go on with: the episode left half way if that was the last one played, else the next unwatched."""
+    started = [e for e in episodes if resume_times(e)[0] > 0]
+    if started:
+        latest = max(started, key=lambda e: e.get("lastplayed") or "")
+        if all((e.get("lastplayed") or "") <= (latest.get("lastplayed") or "") for e in episodes):
+            return latest
+    return next_episode(episodes)
+
+
+def play_lines(episode, strings=None):
+    """The two lines on the button that plays it: ('Resume S3 E2', '33 min left') or ('Play S1 E1', '')."""
+    code = episode_code(episode, strings)
+    if resume_times(episode)[0] <= 0:
+        return _text(strings, "play_episode", code=code), ""
+    label = _text(strings, "resume_episode", code=code)
+    if len(label) > TILE_CHARACTERS:
+        return _text(strings, "resume"), code
+    return label, time_left(episode, strings)
+
+
 def show_status(show, upcoming=None, strings=None):
     """'6 new episodes', 'S2 E4' or 'All watched'."""
     total = show.get("episode") or 0
@@ -179,3 +207,14 @@ def uses_24h(region_time_format):
 def date_text(date, weekdays=WEEKDAYS, months=MONTHS):
     """'Sat 26 December' (weekdays Monday first)."""
     return "%s %d %s" % (weekdays[date.weekday()], date.day, months[date.month - 1])
+
+
+def short_date(text, months=SHORT_MONTHS):
+    """'3 Jan 2025' from '2025-01-03' or '2025-01-03 20:15:00', '' for anything else."""
+    try:
+        year, month, day = (int(part) for part in (text or "")[:10].split("-"))
+    except ValueError:
+        return ""
+    if year < 1 or not 1 <= month <= 12 or not 1 <= day <= 31:
+        return ""
+    return "%d %s %d" % (day, months[month - 1], year)

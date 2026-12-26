@@ -7,6 +7,8 @@
 	<defaultcontrol always="true">50</defaultcontrol>
 	<backgroundcolor>bg</backgroundcolor>
 	<views>50,51,52,53,54</views>
+	<!-- The page of a show starts at its first button again after a visit elsewhere, but not after playback -->
+	<onunload condition="!Player.HasVideo">ClearProperty(hm.show.entered,home)</onunload>
 	<controls>
 		<include>HM_Background</include>
 		<!-- Controls that Kodi fills or that the skin needs to know about. They are never on screen. -->
@@ -36,7 +38,8 @@
 			<control type="button" id="5009">
 				<include>HM_InvisibleButton</include>
 				<onfocus condition="!String.IsEmpty(Window(Home).Property(hm.az.menu)) + $EXP[hm_has_az]">SetFocus(5400)</onfocus>
-				<onfocus condition="String.IsEmpty(Window(Home).Property(hm.az.menu)) | ![$EXP[hm_has_az]]">SetFocus(5000)</onfocus>
+				<onfocus condition="!String.IsEmpty(Window(Home).Property(hm.az.menu)) + [$EXP[hm_show_page]]">SetFocus(5308)</onfocus>
+				<onfocus condition="String.IsEmpty(Window(Home).Property(hm.az.menu)) | ![$EXP[hm_has_az] | $EXP[hm_show_page]]">SetFocus(5000)</onfocus>
 				<onfocus>ClearProperty(hm.az.menu,home)</onfocus>
 			</control>
 			<control type="list" id="5900">
@@ -45,6 +48,19 @@
 				<itemlayout width="10" height="10" />
 				<focusedlayout width="10" height="10" />
 				<content>$VAR[HM_ShowPathVar]</content>
+			</control>
+			<!-- For the timer hm_show_ask: which show the page is about, and when the library last changed -->
+			<control type="label" id="5305">
+				<width>1</width>
+				<height>1</height>
+				<label>$VAR[HM_ShowAskVar]</label>
+			</control>
+			<control type="button" id="5309">
+				<include>HM_InvisibleButton</include>
+				<onfocus condition="Control.IsVisible(5310)">SetFocus(5310)</onfocus>
+				<onfocus condition="Control.IsVisible(5314)">SetFocus(5314)</onfocus>
+				<onfocus condition="!Control.IsVisible(5310) + !Control.IsVisible(5314) + Container.Content(seasons)">SetFocus(51)</onfocus>
+				<onfocus condition="!Control.IsVisible(5310) + !Control.IsVisible(5314) + !Container.Content(seasons)">SetFocus(52)</onfocus>
 			</control>
 			<control type="list" id="5901">
 				<width>10</width>
@@ -85,6 +101,7 @@
 					<onright>noop</onright>
 					<onback condition="$EXP[hm_back_is_menu]">7103</onback>
 					<onfocus>ClearProperty(hm.az.menu,home)</onfocus>
+					<onfocus>ClearProperty(hm.show.entered,home)</onfocus>
 					<!-- A genre opens by title, A to Z. Kodi would take the direction of the list that was sorted last. -->
 					<onfocus condition="$EXP[hm_genre_opened]">SetProperty(hm.sort,29,home)</onfocus>
 					<onfocus condition="$EXP[hm_genre_opened]">SetProperty(hm.order,5191,home)</onfocus>
@@ -198,56 +215,6 @@
 				<include content="HM_Backdrop">
 					<param name="image" value="$VAR[HM_ShowBackdropVar]" />
 				</include>
-				<!-- The page of a show. The facts come from 5900 and are held back until that is about this show. -->
-				<include content="HM_PageText">
-					<param name="left" value="176" />
-					<param name="height" value="395" />
-					<param name="lines_height" value="126" />
-					<param name="title" value="$VAR[HM_ShowTitleVar]" />
-					<param name="line" value="$VAR[HM_ShowFactsVar]" />
-					<param name="plot" value="$VAR[HM_ShowPlotVar]" />
-					<param name="label1" value="$LOCALIZE[572]" />
-					<param name="value1" value="$INFO[Container(5900).ListItem.Studio]" />
-					<param name="visible1" value="$EXP[hm_show_known] + !String.IsEmpty(Container(5900).ListItem.Studio)" />
-					<param name="label2" value="$LOCALIZE[31407]" />
-					<param name="value2" value="$INFO[Container(5900).ListItem.Premiered]" />
-					<param name="visible2" value="$EXP[hm_show_known] + !String.IsEmpty(Container(5900).ListItem.Premiered)" />
-					<param name="label3" value="$LOCALIZE[16102]" />
-					<param name="value3" value="$INFO[Container(5900).ListItem.Property(WatchedEpisodes)] $LOCALIZE[31235] $INFO[Container(5900).ListItem.Property(TotalEpisodes)]" />
-					<param name="visible3" value="$EXP[hm_show_known] + Integer.IsGreater(Container(5900).ListItem.Property(TotalEpisodes),0)" />
-				</include>
-				<!-- In the place of the Sort button of the lists, reached with Up as there. For remotes without an Info key. -->
-				<control type="grouplist">
-					<left>1131</left>
-					<top>45</top>
-					<width>700</width>
-					<height>86</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<onleft>7103</onleft>
-					<onright>noop</onright>
-					<control type="button" id="5301">
-						<width min="180" max="670">auto</width>
-						<height>86</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<textoffsetx>35</textoffsetx>
-						<font>hm_label</font>
-						<textcolor>text</textcolor>
-						<focusedcolor>text</focusedcolor>
-						<texturefocus border="16">hm/button-fo.png</texturefocus>
-						<texturenofocus border="16">hm/button-nofo.png</texturenofocus>
-						<label>$LOCALIZE[31413]</label>
-						<onup>noop</onup>
-						<ondown>51</ondown>
-						<onclick>SetFocus(51)</onclick>
-						<onclick>Action(Info)</onclick>
-					</control>
-				</control>
-				<include content="HM_RowHeading">
-					<param name="heading" value="$LOCALIZE[33054]" />
-					<param name="hint" value="$VAR[HM_ShowHintVar]" />
-				</include>
 				<control type="list" id="51">
 					<left>160</left>
 					<top>526</top>
@@ -256,7 +223,7 @@
 					<orientation>horizontal</orientation>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
-					<onup>5301</onup>
+					<onup>5308</onup>
 					<ondown>noop</ondown>
 					<onleft>7103</onleft>
 					<onright>noop</onright>
@@ -278,18 +245,21 @@
 			<control type="group">
 				<visible>Container.Content(episodes) + ![$EXP[hm_videos_empty]]</visible>
 				<include>HM_WindowFade</include>
+				<!-- A show with one season: the page of the show until the focus is on an episode, and the row is lower -->
 				<include content="HM_Backdrop">
-					<param name="image" value="$VAR[HM_EpisodeBackdropVar]" />
+					<param name="image" value="$VAR[HM_EpisodesBackdropVar]" />
 				</include>
-				<include content="HM_HeroText">
-					<param name="title" value="$VAR[HM_EpisodeTitleVar]" />
-					<param name="facts" value="$VAR[HM_EpisodeFactsVar]" />
-					<param name="plot" value="$VAR[HM_EpisodePlotVar]" />
-				</include>
-				<include content="HM_RowHeading">
-					<param name="heading" value="$VAR[HM_EpisodeHeadingVar]" />
-					<param name="hint" value="$VAR[HM_EpisodeHintVar]" />
-				</include>
+				<control type="group">
+					<visible>![$EXP[hm_show_flat]] | Control.HasFocus(52)</visible>
+					<include>HM_EpisodeText</include>
+				</control>
+				<control type="group">
+					<animation effect="slide" end="0,68" time="0" condition="$EXP[hm_show_flat]">Conditional</animation>
+					<include content="HM_RowHeading">
+						<param name="heading" value="$VAR[HM_EpisodeHeadingVar]" />
+						<param name="hint" value="$VAR[HM_EpisodeHintVar]" />
+					</include>
+				</control>
 				<!--
 					Three cards fit. The focus moves from the first to the second place, stays there while the row scrolls,
 					and goes on to the third for the last episode. With one or two cards Kodi leaves the first place empty,
@@ -301,12 +271,14 @@
 					<width>1760</width>
 					<height>440</height>
 					<animation effect="slide" end="-560,0" time="0" condition="Integer.IsLess(Container(52).NumAllItems,3)">Conditional</animation>
+					<animation effect="slide" end="0,68" time="0" condition="$EXP[hm_show_flat]">Conditional</animation>
 					<orientation>horizontal</orientation>
 					<focusposition>1</focusposition>
 					<movement>1</movement>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
-					<onup>noop</onup>
+					<onup condition="$EXP[hm_show_flat]">SetFocus(5308)</onup>
+					<onup condition="![$EXP[hm_show_flat]]">noop</onup>
 					<ondown>noop</ondown>
 					<onleft>7103</onleft>
 					<onright>noop</onright>
@@ -321,6 +293,88 @@
 						<param name="started" value="ListItem.IsResumable + !ListItem.IsFolder" />
 					</include>
 				</control>
+			</control>
+
+			<!-- ==================== About a show ==================== -->
+			<control type="group">
+				<visible>[Container.Content(seasons) | [$EXP[hm_show_flat] + !Control.HasFocus(52)]] + ![$EXP[hm_videos_empty]]</visible>
+				<include>HM_WindowFade</include>
+				<include>HM_ShowText</include>
+			</control>
+			<!-- Above its seasons, or above the episodes of a show with one season. What they say and do: page.py of the helper. -->
+			<control type="grouplist" id="5308">
+				<left>160</left>
+				<top>375</top>
+				<width>1680</width>
+				<height>166</height>
+				<visible>$EXP[hm_show_page] + ![$EXP[hm_videos_empty]]</visible>
+				<include>HM_WindowFade</include>
+				<orientation>horizontal</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<itemgap>1</itemgap>
+				<scrolltime>200</scrolltime>
+				<!-- the menu comes back here, not to the row of cards: see 5009 -->
+				<onleft>SetProperty(hm.az.menu,1,home)</onleft>
+				<onleft>SetFocus(7103)</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<!-- hm.show.entered holds the show whose cards may have the focus. Without it the timer hm_show_enter goes to the first button. -->
+				<ondown>SetProperty(hm.show.entered,$INFO[ListItem.TvShowDBID],home)</ondown>
+				<ondown condition="Container.Content(seasons)">SetFocus(51)</ondown>
+				<ondown condition="!Container.Content(seasons)">SetFocus(52)</ondown>
+				<control type="button" id="5310">
+					<include content="HM_PageTileTall">
+						<param name="icon" value="play" />
+					</include>
+					<label>$INFO[Window(Home).Property(hm.show.play)]$INFO[Window(Home).Property(hm.show.left),[CR][COLOR text_secondary],[/COLOR]]</label>
+					<include>HM_ShowPlay</include>
+					<visible>$EXP[hm_show_answered] + !String.IsEmpty(Window(Home).Property(hm.show.left))</visible>
+				</control>
+				<!-- the same for a label of one line -->
+				<control type="button" id="5314">
+					<include content="HM_PageTile">
+						<param name="icon" value="play" />
+					</include>
+					<label>$VAR[HM_ShowPlayVar]</label>
+					<include>HM_ShowPlay</include>
+					<visible>System.AddonIsEnabled(plugin.video.homeminimal) + [![$EXP[hm_show_answered]] | [String.IsEmpty(Window(Home).Property(hm.show.left)) + !String.IsEmpty(Window(Home).Property(hm.show.play))]]</visible>
+				</control>
+				<control type="togglebutton" id="5311">
+					<include content="HM_PageTile">
+						<param name="icon" value="watched" />
+						<param name="alt" value="watched-on" />
+					</include>
+					<label>$LOCALIZE[31450]</label>
+					<altlabel>$LOCALIZE[16102]</altlabel>
+					<usealttexture>$EXP[hm_show_answered] + String.IsEqual(Window(Home).Property(hm.show.watched),1)</usealttexture>
+					<onclick>NotifyAll(plugin.video.homeminimal,page.watched.tvshow.$INFO[ListItem.TvShowDBID])</onclick>
+					<visible>System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				</control>
+				<control type="togglebutton" id="5312">
+					<include content="HM_PageTile">
+						<param name="icon" value="favourite" />
+						<param name="alt" value="favourite-on" />
+					</include>
+					<label>$LOCALIZE[31451]</label>
+					<altlabel>$LOCALIZE[31411]</altlabel>
+					<usealttexture>$EXP[hm_show_answered] + String.IsEqual(Window(Home).Property(hm.show.favourite),1)</usealttexture>
+					<onclick>NotifyAll(plugin.video.homeminimal,page.favourite.tvshow.$INFO[ListItem.TvShowDBID])</onclick>
+					<visible>System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				</control>
+				<!-- Kodi shows the information of the item in focus, so the focus goes to the show in 5900. The timer hm_show_back brings it back. -->
+				<control type="button" id="5301">
+					<include content="HM_PageTileTall">
+						<param name="icon" value="info" />
+					</include>
+					<label>$LOCALIZE[31452]</label>
+					<!-- "Browse" on that page only has to close it -->
+					<onclick>SetProperty(hm.show.details,1,home)</onclick>
+					<onclick>ClearProperty(hm.page.shown,home)</onclick>
+					<onclick>SetFocus(5900)</onclick>
+					<onclick>Action(Info)</onclick>
+					<visible>$EXP[hm_show_known]</visible>
+				</control>
+				<include>HM_PageTileEnd</include>
 			</control>
 
 			<!-- ==================== Nothing to show ==================== -->
@@ -590,5 +644,10 @@
 			<param name="back" value="5009" />
 			<param name="resting" value="![$EXP[hm_has_az]]" />
 		</include>
+		<!-- A favourite opens a list with one title and then the page of that title, see hm_page_wanted. The list stays hidden. -->
+		<control type="group">
+			<visible>$EXP[hm_page_wanted] + ![$EXP[hm_videos_empty]]</visible>
+			<include>HM_Background</include>
+		</control>
 	</controls>
 </window>

@@ -1,11 +1,11 @@
 # Home Minimal
 
-A Kodi skin for films and TV shows, made to be read from the sofa and used with a remote. The home screen shows one row of posters at a time and describes the one in focus. Selecting a film or an episode opens its page, with the plot, the cast and a button to play it. Movies and TV Shows can be sorted, browsed by genre and searched by first letter. The skin is based on Estuary, Kodi's default skin.
+A Kodi skin for films and TV shows, made to be read from the sofa and used with a remote. The home screen shows one row of posters at a time and describes the one in focus. Selecting a film or an episode opens its page, with the plot, the cast and a button to play it. The page of a show goes on with the next episode. Movies and TV Shows can be sorted, browsed by genre and searched by first letter. The skin is based on Estuary, Kodi's default skin.
 
 The repository holds three add-ons:
 
 - `skin.home.minimal`: the skin
-- `plugin.video.homeminimal`: a helper the skin needs. It fills the rows of the home screen, runs the search, finds which first letters a list has, picks the pictures of the genre cards, runs the Watched and Favourite buttons and keeps the clock up to date.
+- `plugin.video.homeminimal`: a helper the skin needs. It fills the rows of the home screen, runs the search, finds which first letters a list has, picks the pictures of the genre cards, finds the next episode of a show, runs the Watched and Favourite buttons and keeps the clock up to date.
 - `repository.homeminimal`: a Kodi repository, so updates install themselves
 
 | | |
@@ -49,7 +49,7 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 | Key | What it does |
 |---|---|
 | OK, on a film or episode | opens its page. OK again plays or resumes it |
-| OK, on a show | opens the show with its seasons |
+| OK, on a show | opens the show with its seasons, or its episodes if it has one season. The focus is on "Play" or "Resume" for the next episode, so OK again plays it |
 | Play | plays at once, without the page |
 | Left, from the first poster | opens the menu; in Movies and TV Shows, goes to the letters |
 | Up and Down, on the letters | jumps to the next or previous letter that has titles |
@@ -62,8 +62,8 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 | OK, twice on the same sort order | reverses the order |
 | Back, in Movies or TV Shows | opens the menu |
 | Back, in a genre | back to the genre cards |
-| Up, from the seasons of a show | "Cast and details", the page of the show |
-| Down, on a page | the cast. OK on a name finds their other films and shows |
+| Up, from the seasons, or the episodes of a show with one season | the buttons of the show: play the next episode, watched, favourite, cast and details |
+| Down, on a page | the cast, or the seasons of a show. OK on a name finds their other films and shows |
 | Info, or `I` | opens the page of the film, show or episode |
 | Menu, `C`, or hold OK | more actions, such as "Mark as watched" |
 | Power, at the bottom of the menu, or the power button, or `S` | power menu: exit, power off, restart |
@@ -75,12 +75,15 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 - The letters work with a remote or keyboard. A mouse cannot click a single letter.
 - A genre always opens in the order Title, A to Z.
 - A genre card shows a picture from the newest film or show in it that no other card uses. Without the helper it is plain.
+- The rows of the home screen load one after the other, so right after the start Up and Down can take a second or two to work.
+- Where Kodi uses Python 3.12.0 to 3.12.6, such as on Ubuntu 24.04, a fault in Python can crash Kodi when several add-ons run at the same moment. The helper avoids that for its own rows; it cannot for other add-ons. Kodi's own builds use Python 3.11, which does not have the fault.
 - A long plot on the home screen stops after three lines, sometimes in the middle of a sentence. The Plot button on its page has all of it.
 - Shows can be sorted by number of episodes. Kodi cannot sort them by number of unwatched episodes.
-- When sorted by date added, dates have the short format of your region, such as 12/24/2026.
+- When sorted by date added, dates have the short format of your region, such as 12/24/2026. The pages write 24 Dec 2026, but Kodi does not let a skin do that in its own lists.
 - Live TV and music use Estuary's layout and side menu in the new colours.
-- The page of a show has no Watched button. Use the menu key on the poster.
-- Shows with one season open on their episodes, without "Cast and details". Press Info on the show's poster instead.
+- "Mark watched" on the page of a show marks all of its episodes. It asks first when some are watched already. A show with hundreds of episodes takes a moment.
+- The buttons of a show are not above the episodes of a season when it has several. They are one Back away.
+- Films and episodes added with "Add favourite" open their page from Kodi's favourites. Ones added before 0.2.1, or with Kodi's own menu, play at once. The new ones find a film by its title and year, so add it again after changing those.
 - The page lists the cast. The director is among the facts, and other crew is not shown: Kodi does not give it to a skin with pictures.
 - Sound and subtitles are chosen during playback. Kodi cannot set them before.
 - On Kodi 20 "From start" asks once more whether to resume.

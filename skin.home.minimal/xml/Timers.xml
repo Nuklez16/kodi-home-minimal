@@ -49,6 +49,16 @@
         <stop>Control.HasFocus(100) | !Window.IsActive(home)</stop>
         <onstart>SetFocus(100)</onstart>
     </timer>
+    <!-- The helper's service has the rows load one after the other, see HM_ContinuePathVar. This is for when it does not run. -->
+    <timer>
+        <name>hm_home_wait</name>
+        <description>Home: load the rows without the service</description>
+        <start reset="true">Window.IsActive(home) + System.AddonIsEnabled(plugin.video.homeminimal) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + String.IsEmpty(Window(Home).Property(hm.reload.501)) + String.IsEmpty(Window(Home).Property(hm.reload.502)) + String.IsEmpty(Window(Home).Property(hm.reload.503))</start>
+        <stop>Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9) | !Window.IsActive(home) | !System.AddonIsEnabled(plugin.video.homeminimal) | !String.IsEmpty(Window(Home).Property(hm.reload.501)) | !String.IsEmpty(Window(Home).Property(hm.reload.502)) | !String.IsEmpty(Window(Home).Property(hm.reload.503))</stop>
+        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.reload.501,0,home)</onstop>
+        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.reload.502,0,home)</onstop>
+        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.reload.503,0,home)</onstop>
+    </timer>
     <!-- Videos: an empty list cannot hold the focus in a visible way, its button can. And back once there is something. -->
     <timer>
         <name>hm_videos_empty</name>
@@ -71,5 +81,57 @@
         <start>Window.IsActive(videos) + !System.HasActiveModalDialog + System.AddonIsEnabled(plugin.video.homeminimal) + String.IsEqual(Control.GetLabel(5403),ask)</start>
         <stop>Integer.IsGreater(Skin.TimerElapsedSecs(hm_az_letters),4) | !Window.IsActive(videos) | !String.IsEqual(Control.GetLabel(5403),ask)</stop>
         <onstart>RunPlugin(plugin://plugin.video.homeminimal/?action=letters)</onstart>
+    </timer>
+    <!-- The page of a show: page.py of the helper answers in hm.show.*. The label 5305 changes with the show and with the library. -->
+    <timer>
+        <name>hm_show_ask</name>
+        <description>Videos: ask the helper about the show on screen</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Control.GetLabel(5305)) + !String.IsEqual(Control.GetLabel(5305),Window(Home).Property(hm.show.asked))</start>
+        <stop>!Window.IsActive(videos) | String.IsEmpty(Control.GetLabel(5305)) | String.IsEqual(Control.GetLabel(5305),Window(Home).Property(hm.show.asked))</stop>
+        <onstart>SetProperty(hm.show.asked,$INFO[Control.GetLabel(5305)],home)</onstart>
+        <onstart>NotifyAll(plugin.video.homeminimal,page.show.tvshow.$INFO[ListItem.TvShowDBID])</onstart>
+    </timer>
+    <timer>
+        <name>hm_show_enter</name>
+        <description>Videos: the page of a show starts at its first button. 50 forgets that it was there</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + [Container.Content(seasons) | [Container.Content(episodes) + String.Contains(Container.FolderPath,/-2/)]] + !String.IsEmpty(Window(Home).Property(hm.show.id)) + String.IsEqual(Window(Home).Property(hm.show.id),ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(hm.show.key),Control.GetLabel(5305)) + [Control.IsVisible(5310) | Control.IsVisible(5314) | String.IsEmpty(Window(Home).Property(hm.show.play))] + [Control.HasFocus(51) | Control.HasFocus(52)] + !String.IsEqual(Window(Home).Property(hm.show.entered),ListItem.TvShowDBID)</start>
+        <stop>!Window.IsActive(videos) | String.IsEqual(Window(Home).Property(hm.show.entered),ListItem.TvShowDBID) | ![Control.HasFocus(51) | Control.HasFocus(52)]</stop>
+        <onstart>SetProperty(hm.show.entered,$INFO[ListItem.TvShowDBID],home)</onstart>
+        <onstart>SetFocus(5309)</onstart>
+    </timer>
+    <timer>
+        <name>hm_show_left</name>
+        <description>Videos: Back was pressed on a button of a show, which is gone now</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + ControlGroup(5308).HasFocus + Integer.IsGreater(Container.NumItems,0) + ![Container.Content(seasons) | [Container.Content(episodes) + String.Contains(Container.FolderPath,/-2/)]]</start>
+        <stop>!Window.IsActive(videos) | !ControlGroup(5308).HasFocus</stop>
+        <onstart>SetFocus(50)</onstart>
+    </timer>
+    <!-- 5900 has the focus while the information of the show is open. The information window sets hm.page.shown. -->
+    <timer>
+        <name>hm_show_back</name>
+        <description>Videos: back to "Cast and details" after the information of the show</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + Control.HasFocus(5900) + !String.IsEmpty(Window(Home).Property(hm.page.shown))</start>
+        <stop>!Control.HasFocus(5900) | !Window.IsActive(videos)</stop>
+        <onstart>ClearProperty(hm.show.details,home)</onstart>
+        <onstart>SetFocus(5301)</onstart>
+    </timer>
+    <!-- A favourite of a film or an episode opens a list with only that title (hm_page_wanted), then its page. Back leaves both.
+         Kodi does not know $EXP in this file. -->
+    <timer>
+        <name>hm_page_open</name>
+        <description>Videos: open the page of the only title in the list</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + String.Contains(Container.FolderPath,hm=page) + Integer.IsGreater(Container.NumItems,0) + !Container.IsUpdating + !String.IsEqual(Window(Home).Property(hm.page.wanted),Container.FolderPath)</start>
+        <stop>!Window.IsActive(videos) | String.IsEqual(Window(Home).Property(hm.page.wanted),Container.FolderPath)</stop>
+        <onstart>SetProperty(hm.page.wanted,$INFO[Container.FolderPath],home)</onstart>
+        <onstart>ClearProperty(hm.page.shown,home)</onstart>
+        <onstart>Action(Info)</onstart>
+    </timer>
+    <timer>
+        <name>hm_page_closed</name>
+        <description>Videos: leave the list with one title after its page</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + String.Contains(Container.FolderPath,hm=page) + !String.IsEmpty(Window(Home).Property(hm.page.shown)) + String.IsEqual(Window(Home).Property(hm.page.wanted),Container.FolderPath)</start>
+        <stop>!Window.IsActive(videos) | !String.Contains(Container.FolderPath,hm=page)</stop>
+        <onstart>ClearProperty(hm.page.wanted,home)</onstart>
+        <onstart>Action(Back)</onstart>
     </timer>
 </timers>

@@ -79,8 +79,9 @@
 
 	<!--
 		Title, then two columns: facts with a small heading each, and a line of details, badges and the plot.
-		Used by the information page (DialogVideoInfo) and above the seasons of a show (MyVideoNav), at x 96 or 176.
+		Used by the information page (DialogVideoInfo) and on the page of a show (MyVideoNav), at x 96 or 176.
 			left                    place of the title
+			probe                   see HM_PageHeadline
 			title, line, plot       labels
 			lines_height            room for the plot: 42 per line
 			height                  room for everything
@@ -90,6 +91,7 @@
 	-->
 	<include name="HM_PageText">
 		<param name="left">96</param>
+		<param name="probe">719</param>
 		<param name="height">460</param>
 		<param name="lines_height">168</param>
 		<param name="badges">false</param>
@@ -97,6 +99,11 @@
 		<param name="value4"></param>
 		<param name="visible4">false</param>
 		<definition>
+			<include content="HM_PageHeadlineProbe">
+				<param name="probe" value="$PARAM[probe]"/>
+				<param name="title" value="$PARAM[title]"/>
+				<param name="width" value="960"/>
+			</include>
 			<control type="grouplist">
 				<left>$PARAM[left]</left>
 				<top>69</top>
@@ -105,13 +112,11 @@
 				<orientation>vertical</orientation>
 				<usecontrolcoords>true</usecontrolcoords>
 				<include>HM_FadeWithMenu</include>
-				<control type="textbox">
-					<width>960</width>
-					<height min="1" max="171">auto</height>
-					<font>hm_display</font>
-					<textcolor>text</textcolor>
-					<label>$PARAM[title]</label>
-				</control>
+				<include content="HM_PageHeadline">
+					<param name="probe" value="$PARAM[probe]"/>
+					<param name="title" value="$PARAM[title]"/>
+					<param name="width" value="960"/>
+				</include>
 				<control type="group">
 					<top>12</top>
 					<width>960</width>
@@ -172,11 +177,57 @@
 			</control>
 		</definition>
 	</include>
+	<!--
+		The title, one line in the large size or up to two in the size below it, so the text under it always has
+		nearly the same place. Kodi cannot tell a skin how long a text is, but the scrollbar of a textbox knows
+		whether there is a second page: HM_PageHeadlineProbe is a hidden textbox one line high with such a scrollbar.
+			probe  first digits of two free ids: <probe>1 the textbox, <probe>2 the scrollbar, visible when the title is long
+	-->
+	<include name="HM_PageHeadline">
+		<definition>
+			<control type="textbox">
+				<width>$PARAM[width]</width>
+				<height min="1" max="95">auto</height>
+				<font>hm_display</font>
+				<textcolor>text</textcolor>
+				<label>$PARAM[title]</label>
+				<visible>!Control.IsVisible($PARAM[probe]2)</visible>
+			</control>
+			<control type="textbox">
+				<width>$PARAM[width]</width>
+				<height min="1" max="116">auto</height>
+				<font>hm_title</font>
+				<textcolor>text</textcolor>
+				<label>$PARAM[title]</label>
+				<visible>Control.IsVisible($PARAM[probe]2)</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="HM_PageHeadlineProbe">
+		<definition>
+			<control type="group">
+				<left>-3000</left>
+				<control type="textbox" id="$PARAM[probe]1">
+					<width>$PARAM[width]</width>
+					<height>90</height>
+					<font>hm_display</font>
+					<label>$PARAM[title]</label>
+					<pagecontrol>$PARAM[probe]2</pagecontrol>
+				</control>
+				<control type="scrollbar" id="$PARAM[probe]2">
+					<width>8</width>
+					<height>90</height>
+					<orientation>vertical</orientation>
+					<showonepage>false</showonepage>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="HM_PageFact">
 		<definition>
 			<control type="group">
 				<width>230</width>
-				<height>68</height>
+				<height>64</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<width>230</width>
@@ -246,28 +297,52 @@
 		</definition>
 	</include>
 	<!--
-		Look of a button in the row, to include inside a button or togglebutton: an 80px square with its icon
-		(both in the texture, see ACTIONS in tools/make_textures.py) and the caption below.
+		The row of large buttons under the text, on the page of a film and on that of a show. Buttons go in a
+		horizontal grouplist with usecontrolcoords, itemgap 1 and height 166, each with one of these includes:
+		tiles of 224x136 every 248px. Place the grouplist at (x of the first tile - 16, y - 15). At its end belongs
+		HM_PageTileEnd, so the ring of the last tile fits in a row that scrolls. The icon is part of the texture,
+		see ACTIONS in tools/make_textures.py.
 			icon  name of the texture; alt  that of the other state of a togglebutton
+			HM_PageTileTall: for a label of two lines with [CR] between them (Kodi 20 does not wrap it), only for icons in TWO_LINES of make_textures.py
 	-->
-	<include name="HM_PageButton">
+	<include name="HM_PageTile">
 		<param name="alt"></param>
+		<param name="lines"></param>
+		<param name="text_top">83</param>
 		<definition>
-			<width>208</width>
-			<height>134</height>
-			<align>left</align>
+			<left>9</left>
+			<top>8</top>
+			<width>238</width>
+			<height>150</height>
+			<align>center</align>
 			<aligny>top</aligny>
-			<textoffsetx>7</textoffsetx>
-			<textoffsety>96</textoffsety>
-			<textwidth>198</textwidth>
-			<font>hm_meta</font>
-			<textcolor>text_secondary</textcolor>
+			<textoffsetx>11</textoffsetx>
+			<textoffsety>$PARAM[text_top]</textoffsety>
+			<font>hm_label</font>
+			<textcolor>text</textcolor>
 			<focusedcolor>text</focusedcolor>
-			<texturefocus>hm/action_$PARAM[icon]-fo.png</texturefocus>
-			<texturenofocus>hm/action_$PARAM[icon]-nofo.png</texturenofocus>
+			<texturefocus>hm/action_$PARAM[icon]$PARAM[lines]-fo.png</texturefocus>
+			<texturenofocus>hm/action_$PARAM[icon]$PARAM[lines]-nofo.png</texturenofocus>
 			<alttexturefocus>hm/action_$PARAM[alt]-fo.png</alttexturefocus>
 			<alttexturenofocus>hm/action_$PARAM[alt]-nofo.png</alttexturenofocus>
+			<include>HM_FocusZoom</include>
 		</definition>
+	</include>
+	<include name="HM_PageTileTall">
+		<definition>
+			<include content="HM_PageTile">
+				<param name="icon" value="$PARAM[icon]"/>
+				<param name="lines" value="-2"/>
+				<param name="text_top" value="62"/>
+			</include>
+		</definition>
+	</include>
+	<include name="HM_PageTileEnd">
+		<!-- seven tiles and this are as wide as the row, so it also stops on the grid at its end -->
+		<control type="group">
+			<width>24</width>
+			<height>150</height>
+		</control>
 	</include>
 
 	<!-- Kodi reads the title when the page opens, so the helper says what the button changed since (hm.page.watched) -->
@@ -315,8 +390,14 @@
 		<value>$LOCALIZE[31405]</value>
 	</variable>
 	<variable name="HM_PageDateVar">
+		<!-- "3 Jan 2025" from the helper. Kodi only has the short format of the region, 01/03/2025 -->
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.page.date))">$INFO[Window(Home).Property(hm.page.date)]</value>
 		<value condition="!String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<variable name="HM_PageLastPlayedVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.page.lastplayed))">$INFO[Window(Home).Property(hm.page.lastplayed)]</value>
+		<value>$INFO[ListItem.LastPlayed]</value>
 	</variable>
 	<!-- Third: when it would end if it started now, or went on now -->
 	<variable name="HM_PageEndsVar">
@@ -332,14 +413,10 @@
 		<value condition="!String.IsEmpty(ListItem.Rating)">$LOCALIZE[31300] $INFO[ListItem.Rating]$INFO[ListItem.Genre, · ]</value>
 		<value>$INFO[ListItem.Genre]</value>
 	</variable>
-	<!-- Captions -->
+	<!-- Label of the first button -->
 	<variable name="HM_PageResumeVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hm.page.resume))">$LOCALIZE[13404] $INFO[Window(Home).Property(hm.page.resume)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.page.resume))">$LOCALIZE[13404]$INFO[Window(Home).Property(hm.page.resume),[CR][COLOR text_secondary],[/COLOR]]</value>
 		<value>$LOCALIZE[13404]</value>
-	</variable>
-	<variable name="HM_PagePlayVar">
-		<value condition="$EXP[hm_page_plays]">$LOCALIZE[208]</value>
-		<value>$LOCALIZE[1024]</value>
 	</variable>
 
 	<variable name="HM_InfoBackdropVar">

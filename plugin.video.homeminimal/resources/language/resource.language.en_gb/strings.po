@@ -65,3 +65,28 @@ msgstr ""
 msgctxt "#32024"
 msgid "Search"
 msgstr ""
+
+#. Button on the page of a show, at most 13 characters with the episode in it
+msgctxt "#32030"
+msgid "Resume {code}"
+msgstr ""
+
+#. Button on the page of a show, at most 13 characters with the episode in it
+msgctxt "#32031"
+msgid "Play {code}"
+msgstr ""
+
+#. Instead of 32030 when that is too long: the episode goes to the second line
+msgctxt "#32032"
+msgid "Resume"
+msgstr ""
+
+#. Question before a show that was begun is marked as watched
+msgctxt "#32033"
+msgid "{watched} of {n} episodes are watched. Mark all as watched?"
+msgstr ""
+
+#. Question before a watched show is marked as not watched
+msgctxt "#32034"
+msgid "All {n} episodes are watched. Mark all as not watched?"
+msgstr ""
