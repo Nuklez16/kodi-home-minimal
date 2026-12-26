@@ -103,10 +103,11 @@
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
+	<!-- The date is written the way Kodi's region setting says and leaves no room for a word next to the tick -->
 	<variable name="HM_GridSubVar">
 		<value condition="ListItem.IsParentFolder"></value>
 		<value condition="!String.IsEmpty(ListItem.Property(hm.sub))">$INFO[ListItem.Property(hm.sub)]</value>
-		<value condition="Container.SortMethod(40) + !String.IsEmpty(ListItem.DateAdded)">$LOCALIZE[31238] $INFO[ListItem.DateAdded]</value>
+		<value condition="Container.SortMethod(40) + !String.IsEmpty(ListItem.DateAdded)">$INFO[ListItem.DateAdded]</value>
 		<value condition="Container.SortMethod(17) + !String.IsEmpty(ListItem.Rating)">$LOCALIZE[31237] $INFO[ListItem.Rating]</value>
 		<value condition="Container.SortMethod(9) + !String.IsEmpty(ListItem.Duration)">$VAR[HM_DurationVar]</value>
 		<value condition="Container.SortMethod(25) + String.IsEqual(ListItem.DBType,tvshow) + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)">$LOCALIZE[31233]</value>
@@ -378,6 +379,9 @@
 			<orientation>horizontal</orientation>
 			<align>right</align>
 			<visible>$EXP[hm_can_sort]</visible>
+			<!-- a grouplist gives its own left and right to the button in it -->
+			<onleft>7103</onleft>
+			<onright>noop</onright>
 			<control type="button" id="5001">
 				<description>Sort. Its own label is invisible and only makes it as wide as the words on top of it.</description>
 				<width min="180" max="700">auto</width>
@@ -391,9 +395,7 @@
 				<label>$VAR[HM_SortNameVar]$VAR[HM_SortDirectionVar, ]</label>
 				<onup>noop</onup>
 				<ondown>50</ondown>
-				<onleft>7103</onleft>
 				<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
-				<onright>noop</onright>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(40)">SetFocus(5102)</onclick>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(16)">SetFocus(5103)</onclick>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(17)">SetFocus(5104)</onclick>
@@ -566,6 +568,7 @@
 				<aligny>center</aligny>
 				<font>hm_label</font>
 				<textcolor>text_secondary</textcolor>
+				<selectedcolor>text_secondary</selectedcolor>
 				<label>$VAR[HM_RowTitleVar]</label>
 			</control>
 			<control type="label">
@@ -577,6 +580,7 @@
 				<aligny>center</aligny>
 				<font>hm_meta</font>
 				<textcolor>text_secondary</textcolor>
+				<selectedcolor>text_secondary</selectedcolor>
 				<label>$INFO[ListItem.Label2]</label>
 			</control>
 			<control type="image">

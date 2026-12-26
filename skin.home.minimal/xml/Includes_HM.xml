@@ -78,7 +78,8 @@
 	<!--
 		Title, facts line and plot of the focused item, top left. Fades out while the menu is open.
 			title, facts, plot  labels
-		The title takes up to two lines, the plot up to three; a longer plot scrolls after a while.
+		The title takes up to two lines, the plot up to three. A longer plot ends after its third line;
+		all of it is in the information dialog.
 	-->
 	<include name="HM_HeroText">
 		<definition>
@@ -109,11 +110,10 @@
 				<control type="textbox">
 					<top>25</top>
 					<width>860</width>
-					<height min="1" max="126">auto</height>
+					<height>126</height>
 					<font>hm_body</font>
 					<textcolor>text_secondary</textcolor>
 					<label>$PARAM[plot]</label>
-					<autoscroll delay="10000" time="3000" repeat="10000">!System.HasActiveModalDialog</autoscroll>
 				</control>
 			</control>
 		</definition>
@@ -202,6 +202,7 @@
 	<!--
 		One card inside an item layout: artwork (rounded, with the title as placeholder), progress bar,
 		title, sub line and a tick. Normally used through HM_PosterLayouts / HM_WideLayouts.
+		selectedcolor: Kodi uses it for the video that is playing, white if not set.
 	-->
 	<include name="HM_Card">
 		<definition>
@@ -225,6 +226,7 @@
 					<aligny>center</aligny>
 					<font>hm_label</font>
 					<textcolor>text</textcolor>
+					<selectedcolor>text</selectedcolor>
 					<label>$PARAM[title]</label>
 				</control>
 				<control type="image">
@@ -264,6 +266,7 @@
 					<aligny>center</aligny>
 					<font>hm_label</font>
 					<textcolor>text_secondary</textcolor>
+					<selectedcolor>text_secondary</selectedcolor>
 					<label>$PARAM[title]</label>
 				</control>
 				<include content="HM_CardTitleFocused" condition="$PARAM[focused]">
@@ -278,6 +281,7 @@
 					<aligny>center</aligny>
 					<font>hm_meta</font>
 					<textcolor>text_secondary</textcolor>
+					<selectedcolor>text_secondary</selectedcolor>
 					<label>$PARAM[sub]</label>
 					<visible>![$PARAM[watched]]</visible>
 				</control>
@@ -289,6 +293,7 @@
 					<aligny>center</aligny>
 					<font>hm_meta</font>
 					<textcolor>text_secondary</textcolor>
+					<selectedcolor>text_secondary</selectedcolor>
 					<label>$PARAM[sub]</label>
 					<visible>$PARAM[watched]</visible>
 				</control>
@@ -312,6 +317,7 @@
 				<aligny>center</aligny>
 				<font>hm_label</font>
 				<textcolor>text</textcolor>
+				<selectedcolor>text</selectedcolor>
 				<label>$PARAM[title]</label>
 				<include content="HM_FocusFade">
 					<param name="id" value="$PARAM[id]" />
@@ -494,7 +500,9 @@
 		Include it once, after the page content (it also draws the scrim over the page).
 			section  what the page belongs to: search, home, movies, tvshows, livetv or settings.
 			         Text, $INFO or $VAR, so a window that serves several sections can pass a variable.
-			page     id of the control that takes the focus when the menu closes (Right, Back)
+			page     id of the control that takes the focus when the menu closes (Right, Back) or an item is
+			         chosen. Its onfocus must not contain SetFocus: Kodi runs onfocus actions a moment later, by
+			         then in the window the item opened, which loses its focus. A group with a default control works.
 		Open it with SetFocus(7103) (onleft of the first card, onback): that focuses the current section.
 	-->
 	<include name="HM_MenuRail">
@@ -598,10 +606,11 @@
 							<property name="section">movies</property>
 							<onclick>SetFocus($PARAM[page])</onclick>
 							<!-- without "return": with it Kodi would go back into the folder that was open last instead of to the list.
-							     ReplaceWindow does nothing inside a folder of the list, Container.Update does. -->
+							     ReplaceWindow does nothing inside a folder of the list, so leave that first. Container.Update to the
+							     list would keep the show that Home opened as the place where Back leaves the window. -->
 							<onclick condition="!Window.IsActive(videos)">ActivateWindow(Videos,videodb://movies/titles/)</onclick>
-							<onclick condition="Window.IsActive(videos) + !String.StartsWith(Container.FolderPath,videodb://movies/titles/)">ReplaceWindow(Videos,videodb://movies/titles/)</onclick>
-							<onclick condition="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://movies/titles/) + !String.IsEqual(Container.FolderPath,videodb://movies/titles/)">Container.Update(videodb://movies/titles/,replace)</onclick>
+							<onclick condition="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://movies/titles/) + !String.IsEqual(Container.FolderPath,videodb://movies/titles/)">Container.Update(videodb://movies/,replace)</onclick>
+							<onclick condition="Window.IsActive(videos) + !String.IsEqual(Container.FolderPath,videodb://movies/titles/)">ReplaceWindow(Videos,videodb://movies/titles/)</onclick>
 						</item>
 						<item>
 							<label>$LOCALIZE[31206]</label>
@@ -609,8 +618,8 @@
 							<property name="section">tvshows</property>
 							<onclick>SetFocus($PARAM[page])</onclick>
 							<onclick condition="!Window.IsActive(videos)">ActivateWindow(Videos,videodb://tvshows/titles/)</onclick>
-							<onclick condition="Window.IsActive(videos) + !String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">ReplaceWindow(Videos,videodb://tvshows/titles/)</onclick>
-							<onclick condition="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)">Container.Update(videodb://tvshows/titles/,replace)</onclick>
+							<onclick condition="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)">Container.Update(videodb://tvshows/,replace)</onclick>
+							<onclick condition="Window.IsActive(videos) + !String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)">ReplaceWindow(Videos,videodb://tvshows/titles/)</onclick>
 						</item>
 						<item>
 							<label>$LOCALIZE[31207]</label>

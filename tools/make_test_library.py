@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 DEFAULT_DEST = "/tmp/claude-0/s/326009767698/scratchpad/kodi/library"
-VERSION = 1
+VERSION = 2
 
 # title, year, minutes, rating, genre, watched, resume%, plot
 MOVIES = [
@@ -57,6 +57,10 @@ SPECIAL_EPISODE_TITLES = {
     ("Ironbark Lane", 3): ["Bin Night", "The Cat at Number Nine", "A Wet Weekend", "For Sale",
                            "Blackout", "Street Party", "The Long Way Round", "Eleven Houses"],
 }
+
+
+CAST = [("Imogen Vale", "The captain"), ("Tobias Renn", "Wes"), ("Ada Okonjo-Hartley", "The night porter"),
+        ("June Marsh", "Harriet"), ("Pavel Lindqvist", "Himself")]
 
 
 def stamp(d):
@@ -177,6 +181,8 @@ def generate(dest):
             lastplayed = dt.datetime(2026, 12, 25, 21) - dt.timedelta(days=i if resume else 10 + i)
         nfo(os.path.join(folder, base + ".nfo"), "movie",
             common(title, rating, plot, genre) + tag("year", year) + tag("premiered", "%d-03-01" % year)
+            + tag("director", "Mara Quill") + tag("studio", "Lantern Pictures")
+            + "".join("  <actor><name>%s</name><role>%s</role></actor>\n" % who for who in CAST[i % 2:])
             + playback(mins, added, watched, resume, lastplayed))
         hue = i / len(MOVIES)
         artwork(os.path.join(folder, "poster.jpg"), (500, 750), hue, base + "poster", title)

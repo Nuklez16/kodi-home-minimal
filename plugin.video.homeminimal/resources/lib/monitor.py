@@ -77,3 +77,4 @@ def run():
         if monitor.waitForAbort(60.05 - time.time() % 60):
             break
     monitor.stop()
+    defaults.confirm()

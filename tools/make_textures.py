@@ -83,6 +83,7 @@ ICONS = {
     "shuffle": "M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5",
     "lyrics": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z",
     "radio": "M4 10h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM5 10l12-6M16 15h.01M7 15h4",
+    "person": "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0z",
     "trash": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
     "close": "M18 6L6 18M6 6l12 12",
 }
@@ -202,10 +203,7 @@ def estuary_parts():
     save(solid(size, SURFACE, mask(size, box, 4)), "buttons/button-alt-nofo.png")
     save(solid(size, SURFACE, mask(size, box, 6)), "dialogs/dialog-bg.png")
     save(solid((48, 48), SURFACE, Image.new("L", (48, 48), 255)), "dialogs/dialog-bg-nobo.png")
-    save(solid((48, 48), SURFACE, Image.new("L", (48, 48), 255)), "lists/panel.png")
-    save(solid((48, 48), SURFACE, Image.new("L", (48, 48), 255)), "lists/panel-mediamenu.png")
-    for name, colour, alpha in (("black", (0, 0, 0), 255), ("grey", (212, 212, 212), 255), ("white", WHITE, 255),
-                                ("white70", WHITE, 179), ("white50", WHITE, 128)):
+    for name, colour, alpha in (("black", (0, 0, 0), 255), ("white", WHITE, 255), ("white50", WHITE, 128)):
         save(solid((16, 16), colour, Image.new("L", (16, 16), alpha)), "colors/%s.png" % name)
     # dialog buttons: 10px of padding, so a 100px high control shows an 80px button. border="30"
     box = inset((80, 80), 10)
@@ -228,7 +226,6 @@ def estuary_parts():
     save(focus((32, 32), inset((32, 32), OUT), radius=1), "buttons/thumbnail_focused.png")
     # round buttons
     save(focus((120, 120), inset((120, 120), 20), radius=40, fill=RAISED), "buttons/roundbutton-fo.png")
-    save(focus((128, 128), inset((128, 128), OUT), radius=57, fill=RAISED), "osd/fullscreen/buttons/button-fo.png")
 
     # switches, 120x75, pill at 29,21 - 88,52
     size, pill = (120, 75), (28, 21, 88, 53)
@@ -251,10 +248,11 @@ def estuary_parts():
     for name in ("texturebg_white", "texturebg_border_white"):
         save(solid((32, 30), WHITE, bar), "progress/%s.png" % name)
 
-    # bars behind the header and footer text: bg fading out
-    for name, top in (("InfoBar", 0.92), ("osdfade", 0.95)):
-        fade = ramp(512, [(0, top), (.4, top * .7), (1, 0)], True).resize((16, 512))
-        save(solid(fade.size, BG, fade.getchannel("A")), "frame/%s.png" % name)
+    # TV guide, over the time that has passed: a dim, and a thin line at now. The line is in the border.
+    for name, line in (("vertical", (29, 0, 32, 32)), ("horizontal", (0, 29, 32, 32))):
+        past = solid((32, 32), BG, Image.new("L", (32, 32), 64))
+        past.paste(ACCENT_BRIGHT + (255,), line)
+        save(past, "windows/pvr/epg_progress_%s.png" % name)
 
 
 def addon_art():

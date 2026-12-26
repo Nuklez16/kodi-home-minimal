@@ -92,12 +92,13 @@
 				<control type="button" id="14">
 					<include>HM_InfoButtonLook</include>
 					<label>$LOCALIZE[40000]</label>
-					<visible>String.IsEqual(ListItem.DBType,movie)</visible>
+					<!-- Kodi 20 has no video versions and no word for them -->
+					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(14))</visible>
 				</control>
 				<control type="button" id="15">
 					<include>HM_InfoButtonLook</include>
 					<label>$LOCALIZE[40211]</label>
-					<visible>String.IsEqual(ListItem.DBType,movie)</visible>
+					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(15))</visible>
 				</control>
 				<control type="button" id="443">
 					<include>HM_InfoButtonLook</include>
@@ -150,19 +151,19 @@
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>20</left>
-									<top>55</top>
-									<width>100</width>
-									<height>100</height>
-									<aspectratio>keep</aspectratio>
-									<texture colordiffuse="FF5A6069">DefaultActor.png</texture>
-									<visible>String.IsEmpty(ListItem.Thumb)</visible>
+									<left>30</left>
+									<top>65</top>
+									<width>80</width>
+									<height>80</height>
+									<texture colordiffuse="text_secondary">hm/icon_person.png</texture>
+									<visible>String.IsEmpty(ListItem.Thumb) | String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 								<control type="image">
 									<width>140</width>
 									<height>210</height>
 									<aspectratio scalediffuse="false">scale</aspectratio>
 									<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Thumb]</texture>
+									<visible>!String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 							</control>
 							<control type="label">
@@ -199,19 +200,19 @@
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>20</left>
-									<top>55</top>
-									<width>100</width>
-									<height>100</height>
-									<aspectratio>keep</aspectratio>
-									<texture colordiffuse="FF5A6069">DefaultActor.png</texture>
-									<visible>String.IsEmpty(ListItem.Thumb)</visible>
+									<left>30</left>
+									<top>65</top>
+									<width>80</width>
+									<height>80</height>
+									<texture colordiffuse="text_secondary">hm/icon_person.png</texture>
+									<visible>String.IsEmpty(ListItem.Thumb) | String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 								<control type="image">
 									<width>140</width>
 									<height>210</height>
 									<aspectratio scalediffuse="false">scale</aspectratio>
 									<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Thumb]</texture>
+									<visible>!String.IsEqual(ListItem.Thumb,DefaultActor.png)</visible>
 								</control>
 								<include content="HM_FocusRing">
 									<param name="id" value="50"/>
@@ -226,6 +227,17 @@
 								<textcolor>text</textcolor>
 								<label>$INFO[ListItem.Label]</label>
 								<scroll>true</scroll>
+								<visible>Control.HasFocus(50)</visible>
+							</control>
+							<control type="label">
+								<top>218</top>
+								<width>192</width>
+								<height>34</height>
+								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text_secondary</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>!Control.HasFocus(50)</visible>
 							</control>
 							<control type="label">
 								<top>252</top>
@@ -251,12 +263,11 @@
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>20</left>
-									<top>55</top>
-									<width>100</width>
-									<height>100</height>
-									<aspectratio>keep</aspectratio>
-									<texture colordiffuse="FF5A6069">DefaultMovies.png</texture>
+									<left>30</left>
+									<top>65</top>
+									<width>80</width>
+									<height>80</height>
+									<texture colordiffuse="text_secondary">hm/icon_movies.png</texture>
 									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 								</control>
 								<control type="image">
@@ -300,12 +311,11 @@
 									<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
 								</control>
 								<control type="image">
-									<left>20</left>
-									<top>55</top>
-									<width>100</width>
-									<height>100</height>
-									<aspectratio>keep</aspectratio>
-									<texture colordiffuse="FF5A6069">DefaultMovies.png</texture>
+									<left>30</left>
+									<top>65</top>
+									<width>80</width>
+									<height>80</height>
+									<texture colordiffuse="text_secondary">hm/icon_movies.png</texture>
 									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 								</control>
 								<control type="image">
@@ -327,6 +337,17 @@
 								<textcolor>text</textcolor>
 								<label>$INFO[ListItem.Label]</label>
 								<scroll>true</scroll>
+								<visible>Control.HasFocus(50)</visible>
+							</control>
+							<control type="label">
+								<top>218</top>
+								<width>192</width>
+								<height>34</height>
+								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text_secondary</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>!Control.HasFocus(50)</visible>
 							</control>
 							<control type="label">
 								<top>252</top>

@@ -77,7 +77,7 @@
 			</control>
 			<control type="textbox">
 				<left>96</left>
-				<top>168</top>
+				<top>264</top>
 				<width>860</width>
 				<height>168</height>
 				<font>hm_body</font>

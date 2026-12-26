@@ -45,7 +45,7 @@
     <timer>
         <name>hm_home_lost</name>
         <description>Home: the focused row ran empty, the empty library got its first items, or nothing has the focus</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [![Control.HasFocus(100) | Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503) | Control.HasFocus(9100) | ControlGroup(7100).HasFocus] | [[Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503)] + !Library.HasContent(movies) + !Library.HasContent(tvshows)] | [Control.HasFocus(9100) + [Library.HasContent(movies) | Library.HasContent(tvshows)]] | [Control.HasFocus(501) + !Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating] | [Control.HasFocus(502) + !Integer.IsGreater(Container(502).NumItems,0) + !Container(502).IsUpdating] | [Control.HasFocus(503) + !Integer.IsGreater(Container(503).NumItems,0) + !Container(503).IsUpdating]]</start>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [![Control.HasFocus(100) | Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503) | Control.HasFocus(9100) | Control.HasFocus(7103) | ControlGroup(7100).HasFocus] | [[Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503)] + !Library.HasContent(movies) + !Library.HasContent(tvshows)] | [Control.HasFocus(9100) + [Library.HasContent(movies) | Library.HasContent(tvshows)]] | [Control.HasFocus(501) + !Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating] | [Control.HasFocus(502) + !Integer.IsGreater(Container(502).NumItems,0) + !Container(502).IsUpdating] | [Control.HasFocus(503) + !Integer.IsGreater(Container(503).NumItems,0) + !Container(503).IsUpdating]]</start>
         <stop>Control.HasFocus(100) | !Window.IsActive(home)</stop>
         <onstart>SetFocus(100)</onstart>
     </timer>
@@ -62,13 +62,6 @@
         <description>Videos: the empty list got its first items</description>
         <start>Window.IsActive(videos) + !System.HasActiveModalDialog + Integer.IsGreater(Container.NumItems,0) + Control.HasFocus(5300)</start>
         <stop>!Control.HasFocus(5300) | !Window.IsActive(videos)</stop>
-        <onstart>SetFocus(50)</onstart>
-    </timer>
-    <timer>
-        <name>hm_videos_lost</name>
-        <description>Videos: nothing has the focus, e.g. after a late SetFocus from the window before</description>
-        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + Integer.IsGreater(Container.NumItems,0) + String.IsEmpty(System.CurrentControlID)</start>
-        <stop>!Window.IsActive(videos) | !String.IsEmpty(System.CurrentControlID)</stop>
         <onstart>SetFocus(50)</onstart>
     </timer>
 </timers>

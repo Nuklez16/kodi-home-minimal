@@ -111,17 +111,7 @@
 			<filename>AtkinsonHyperlegibleNext-Bold.ttf</filename>
 			<size>60</size>
 		</font>
-		<font>
-			<name>font_clock</name>
-			<filename>AtkinsonHyperlegibleNext-Bold.ttf</filename>
-			<size>60</size>
-		</font>
 		<!-- Estuary: titles -->
-		<font>
-			<name>font_flag</name>
-			<filename>AtkinsonHyperlegibleNext-SemiBold.ttf</filename>
-			<size>24</size>
-		</font>
 		<font>
 			<name>font20_title</name>
 			<filename>AtkinsonHyperlegibleNext-SemiBold.ttf</filename>
@@ -281,17 +271,7 @@
 			<filename>arial.ttf</filename>
 			<size>60</size>
 		</font>
-		<font>
-			<name>font_clock</name>
-			<filename>arial.ttf</filename>
-			<size>60</size>
-		</font>
 		<!-- Estuary: titles -->
-		<font>
-			<name>font_flag</name>
-			<filename>arial.ttf</filename>
-			<size>24</size>
-		</font>
 		<font>
 			<name>font20_title</name>
 			<filename>arial.ttf</filename>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addons>
+<addon id="skin.home.minimal" version="0.1.0" name="Home Minimal" provider-name="Nuklez16">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="plugin.video.homeminimal" version="0.1.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<forum>http://forum.kodi.tv/</forum>
+		<source>https://github.com/Nuklez16/kodi-home-minimal</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+			<screenshot>resources/screenshot-01.jpg</screenshot>
+			<screenshot>resources/screenshot-02.jpg</screenshot>
+			<screenshot>resources/screenshot-03.jpg</screenshot>
+			<screenshot>resources/screenshot-04.jpg</screenshot>
+			<screenshot>resources/screenshot-05.jpg</screenshot>
+			<screenshot>resources/screenshot-06.jpg</screenshot>
+		</assets>
+		<summary lang="en_GB">Calm, readable, remote-first skin for films and shows</summary>
+		<description lang="en_GB">Home Minimal shows one row of posters at a time, says what the focused film or show is about, and keeps everything else out of the way. Set in Atkinson Hyperlegible Next for reading from the sofa. Based on Estuary by phil65 / Team Kodi.</description>
+		<disclaimer lang="en_GB">Based on Estuary by phil65 / Team Kodi. Not affiliated with or endorsed by Team Kodi.</disclaimer>
+	</extension>
+</addon>
+<addon id="plugin.video.homeminimal" name="Home Minimal Helper" version="0.1.0" provider-name="Nuklez16">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Widgets, clock and search for the Home Minimal skin</summary>
+    <description lang="en_GB">Helper for the Home Minimal skin. Provides the Continue watching, recently added and search listings, keeps the clock and date up to date, and tells the home screen when to refresh.</description>
+    <license>GPL-2.0-or-later</license>
+    <platform>all</platform>
+    <source>https://github.com/Nuklez16/kodi-home-minimal</source>
+    <assets>
+      <icon>resources/icon.png</icon>
+    </assets>
+  </extension>
+</addon>
+<addon id="repository.homeminimal" name="Home Minimal Repository" version="1.0.0" provider-name="Nuklez16">
+	<extension point="xbmc.addon.repository" name="Home Minimal Repository">
+		<dir>
+			<info compressed="false">https://raw.githubusercontent.com/Nuklez16/kodi-home-minimal/main/repo/addons.xml</info>
+			<checksum>https://raw.githubusercontent.com/Nuklez16/kodi-home-minimal/main/repo/addons.xml.md5</checksum>
+			<datadir zip="true">https://raw.githubusercontent.com/Nuklez16/kodi-home-minimal/main/repo/</datadir>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<summary lang="en_GB">Updates for the Home Minimal skin and its helper</summary>
+		<description lang="en_GB">Install this once to get the Home Minimal skin and its helper add-on, and to receive their updates automatically.</description>
+		<platform>all</platform>
+		<license>GPL-2.0-or-later</license>
+		<source>https://github.com/Nuklez16/kodi-home-minimal</source>
+		<assets>
+			<icon>icon.png</icon>
+		</assets>
+	</extension>
+</addon>
+</addons>

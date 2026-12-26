@@ -33,11 +33,6 @@ msgctxt "#31000"
 msgid "Now playing"
 msgstr ""
 
-#: /xml/SkinSettings.xml
-msgctxt "#31002"
-msgid "Show media fanart as background"
-msgstr ""
-
 #: /xml/DialogVideoInfo.xml
 msgctxt "#31003"
 msgid "Cinema mode"
@@ -81,11 +76,6 @@ msgstr ""
 #: /xml/Includes_MediaMenu.xml
 msgctxt "#31023"
 msgid "Viewtype"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31024"
-msgid "Choose rating to display for media items"
 msgstr ""
 
 #: /xml/DialogFavourites.xml
@@ -145,11 +135,6 @@ msgctxt "#31036"
 msgid "items"
 msgstr ""
 
-#: /xml/Includes.xml
-msgctxt "#31037"
-msgid "Selected track"
-msgstr ""
-
 #: /xml/Variables.xml
 msgctxt "#31038"
 msgid "Rewind"
@@ -161,11 +146,6 @@ msgid "Fast forward"
 msgstr ""
 
 #empty string with id 31040
-
-#: /xml/Variables.xml /xml/MyPics.xml
-msgctxt "#31041"
-msgid "Camera manufacturer"
-msgstr ""
 
 #: /xml/SmartPlaylistEditor.xml
 msgctxt "#31042"
@@ -232,11 +212,6 @@ msgid "Automatic Login on startup"
 msgstr ""
 
 #empty strings from id 31059 to 31060
-
-#: /xml/SkinSettings.xml
-msgctxt "#31062"
-msgid "Choose weather fanart pack"
-msgstr ""
 
 #empty string with id 31064
 
@@ -315,11 +290,6 @@ msgstr ""
 
 #empty strings from id 31090 to 31091
 
-#: /xml/SkinSettings.xml
-msgctxt "#31093"
-msgid "Show weather info in top bar"
-msgstr ""
-
 #empty string with id 31094
 
 #: /xml/SkinSettings.xml
@@ -380,11 +350,6 @@ msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
 
-#: /xml/Includes_Home.xml
-msgctxt "#31116"
-msgid "Remove this main menu item"
-msgstr ""
-
 #: /xml/MyVideoNav.xml
 msgctxt "#31117"
 msgid "Edit nodes"
@@ -415,11 +380,6 @@ msgstr ""
 #: /xml/Custom_1101_SettingsList.xml
 msgctxt "#31133"
 msgid "Select Resolution"
-msgstr ""
-
-#: /xml/DialogAddonInfo.xml
-msgctxt "#31136"
-msgid "Click here to see latest changes..."
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -456,11 +416,6 @@ msgctxt "#31142"
 msgid "Play speed"
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31144"
-msgid "Enter add-on browser"
-msgstr ""
-
 #: /xml/Custom_1107_SearchDialog.xml
 msgctxt "#31145"
 msgid "Search add-ons"
@@ -469,16 +424,6 @@ msgstr ""
 #: /xml/Home.xml
 msgctxt "#31148"
 msgid "Categories"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31149"
-msgid "Select genre fanart pack"
-msgstr ""
-
-#: /xml/Includes.xml
-msgctxt "#31153"
-msgid "You do not have any add-ons of this type installed. Enter the add-on browser to download add-ons created by our community."
 msgstr ""
 
 #: /xml/MyWeather.xml
@@ -496,16 +441,6 @@ msgctxt "#31158"
 msgid "Touch mode"
 msgstr ""
 
-#: /xml/SkinSettings.xml
-msgctxt "#31159"
-msgid "Artwork"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31160"
-msgid "Show media flags"
-msgstr ""
-
 #: /xml/DialogNumeric.xml
 msgctxt "#31161"
 msgid "Numeric pad"
@@ -516,40 +451,10 @@ msgctxt "#31163"
 msgid "Show Fanart background"
 msgstr ""
 
-#. Choose profile identifier
-#: /xml/SkinSettings.xml
-msgctxt "#31164"
-msgid "Choose kind of profile identification"
-msgstr ""
-
-#. Label for the kind of profile identification
-#: /xml/SkinSettings.xml
-msgctxt "#31165"
-msgid "Profile name"
-msgstr ""
-
-#. Label for the kind of profile identification
-#: /xml/SkinSettings.xml
-msgctxt "#31166"
-msgid "Profile avatar"
-msgstr ""
-
 #. Label of a setting
 #: /xml/SkinSettings.xml
 msgctxt "#31167"
 msgid "Animate background"
-msgstr ""
-
-#. Label of a setting
-#: /xml/SkinSettings.xml
-msgctxt "#31168"
-msgid "Show posters instead of thumbs for musicvideos"
-msgstr ""
-
-#. Description label for skin settings area
-#: /xml/Variables.xml
-msgctxt "#31169"
-msgid "Artwork related settings."
 msgstr ""
 
 #: /xml/SkinSettings.xml
@@ -816,12 +721,6 @@ msgstr ""
 #. Before a rating: Rated 8.5
 msgctxt "#31237"
 msgid "Rated"
-msgstr ""
-
-#: /xml/Includes_HM_Library.xml
-#. Before a date: Added 12/24/2026
-msgctxt "#31238"
-msgid "Added"
 msgstr ""
 
 #: /xml/Includes_HM_Library.xml

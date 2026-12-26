@@ -9,165 +9,170 @@
 			100            takes the focus while nothing else can. Timers.xml (hm_home_*) moves it on to the
 			               first row with items, or to 9100 when the library is empty.
 			9100           "Open Settings" in the empty library
+			500            group of the page, where the menu returns to: Kodi gives the focus to its last control
 			71xx           the menu, see HM_MenuRail
 	-->
 	<defaultcontrol>100</defaultcontrol>
 	<backgroundcolor>bg</backgroundcolor>
 	<controls>
 		<include>HM_Background</include>
-		<control type="button" id="100">
-			<left>-100</left>
-			<top>0</top>
-			<width>1</width>
-			<height>1</height>
-			<texturefocus></texturefocus>
-			<texturenofocus></texturenofocus>
-			<onleft>7103</onleft>
-			<onback>SetFocus(7103)</onback>
-			<onup>noop</onup>
-			<ondown>noop</ondown>
-			<onright>noop</onright>
-			<!-- coming back from the menu: straight to the row that was on screen -->
-			<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(501).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(501)</onfocus>
-			<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(502).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(502)</onfocus>
-			<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(503)</onfocus>
-		</control>
-		<control type="group">
-			<visible>Library.HasContent(movies) | Library.HasContent(tvshows)</visible>
-			<include>HM_WindowFade</include>
-			<include content="HM_Backdrop">
-				<param name="image" value="$VAR[HM_HomeBackdropVar]" />
-			</include>
-			<include content="HM_HeroText">
-				<param name="title" value="$VAR[HM_HomeTitleVar]" />
-				<param name="facts" value="$VAR[HM_HomeFactsVar]" />
-				<param name="plot" value="$VAR[HM_HomePlotVar]" />
-			</include>
-			<include content="HM_RowHeading">
-				<param name="heading" value="$VAR[HM_HomeHeadingVar]" />
-				<param name="hint" value="$VAR[HM_HomeOtherRowVar]" />
-				<param name="icon" value="$VAR[HM_HomeOtherRowIconVar]" />
-				<param name="icon_visible" value="[Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)] | [Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)] | [Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)]" />
-			</include>
-			<control type="list" id="501">
-				<description>Continue watching</description>
-				<left>160</left>
-				<top>526</top>
-				<width>1680</width>
-				<height>516</height>
-				<orientation>horizontal</orientation>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<preloaditems>2</preloaditems>
-				<onfocus>SetProperty(hm.row,501,home)</onfocus>
+		<control type="group" id="500">
+			<defaultcontrol>100</defaultcontrol>
+			<control type="button" id="100">
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus></texturefocus>
+				<texturenofocus></texturenofocus>
+				<onleft>7103</onleft>
+				<onback>SetFocus(7103)</onback>
 				<onup>noop</onup>
-				<ondown condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</ondown>
-				<ondown condition="Integer.IsGreater(Container(503).NumItems,0) + !Integer.IsGreater(Container(502).NumItems,0)">SetFocus(503)</ondown>
-				<onleft>7103</onleft>
-				<onright>noop</onright>
-				<onback>SetFocus(7103)</onback>
-				<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),501)</visible>
-				<include>HM_HomeRowSwitch</include>
-				<include content="HM_PosterLayouts">
-					<param name="id" value="501" />
-				</include>
-				<content target="videos">$VAR[HM_ContinuePathVar]</content>
-			</control>
-			<control type="list" id="502">
-				<description>Recently added TV Shows</description>
-				<left>160</left>
-				<top>526</top>
-				<width>1680</width>
-				<height>516</height>
-				<orientation>horizontal</orientation>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<preloaditems>2</preloaditems>
-				<onfocus>SetProperty(hm.row,502,home)</onfocus>
-				<onup condition="Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</onup>
-				<ondown condition="Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</ondown>
-				<onleft>7103</onleft>
-				<onright>noop</onright>
-				<onback>SetFocus(7103)</onback>
-				<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),502)</visible>
-				<include>HM_HomeRowSwitch</include>
-				<include content="HM_PosterLayouts">
-					<param name="id" value="502" />
-				</include>
-				<content target="videos">$VAR[HM_RecentShowsPathVar]</content>
-			</control>
-			<control type="list" id="503">
-				<description>Recently added Movies</description>
-				<left>160</left>
-				<top>526</top>
-				<width>1680</width>
-				<height>516</height>
-				<orientation>horizontal</orientation>
-				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<preloaditems>2</preloaditems>
-				<onfocus>SetProperty(hm.row,503,home)</onfocus>
-				<onup condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</onup>
-				<onup condition="Integer.IsGreater(Container(501).NumItems,0) + !Integer.IsGreater(Container(502).NumItems,0)">SetFocus(501)</onup>
 				<ondown>noop</ondown>
-				<onleft>7103</onleft>
 				<onright>noop</onright>
-				<onback>SetFocus(7103)</onback>
-				<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),503)</visible>
-				<include>HM_HomeRowSwitch</include>
-				<include content="HM_PosterLayouts">
-					<param name="id" value="503" />
+				<!-- straight to the row that was on screen -->
+				<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(501).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(501)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(502).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(502)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(503)</onfocus>
+			</control>
+			<control type="group">
+				<visible>Library.HasContent(movies) | Library.HasContent(tvshows)</visible>
+				<include>HM_WindowFade</include>
+				<include content="HM_Backdrop">
+					<param name="image" value="$VAR[HM_HomeBackdropVar]" />
 				</include>
-				<content target="videos">$VAR[HM_RecentMoviesPathVar]</content>
-			</control>
-		</control>
-		<control type="group">
-			<visible>!Library.HasContent(movies) + !Library.HasContent(tvshows)</visible>
-			<include>HM_WindowFade</include>
-			<control type="label">
-				<left>176</left>
-				<top>409</top>
-				<width>1400</width>
-				<height>76</height>
-				<aligny>center</aligny>
-				<font>hm_display</font>
-				<textcolor>text</textcolor>
-				<label>$LOCALIZE[31203]</label>
-			</control>
-			<control type="textbox">
-				<left>176</left>
-				<top>502</top>
-				<width>1400</width>
-				<height>84</height>
-				<font>hm_body</font>
-				<textcolor>text_secondary</textcolor>
-				<label>$LOCALIZE[31204]</label>
-			</control>
-			<control type="grouplist">
-				<!-- wider and higher than the button, so its ring and zoom are not clipped -->
-				<left>145</left>
-				<top>567</top>
-				<width>860</width>
-				<height>128</height>
-				<orientation>horizontal</orientation>
-				<usecontrolcoords>true</usecontrolcoords>
-				<control type="button" id="9100">
-					<left>24</left>
-					<top>17</top>
-					<width min="180" max="800">auto</width>
-					<include content="HM_Button">
-						<param name="style" value="button-accent" />
-					</include>
-					<label>$LOCALIZE[31205]</label>
-					<onclick>ActivateWindow(Settings)</onclick>
-					<onleft>7103</onleft>
-					<onback>SetFocus(7103)</onback>
+				<include content="HM_HeroText">
+					<param name="title" value="$VAR[HM_HomeTitleVar]" />
+					<param name="facts" value="$VAR[HM_HomeFactsVar]" />
+					<param name="plot" value="$VAR[HM_HomePlotVar]" />
+				</include>
+				<include content="HM_RowHeading">
+					<param name="heading" value="$VAR[HM_HomeHeadingVar]" />
+					<param name="hint" value="$VAR[HM_HomeOtherRowVar]" />
+					<param name="icon" value="$VAR[HM_HomeOtherRowIconVar]" />
+					<param name="icon_visible" value="[Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)] | [Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)] | [Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)]" />
+				</include>
+				<control type="list" id="501">
+					<description>Continue watching</description>
+					<left>160</left>
+					<top>526</top>
+					<width>1680</width>
+					<height>516</height>
+					<orientation>horizontal</orientation>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<preloaditems>2</preloaditems>
+					<onfocus>SetProperty(hm.row,501,home)</onfocus>
 					<onup>noop</onup>
-					<ondown>noop</ondown>
+					<ondown condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</ondown>
+					<ondown condition="Integer.IsGreater(Container(503).NumItems,0) + !Integer.IsGreater(Container(502).NumItems,0)">SetFocus(503)</ondown>
+					<onleft>7103</onleft>
 					<onright>noop</onright>
+					<onback>SetFocus(7103)</onback>
+					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),501)</visible>
+					<include>HM_HomeRowSwitch</include>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="501" />
+					</include>
+					<content target="videos">$VAR[HM_ContinuePathVar]</content>
+				</control>
+				<control type="list" id="502">
+					<description>Recently added TV Shows</description>
+					<left>160</left>
+					<top>526</top>
+					<width>1680</width>
+					<height>516</height>
+					<orientation>horizontal</orientation>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<preloaditems>2</preloaditems>
+					<onfocus>SetProperty(hm.row,502,home)</onfocus>
+					<onup condition="Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</onup>
+					<ondown condition="Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback>SetFocus(7103)</onback>
+					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),502)</visible>
+					<include>HM_HomeRowSwitch</include>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="502" />
+					</include>
+					<content target="videos">$VAR[HM_RecentShowsPathVar]</content>
+				</control>
+				<control type="list" id="503">
+					<description>Recently added Movies</description>
+					<left>160</left>
+					<top>526</top>
+					<width>1680</width>
+					<height>516</height>
+					<orientation>horizontal</orientation>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<preloaditems>2</preloaditems>
+					<onfocus>SetProperty(hm.row,503,home)</onfocus>
+					<onup condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</onup>
+					<onup condition="Integer.IsGreater(Container(501).NumItems,0) + !Integer.IsGreater(Container(502).NumItems,0)">SetFocus(501)</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback>SetFocus(7103)</onback>
+					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),503)</visible>
+					<include>HM_HomeRowSwitch</include>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="503" />
+					</include>
+					<content target="videos">$VAR[HM_RecentMoviesPathVar]</content>
+				</control>
+			</control>
+			<control type="group">
+				<visible>!Library.HasContent(movies) + !Library.HasContent(tvshows)</visible>
+				<include>HM_WindowFade</include>
+				<control type="label">
+					<left>176</left>
+					<top>409</top>
+					<width>1400</width>
+					<height>76</height>
+					<aligny>center</aligny>
+					<font>hm_display</font>
+					<textcolor>text</textcolor>
+					<label>$LOCALIZE[31203]</label>
+				</control>
+				<control type="textbox">
+					<left>176</left>
+					<top>502</top>
+					<width>1400</width>
+					<height>84</height>
+					<font>hm_body</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$LOCALIZE[31204]</label>
+				</control>
+				<control type="grouplist">
+					<!-- wider and higher than the button, so its ring and zoom are not clipped -->
+					<left>145</left>
+					<top>567</top>
+					<width>860</width>
+					<height>128</height>
+					<orientation>horizontal</orientation>
+					<usecontrolcoords>true</usecontrolcoords>
+					<!-- a grouplist gives its own left and right to the buttons in it -->
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<control type="button" id="9100">
+						<left>24</left>
+						<top>17</top>
+						<width min="180" max="800">auto</width>
+						<include content="HM_Button">
+							<param name="style" value="button-accent" />
+						</include>
+						<label>$LOCALIZE[31205]</label>
+						<onclick>ActivateWindow(Settings)</onclick>
+						<onback>SetFocus(7103)</onback>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+					</control>
 				</control>
 			</control>
 		</control>
 		<include content="HM_MenuRail">
 			<param name="section" value="home" />
-			<param name="page" value="100" />
+			<param name="page" value="500" />
 		</include>
 	</controls>
 </window>

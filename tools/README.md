@@ -26,3 +26,9 @@ Caveats
 - Plugin service code is not hot-reloaded: disable/enable it (`Addons.SetAddonEnabled`) or stop/start.
 - Playing a sample file (8 s) overwrites its nominal runtime and watch state; `clean` + `start` restores them.
 - Software GL: each running instance uses most of a CPU core, so stop instances you are not using.
+- `start` waits for the whole sample library. For the empty state, start, then remove the films and shows over
+  JSON-RPC (`VideoLibrary.RemoveMovie`, `RemoveTVShow`); do not stop and start in between.
+- Expected in `log -e` on 20: `font_clock(roboto-thin.ttf)` (stock Estuary, before the switch), `selectvideoversion`
+  and `selectvideoextra` (windows of 21), and control 15100 in Weather without a weather add-on.
+
+Static checks: `python3 tools/check_skin.py` (exit code 1 on a broken reference), `python3 tools/find_unused_media.py`.

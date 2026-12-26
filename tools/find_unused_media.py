@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List skin textures, skin strings, includes, variables, playlists and backgrounds nothing refers to.
+"""List skin textures, skin strings, includes, variables and playlists nothing refers to.
 
 Read-only. The result is a list of candidates to check by hand: Kodi core loads some textures by
 file name, and add-ons may use skin files, so those are filtered out here where they are known.
@@ -12,7 +12,7 @@ SKIN = ROOT / "skin.home.minimal"
 
 # Loaded by Kodi itself, or from a path assembled at run time.
 KEEP = re.compile(
-    r"^(Default|Overlay)|^(flags|weather|calibrate|icons/pvr|icons/infoscreen|icons/settings)/|^pointer_|^spinner"
+    r"^(Default|Overlay)|^(weather|calibrate|icons/pvr|icons/infoscreen|icons/settings)/|^pointer_|^spinner"
 )
 
 
@@ -56,7 +56,7 @@ def main():
             print(number)
 
     for kind, ref in (
-        ("include", r"<include(?:\s[^>]*)?>\s*{0}\s*</include>|content=\"{0}\"|<include>{0}</include>"),
+        ("include", r"<include(?:\s[^>]*)?>\s*{0}\s*</include>|content=\"{0}\"|name=\"content_include\" value=\"{0}\""),
         ("variable", r"\$(?:ESC)?VAR\[{0}[\],]"),
         ("expression", r"\$EXP\[{0}\]"),
     ):
@@ -65,9 +65,9 @@ def main():
             if not re.search(ref.format(re.escape(name)), text):
                 print(name)
 
-    print("# playlists and backgrounds")
-    for path in sorted((SKIN / "playlists").glob("*")) + sorted((SKIN / "extras/backgrounds").glob("*")):
-        if path.name not in text and "extras/%s/%s" % (path.parent.name, path.name) not in text:
+    print("# playlists")
+    for path in sorted((SKIN / "playlists").glob("*")):
+        if path.name not in text:
             print(path.relative_to(SKIN).as_posix())
 
 

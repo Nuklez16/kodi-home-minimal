@@ -450,9 +450,10 @@
 			</control>
 			<control type="textbox">
 				<left>20</left>
-				<top>956</top>
+				<!-- two lines of 34px, ending at the bottom margin of 54 -->
+				<top>958</top>
 				<width>460</width>
-				<height>72</height>
+				<height>70</height>
 				<font>hm_meta</font>
 				<textcolor>text_secondary</textcolor>
 				<label>$VAR[HM_SortFooterVar]</label>
