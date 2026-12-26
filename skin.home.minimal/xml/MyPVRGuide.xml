@@ -11,33 +11,20 @@
 			<control type="group">
 				<description>Guide Timeline</description>
 				<visible>Control.IsVisible(50) | Control.IsVisible(51) | Control.IsVisible(52) | Control.IsVisible(53)</visible>
-				<include>OpenClose_Right</include>
-				<include>Visible_Right</include>
 				<control type="group">
-					<top>140</top>
+					<left>96</left>
+					<top>168</top>
+					<width>1728</width>
+					<height>912</height>
 					<depth>DepthContentPanel</depth>
-					<control type="image">
-						<left>0</left>
-						<top>-10</top>
-						<width>100%</width>
-						<bottom>336</bottom>
-						<texture colordiffuse="E6FFFFFF">dialogs/dialog-bg-nobo.png</texture>
-					</control>
 					<control type="group">
 						<visible>Control.IsVisible(50) | Control.IsVisible(51)</visible>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<width>100%</width>
-							<height>50</height>
-							<texture colordiffuse="border_alpha">colors/white50.png</texture>
-						</control>
 						<control type="image">
 							<left>42</left>
 							<top>0</top>
 							<width>364</width>
 							<height>50</height>
-							<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
+							<texture border="16">lists/focus.png</texture>
 							<visible>Control.HasFocus(11)</visible>
 						</control>
 						<control type="image">
@@ -76,7 +63,7 @@
 								<top>0</top>
 								<width>366</width>
 								<height>49</height>
-								<texture colordiffuse="60FFFFFF">colors/white50.png</texture>
+								<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
 							</control>
 							<control type="label">
 								<left>5</left>
@@ -85,7 +72,8 @@
 								<align>center</align>
 								<aligny>center</aligny>
 								<label>$INFO[ListItem.Label]</label>
-								<textcolor>lightgrey</textcolor>
+								<font>hm_meta</font>
+								<textcolor>text_secondary</textcolor>
 							</control>
 						</itemlayout>
 						<focusedlayout height="50" width="368">
@@ -105,6 +93,7 @@
 								<align>center</align>
 								<aligny>center</aligny>
 								<scroll>true</scroll>
+								<font>hm_meta</font>
 								<label>$INFO[ListItem.Label]</label>
 							</control>
 						</focusedlayout>
@@ -169,54 +158,53 @@
 					</control>
 				</control>
 				<control type="group">
-					<bottom>30</bottom>
-					<height>300</height>
+					<left>96</left>
+					<top>764</top>
 					<control type="image">
-						<top>10</top>
-						<left>30</left>
-						<width>290</width>
-						<height>250</height>
-						<aspectratio align="center" aligny="center">keep</aspectratio>
-						<fadetime>400</fadetime>
-						<texture>$INFO[ListItem.Icon]</texture>
+						<width>200</width>
+						<height>120</height>
+						<aspectratio align="left" aligny="center">keep</aspectratio>
+						<fadetime>200</fadetime>
+						<texture fallback="DefaultTVShows.png">$INFO[ListItem.Icon]</texture>
 					</control>
-					<control type="group">
+			<control type="label">
+						<left>240</left>
 						<top>0</top>
-						<left>350</left>
-						<control type="label">
-							<width>70%</width>
-							<height>30</height>
-							<label>[B]$INFO[ListItem.EpgEventTitle][/B] $INFO[ListItem.Year,([COLOR grey],[/COLOR])]</label>
-						</control>
-						<control type="label">
-							<top>0</top>
-							<right>30</right>
-							<width>30%</width>
-							<height>30</height>
-							<align>right</align>
-							<label>[COLOR text_secondary]$INFO[ListItem.StartTime,[COLOR grey]$LOCALIZE[555]:[/COLOR] ][/COLOR]$INFO[ListItem.EndTime,[COLOR text_secondary] - ,[/COLOR]]</label>
-						</control>
-						<control type="label">
-							<top>35</top>
-							<width>60%</width>
-							<height>30</height>
-							<label>$VAR[FlagDashLabel][I][COLOR grey]$VAR[SeasonEpisodeLabel][/COLOR]$INFO[ListItem.EpisodeName,[COLOR white],[/COLOR]][/I]</label>
-						</control>
-						<control type="label">
-							<top>35</top>
-							<right>30</right>
-							<width>40%</width>
-							<height>30</height>
-							<align>right</align>
-							<label>$INFO[ListItem.Genre,[COLOR grey]$LOCALIZE[515]:[/COLOR] ]</label>
-						</control>
+						<width>1100</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>hm_heading</font>
+						<textcolor>text</textcolor>
+						<label>$INFO[ListItem.EpgEventTitle]</label>
+					</control>
+			<control type="label">
+						<left>1340</left>
+						<top>4</top>
+						<width>388</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]</label>
+						<align>right</align>
+					</control>
+			<control type="label">
+						<left>240</left>
+						<top>48</top>
+						<width>1488</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$VAR[FlagDashLabel]$VAR[SeasonEpisodeLabel]$INFO[ListItem.EpisodeName]$INFO[ListItem.Genre, · ,]</label>
 					</control>
 					<control type="textbox">
-						<left>350</left>
-						<top>85</top>
-						<right>30</right>
-						<height>170</height>
-						<align>justify</align>
+						<left>240</left>
+						<top>88</top>
+						<width>1488</width>
+						<height>160</height>
+						<font>hm_body</font>
+						<textcolor>text_secondary</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
 						<autoscroll delay="10000" time="3000" repeat="10000">Skin.HasSetting(AutoScroll)</autoscroll>
 					</control>

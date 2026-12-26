@@ -1,175 +1,467 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<!--
+		Videos: films, TV shows, seasons, episodes and every other list of videos.
+		The parts, labels and control ids are explained in Includes_HM_Library.xml.
+	-->
 	<defaultcontrol always="true">50</defaultcontrol>
-	<backgroundcolor>background</backgroundcolor>
-	<views>50,51,52,53,54,55,500,501,502</views>
-	<menucontrol>9000</menucontrol>
+	<backgroundcolor>bg</backgroundcolor>
+	<views>50,51,52,53</views>
 	<controls>
-		<include>DefaultBackground</include>
+		<include>HM_Background</include>
+		<!-- Controls that Kodi fills or that the skin needs to know about. They are never on screen. -->
 		<control type="group">
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
-			<include>View_50_List</include>
-			<include>View_51_Poster</include>
-			<include>View_52_IconWall</include>
-			<include>View_53_Shift</include>
-			<include>View_54_InfoWall</include>
-			<include>View_55_WideList</include>
-			<include>View_500_Wall</include>
-			<include>View_501_Banner</include>
-			<include>View_502_FanArt</include>
-			<control type="group">
-				<depth>DepthContentPanel</depth>
-				<include>OpenClose_Left</include>
-				<visible>Control.IsVisible(55)</visible>
-				<include>Visible_Left</include>
-				<include>ListThumbInfoPanel</include>
+			<left>-3000</left>
+			<control type="button" id="2"><include>HM_InvisibleButton</include></control>
+			<control type="button" id="3"><include>HM_InvisibleButton</include></control>
+			<control type="radiobutton" id="4"><include>HM_InvisibleButton</include></control>
+			<control type="button" id="10"><include>HM_InvisibleButton</include></control>
+			<control type="radiobutton" id="14"><include>HM_InvisibleButton</include></control>
+			<control type="button" id="5190">
+				<include>HM_InvisibleButton</include>
+				<onfocus condition="Container.SortDirection(ascending)">Container.SetSortDirection</onfocus>
+				<onfocus>SetFocus(5192)</onfocus>
 			</control>
+			<control type="button" id="5191">
+				<include>HM_InvisibleButton</include>
+				<onfocus condition="Container.SortDirection(descending)">Container.SetSortDirection</onfocus>
+				<onfocus>SetFocus(5192)</onfocus>
+			</control>
+			<control type="button" id="5192">
+				<include>HM_InvisibleButton</include>
+				<onfocus>SetFocus(50,0,absolute)</onfocus>
+				<include>HM_FocusCurrentSort</include>
+			</control>
+			<control type="list" id="5900">
+				<width>10</width>
+				<height>10</height>
+				<itemlayout width="10" height="10" />
+				<focusedlayout width="10" height="10" />
+				<content>$VAR[HM_ShowPathVar]</content>
+			</control>
+			<control type="list" id="5901">
+				<width>10</width>
+				<height>10</height>
+				<itemlayout width="10" height="10" />
+				<focusedlayout width="10" height="10" />
+				<content>$VAR[HM_StartedPathVar]</content>
+			</control>
+			<include>HM_StartedLabels</include>
+		</control>
+
+		<!-- What the menu goes back to: the view in use or, in an empty list, the button -->
+		<control type="group" id="5000">
+			<defaultcontrol always="true">50</defaultcontrol>
+			<!-- ==================== Lists ==================== -->
 			<control type="group">
-				<depth>DepthContentPanel</depth>
-				<include>OpenClose_Left</include>
-				<visible>Control.IsVisible(50) | Control.Isvisible(54) | [Control.IsVisible(501) + String.IsEqual(Skin.AspectRatio,21:9)]</visible>
-				<include>Visible_Left</include>
-				<include content="ContentPanel">
-					<param name="width" value="656" />
+				<visible>[$EXP[hm_view_posters] | $EXP[hm_view_list]] + ![$EXP[hm_videos_empty]]</visible>
+				<include>HM_WindowFade</include>
+				<!--
+					The panel is two and a half rows high and only scrolls when the focus leaves its second row.
+					The slide does the rest: it brings the second row to the top or, on the last row, up to the bottom margin.
+					Together the focused row moves by 516px each time.
+				-->
+				<control type="panel" id="50">
+					<left>160</left>
+					<top>158</top>
+					<width>1680</width>
+					<height>1540</height>
+					<animation effect="slide" end="0,-516" time="200" tween="sine" easing="inout" condition="Container(50).Row(1) + Container(50).HasNext">Conditional</animation>
+					<animation effect="slide" end="0,-148" time="200" tween="sine" easing="inout" condition="Container(50).Row(1) + !Container(50).HasNext">Conditional</animation>
+					<orientation>vertical</orientation>
+					<scrolltime tween="sine" easing="inout">200</scrolltime>
+					<preloaditems>1</preloaditems>
+					<onup condition="$EXP[hm_can_sort]">SetFocus(5001)</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
+					<viewtype label="31220">icon</viewtype>
+					<visible>$EXP[hm_view_posters]</visible>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="50" />
+						<param name="title" value="$VAR[HM_GridTitleVar]" />
+						<param name="sub" value="$VAR[HM_GridSubVar]" />
+						<param name="started" value="ListItem.IsResumable + !ListItem.IsFolder" />
+						<param name="watched" value="[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [String.IsEqual(ListItem.DBType,tvshow) + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]" />
+					</include>
+				</control>
+				<control type="list" id="53">
+					<left>160</left>
+					<top>158</top>
+					<width>1680</width>
+					<height>864</height>
+					<orientation>vertical</orientation>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<preloaditems>1</preloaditems>
+					<onup condition="$EXP[hm_can_sort]">SetFocus(5001)</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<viewtype label="535">list</viewtype>
+					<visible>$EXP[hm_view_list]</visible>
+					<itemlayout width="1680" height="96">
+						<include>HM_VideoRow</include>
+					</itemlayout>
+					<focusedlayout width="1680" height="96">
+						<include>HM_VideoRow</include>
+						<control type="group">
+							<left>16</left>
+							<top>8</top>
+							<width>1648</width>
+							<height>80</height>
+							<include content="HM_FocusRing">
+								<param name="id" value="53" />
+							</include>
+							<control type="label">
+								<left>88</left>
+								<top>0</top>
+								<width>1080</width>
+								<height>80</height>
+								<aligny>center</aligny>
+								<font>hm_label</font>
+								<textcolor>text</textcolor>
+								<label>$VAR[HM_RowTitleVar]</label>
+								<include content="HM_FocusFade">
+									<param name="id" value="53" />
+								</include>
+							</control>
+						</control>
+					</focusedlayout>
+				</control>
+				<include>HM_VideosHeader</include>
+			</control>
+
+			<!-- ==================== Seasons of a show ==================== -->
+			<control type="group">
+				<visible>Container.Content(seasons) + ![$EXP[hm_videos_empty]]</visible>
+				<include>HM_WindowFade</include>
+				<include content="HM_Backdrop">
+					<param name="image" value="$VAR[HM_ShowBackdropVar]" />
 				</include>
-				<control type="group">
-					<width>550</width>
-					<control type="textbox">
-						<top>120</top>
-						<left>30</left>
-						<width>550</width>
-						<aligny>center</aligny>
-						<height>110</height>
-						<font>font36_title</font>
-						<label>$INFO[ListItem.Title]</label>
-					</control>
-					<control type="textbox">
-						<left>30</left>
-						<top>240</top>
-						<width>525</width>
-						<bottom>100</bottom>
-						<visible>![ListItem.IsCollection + String.IsEmpty(ListItem.Plot)]</visible>
-						<label>$INFO[ListItem.Tagline,[I],[/I][CR][CR]]$INFO[ListItem.Plot][CR][CR]</label>
-						<autoscroll delay="10000" time="3000" repeat="10000">Skin.HasSetting(autoscroll)</autoscroll>
-					</control>
-					<control type="textbox">
-						<left>30</left>
-						<top>360</top>
-						<width>530</width>
-						<height>413</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<font>font27</font>
-						<textcolor>80FFFFFF</textcolor>
-						<label>$LOCALIZE[19055]</label>
-						<visible>String.IsEmpty(Listitem.Plot) + String.IsEmpty(Listitem.Tagline) + !ListItem.IsCollection + !ListItem.IsParentFolder</visible>
-					</control>
-					<control type="group">
-						<left>20</left>
-						<top>245</top>
-						<visible>ListItem.IsCollection + String.IsEmpty(ListItem.Plot)</visible>
-						<include content="InfoList">
-							<param name="bottom" value="108" />
-							<param name="width" value="540" />
-							<param name="sortby" value="year" />
-							<param name="sortorder" value="ascending" />
-							<param name="font" value="font13" />
-						</include>
-					</control>
+				<include content="HM_HeroText">
+					<param name="title" value="$VAR[HM_ShowTitleVar]" />
+					<param name="facts" value="$VAR[HM_ShowFactsVar]" />
+					<param name="plot" value="$VAR[HM_ShowPlotVar]" />
+				</include>
+				<include content="HM_RowHeading">
+					<param name="heading" value="$LOCALIZE[33054]" />
+					<param name="hint" value="$VAR[HM_ShowHintVar]" />
+				</include>
+				<control type="list" id="51">
+					<left>160</left>
+					<top>526</top>
+					<width>1680</width>
+					<height>516</height>
+					<orientation>horizontal</orientation>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<preloaditems>2</preloaditems>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<viewtype label="33054">icon</viewtype>
+					<visible>Container.Content(seasons)</visible>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="51" />
+						<param name="title" value="$VAR[HM_SeasonTitleVar]" />
+						<param name="sub" value="$VAR[HM_SeasonSubVar]" />
+						<param name="art" value="$VAR[HM_SeasonPosterVar]" />
+						<param name="progress" value="ListItem.Property(WatchedEpisodePercent)" />
+						<param name="started" value="Integer.IsGreater(ListItem.Property(WatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)" />
+						<param name="watched" value="String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)" />
+					</include>
 				</control>
 			</control>
-			<include content="TopBar">
-				<param name="breadcrumbs_label" value="$VAR[BreadcrumbsVideoVar]" />
-			</include>
-			<include content="BottomBar">
-				<param name="info_visible" value="true" />
-			</include>
+
+			<!-- ==================== Episodes ==================== -->
 			<control type="group">
-				<depth>DepthBars</depth>
-				<bottom>0</bottom>
-				<height>70</height>
-				<animation effect="fade" start="0" end="100" time="300" delay="300">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-				<include condition="!Skin.HasSetting(hide_mediaflags)">MediaFlags</include>
+				<visible>Container.Content(episodes) + ![$EXP[hm_videos_empty]]</visible>
+				<include>HM_WindowFade</include>
+				<include content="HM_Backdrop">
+					<param name="image" value="$VAR[HM_EpisodeBackdropVar]" />
+				</include>
+				<include content="HM_HeroText">
+					<param name="title" value="$VAR[HM_EpisodeTitleVar]" />
+					<param name="facts" value="$VAR[HM_EpisodeFactsVar]" />
+					<param name="plot" value="$VAR[HM_EpisodePlotVar]" />
+				</include>
+				<include content="HM_RowHeading">
+					<param name="heading" value="$VAR[HM_EpisodeHeadingVar]" />
+					<param name="hint" value="$VAR[HM_EpisodeHintVar]" />
+				</include>
+				<!--
+					Three cards fit. The focus moves from the first to the second place, stays there while the row scrolls,
+					and goes on to the third for the last episode. With one or two cards Kodi leaves the first place empty,
+					so the row is moved up to the margin.
+				-->
+				<control type="fixedlist" id="52">
+					<left>160</left>
+					<top>526</top>
+					<width>1760</width>
+					<height>440</height>
+					<animation effect="slide" end="-560,0" time="0" condition="Integer.IsLess(Container(52).NumAllItems,3)">Conditional</animation>
+					<orientation>horizontal</orientation>
+					<focusposition>1</focusposition>
+					<movement>1</movement>
+					<scrolltime tween="cubic" easing="out">200</scrolltime>
+					<preloaditems>2</preloaditems>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<viewtype label="20360">wide</viewtype>
+					<visible>Container.Content(episodes)</visible>
+					<!-- infoupdate: the times left arrive after the cards were drawn, so read the labels again -->
+					<include content="HM_WideLayouts">
+						<param name="id" value="52" />
+						<param name="infoupdate" value="500" />
+						<param name="title" value="$VAR[HM_EpisodeCardTitleVar]" />
+						<param name="sub" value="$VAR[HM_EpisodeSubVar]" />
+						<param name="started" value="ListItem.IsResumable + !ListItem.IsFolder" />
+					</include>
+				</control>
 			</control>
-			<include>CommonScrollbars</include>
-			<include>MediaMenuMouseOverlay</include>
+
+			<!-- ==================== Nothing to show ==================== -->
 			<control type="group">
-				<include>MediaMenuCommon</include>
-				<control type="grouplist" id="9000">
-					<top>50</top>
-					<include>MediaMenuListCommon</include>
-					<control type="button" id="10">
-						<description>Watched Toggle</description>
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[20367]</label>
-						<label2>[B]$INFO[Container.NumItems][/B]</label2>
-						<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.content(seasons) | Container.Content(episodes) | Container.Content(MusicVideos)</visible>
+				<visible>$EXP[hm_videos_empty]</visible>
+				<include>HM_WindowFade</include>
+				<control type="label">
+					<left>176</left>
+					<top>48</top>
+					<width>1080</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>hm_title</font>
+					<textcolor>text</textcolor>
+					<label>$VAR[HM_VideosTitleVar]</label>
+					<include>HM_FadeWithMenu</include>
+				</control>
+				<control type="label">
+					<left>176</left>
+					<top>409</top>
+					<width>1400</width>
+					<height>76</height>
+					<aligny>center</aligny>
+					<font>hm_display</font>
+					<textcolor>text</textcolor>
+					<label>$VAR[HM_EmptyTitleVar]</label>
+				</control>
+				<control type="textbox">
+					<left>176</left>
+					<top>502</top>
+					<width>1400</width>
+					<height>84</height>
+					<font>hm_body</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$VAR[HM_EmptyTextVar]</label>
+				</control>
+				<control type="grouplist">
+					<!-- wider and higher than the button, so its ring and zoom are not clipped -->
+					<left>145</left>
+					<top>567</top>
+					<width>860</width>
+					<height>128</height>
+					<orientation>horizontal</orientation>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<control type="button" id="5300">
+						<left>24</left>
+						<top>17</top>
+						<width min="180" max="800">auto</width>
+						<include content="HM_Button">
+							<param name="style" value="button-accent" />
+						</include>
+						<label>$VAR[HM_EmptyButtonVar]</label>
+						<onclick condition="$EXP[hm_watched_filter]">SendClick(10025,14)</onclick>
+						<onclick condition="[$EXP[hm_is_movies] | $EXP[hm_is_tvshows]] + !$EXP[hm_watched_filter]">ActivateWindow(Settings)</onclick>
+						<onclick condition="![$EXP[hm_is_movies] | $EXP[hm_is_tvshows] | $EXP[hm_watched_filter]]">Action(Back)</onclick>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+						<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
 					</control>
-					<control type="label" id="203">
-						<include>MediaMenuLabelCommon</include>
-						<label>$LOCALIZE[31020]</label>
-					</control>
-					<control type="radiobutton" id="16">
-						<description>PartyMode</description>
-						<label>$LOCALIZE[589]</label>
-						<include>MediaMenuItemsCommon</include>
-						<visible>Container.Content(MusicVideos)</visible>
-					</control>
-					<control type="radiobutton" id="11">
-						<description>Unlock Shares</description>
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[20336]</label>
-						<onclick>mastermode</onclick>
-						<selected>system.ismaster</selected>
-						<visible>system.haslocks</visible>
-					</control>
-					<control type="togglebutton" id="619">
-						<description>Update library</description>
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[653]</label>
-						<onclick>UpdateLibrary(video)</onclick>
-						<visible>!Container.Content(addons)+ String.IsEmpty(Container.PluginName)</visible>
-						<altlabel>$LOCALIZE[13353]</altlabel>
-						<usealttexture>library.isscanningvideo</usealttexture>
-					</control>
-					<control type="button" id="612">
-						<description>Go to playlist</description>
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[31056]</label>
-						<onclick>ActivateWindow(videoplaylist)</onclick>
-						<visible>Integer.IsGreater(Playlist.Length(video),0)</visible>
-					</control>
-					<control type="button" id="621">
-						<description>Get more</description>
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[21452]</label>
-						<onclick>ActivateWindow(addonbrowser,addons://more/video/,return)</onclick>
-						<visible>Container.Content(addons)</visible>
-					</control>
-					<control type="button" id="622">
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[31117]</label>
-						<onclick condition="System.AddonIsEnabled(plugin.library.node.editor)">ActivateWindow(programs,plugin://plugin.library.node.editor/?ltype=video,return)</onclick>
-						<onclick condition="System.HasAddon(plugin.library.node.editor) + !System.AddonIsEnabled(plugin.library.node.editor)">EnableAddon(plugin.library.node.editor)</onclick>
-						<onclick condition="!System.HasAddon(plugin.library.node.editor)">InstallAddon(plugin.library.node.editor)</onclick>
-						<visible>Container.Content() + String.IsEmpty(Container.PluginName)</visible>
-					</control>
-					<control type="button" id="623">
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[31009]</label>
-						<onclick>InstallAddon(resource.images.studios.white)</onclick>
-						<visible>Container.Content(studios) + !System.AddonIsEnabled(resource.images.studios.white)</visible>
-					</control>
-					<control type="button" id="624">
-						<include>MediaMenuItemsCommon</include>
-						<label>$LOCALIZE[10140]</label>
-						<onclick>Addon.OpenSettings($INFO[Container.PluginName])</onclick>
-						<visible>!String.IsEmpty(Container.PluginName)</visible>
-					</control>
-					<include>MediaMenuNowPlaying</include>
 				</control>
 			</control>
 		</control>
+
+		<!-- ==================== Sort panel ==================== -->
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="bg">hm/scrim_panel.png</texture>
+			<visible>ControlGroup(5100).HasFocus</visible>
+			<include>HM_MenuFade</include>
+		</control>
+		<control type="group" id="5100">
+			<left>1344</left>
+			<top>0</top>
+			<width>480</width>
+			<height>1080</height>
+			<visible allowhiddenfocus="true">ControlGroup(5100).HasFocus</visible>
+			<control type="label">
+				<left>20</left>
+				<top>60</top>
+				<width>460</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>hm_title</font>
+				<textcolor>text</textcolor>
+				<label>$VAR[HM_SortTitleVar]</label>
+			</control>
+			<control type="group">
+				<visible>$EXP[hm_sort_movies]</visible>
+				<include content="HM_SortOption">
+					<param name="id" value="5101" />
+					<param name="top" value="301" />
+					<param name="up" value="noop" />
+					<param name="down" value="5102" />
+					<param name="label" value="$LOCALIZE[556]" />
+					<param name="method" value="29" />
+					<param name="order" value="5191" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5102" />
+					<param name="top" value="397" />
+					<param name="up" value="5101" />
+					<param name="down" value="5103" />
+					<param name="label" value="$LOCALIZE[570]" />
+					<param name="method" value="40" />
+					<param name="order" value="5190" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5103" />
+					<param name="top" value="493" />
+					<param name="up" value="5102" />
+					<param name="down" value="5104" />
+					<param name="label" value="$LOCALIZE[562]" />
+					<param name="method" value="16" />
+					<param name="order" value="5190" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5104" />
+					<param name="top" value="589" />
+					<param name="up" value="5103" />
+					<param name="down" value="5105" />
+					<param name="label" value="$LOCALIZE[563]" />
+					<param name="method" value="17" />
+					<param name="order" value="5190" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5105" />
+					<param name="top" value="685" />
+					<param name="up" value="5104" />
+					<param name="down" value="5130" />
+					<param name="label" value="$LOCALIZE[31253]" />
+					<param name="method" value="9" />
+					<param name="order" value="5191" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[hm_sort_tvshows]</visible>
+				<include content="HM_SortOption">
+					<param name="id" value="5111" />
+					<param name="top" value="301" />
+					<param name="up" value="noop" />
+					<param name="down" value="5112" />
+					<param name="label" value="$LOCALIZE[556]" />
+					<param name="method" value="29" />
+					<param name="order" value="5191" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5112" />
+					<param name="top" value="397" />
+					<param name="up" value="5111" />
+					<param name="down" value="5113" />
+					<param name="label" value="$LOCALIZE[570]" />
+					<param name="method" value="40" />
+					<param name="order" value="5190" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5113" />
+					<param name="top" value="493" />
+					<param name="up" value="5112" />
+					<param name="down" value="5114" />
+					<param name="label" value="$LOCALIZE[562]" />
+					<param name="method" value="16" />
+					<param name="order" value="5190" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5114" />
+					<param name="top" value="589" />
+					<param name="up" value="5113" />
+					<param name="down" value="5115" />
+					<param name="label" value="$LOCALIZE[563]" />
+					<param name="method" value="17" />
+					<param name="order" value="5190" />
+				</include>
+				<include content="HM_SortOption">
+					<param name="id" value="5115" />
+					<param name="top" value="685" />
+					<param name="up" value="5114" />
+					<param name="down" value="5130" />
+					<param name="label" value="$LOCALIZE[20360]" />
+					<param name="method" value="25" />
+					<param name="order" value="5190" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[hm_sort_other]</visible>
+				<include content="HM_SortRow">
+					<param name="id" value="5121" />
+					<param name="top" value="445" />
+					<param name="up" value="noop" />
+					<param name="down" value="5122" />
+					<param name="label" value="$VAR[HM_SortNameVar]" />
+					<onclick>Container.NextSortMethod</onclick>
+				</include>
+				<include content="HM_SortCurrent">
+					<param name="top" value="445" />
+					<param name="label" value="$VAR[HM_SortNameVar]" />
+					<param name="order" value="" />
+					<param name="visible" value="true" />
+				</include>
+				<include content="HM_SortRow">
+					<param name="id" value="5122" />
+					<param name="top" value="541" />
+					<param name="up" value="5121" />
+					<param name="down" value="5130" />
+					<param name="label" value="$VAR[HM_SortDirectionVar]" />
+					<onclick>Container.SetSortDirection</onclick>
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[hm_watched_filter]</visible>
+				<include content="HM_SortRow">
+					<param name="id" value="5130" />
+					<param name="top" value="813" />
+					<param name="up" value="noop" />
+					<param name="down" value="noop" />
+					<param name="label" value="$LOCALIZE[31257]" />
+					<onup condition="$EXP[hm_sort_movies]">SetFocus(5105)</onup>
+					<onup condition="$EXP[hm_sort_tvshows]">SetFocus(5115)</onup>
+					<onup condition="$EXP[hm_sort_other]">SetFocus(5122)</onup>
+					<onclick>SetFocus(5001)</onclick>
+					<onclick>SendClick(10025,14)</onclick>
+				</include>
+			</control>
+			<control type="textbox">
+				<left>20</left>
+				<top>956</top>
+				<width>460</width>
+				<height>72</height>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$VAR[HM_SortFooterVar]</label>
+			</control>
+		</control>
+
+		<include content="HM_MenuRail">
+			<param name="section" value="$VAR[HM_VideosSectionVar]" />
+			<param name="page" value="5000" />
+		</include>
 	</controls>
 </window>

@@ -6,7 +6,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import formatting, log
+from resources.lib import defaults, formatting, log
 
 HOME = 10000
 DEBOUNCE_SECONDS = 1.0
@@ -65,6 +65,7 @@ class HomeMonitor(xbmc.Monitor):
 
 
 def run():
+    defaults.apply_once()
     monitor = HomeMonitor()
     monitor.bump()
     while not monitor.abortRequested():

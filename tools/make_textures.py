@@ -58,6 +58,33 @@ ICONS = {
     "tick": "M20 6 9 17l-5-5",
     "chevron_down": "M6 9l6 6l6-6",
     "chevron_up": "M18 15l-6-6l-6 6",
+    "play": "M7 4v16l13-8z",
+    "pause": "M7 5h3v14H7zM14 5h3v14h-3z",
+    "stop": "M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z",
+    "previous": "M19 20L9 12l10-8zM5 19V5",
+    "next": "M5 4l10 8l-10 8zM19 5v14",
+    "rewind": "M11 19l-9-7l9-7zM22 19l-9-7l9-7z",
+    "forward": "M13 19l9-7l-9-7zM2 19l9-7l-9-7z",
+    "subtitles": "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 15h4M15 15h2M7 11h2M13 11h4",
+    "audio": "M11 5L6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14",
+    "mute": "M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
+    "bookmarks": "M19 21l-7-4l-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z",
+    "info": "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0zM12 16v-5M12 8h.01",
+    "channels": "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    "guide": "M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 2v4M16 2v4M3 10h18",
+    "playlist": "M3 6h12M3 11h12M3 16h8M16 14l6 3.5l-6 3.5z",
+    "record": "M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0z",
+    "teletext": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8h10M12 8v9",
+    "stereo": "M3 8h18v9h-6l-3-3l-3 3H3zM7 12h.01M17 12h.01",
+    "menu": "M4 6h16M4 12h16M4 18h16",
+    "star": "M12 3l2.8 5.7l6.2.9l-4.5 4.4l1.1 6.2L12 17.3l-5.6 2.9l1.1-6.2L3 9.6l6.2-.9z",
+    "repeat": "M17 2l4 4l-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4l4-4M21 13v1a4 4 0 0 1-4 4H3",
+    "repeat_one": "M17 2l4 4l-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4l4-4M21 13v1a4 4 0 0 1-4 4H3M11 10h1v5",
+    "shuffle": "M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5",
+    "lyrics": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0z",
+    "radio": "M4 10h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM5 10l12-6M16 15h.01M7 15h4",
+    "trash": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
+    "close": "M18 6L6 18M6 6l12 12",
 }
 STROKE = {"tick": 2.75}
 
@@ -157,6 +184,8 @@ def hm_parts():
     save(ramp(1920, [(0, 1), (.32, 1), (.44, dense), (.82, 0)], flip=True), "hm/scrim_panel.png")
     save(ramp(96, [(0, dense), (1, 0)], True, True), "hm/scrim_card.png")
     save(ramp(56, [(0, 1), (1, 0)], True), "hm/scrim_top.png")
+    # bottom of the screen during playback: clear at the top
+    save(ramp(512, [(0, 0), (.22, .45), (.45, .8), (1, .96)], True), "hm/scrim_osd.png")
 
     for name, path in ICONS.items():
         save(icon(path, STROKE.get(name, 2.25)), "hm/icon_%s.png" % name)
@@ -178,6 +207,21 @@ def estuary_parts():
     for name, colour, alpha in (("black", (0, 0, 0), 255), ("grey", (212, 212, 212), 255), ("white", WHITE, 255),
                                 ("white70", WHITE, 179), ("white50", WHITE, 128)):
         save(solid((16, 16), colour, Image.new("L", (16, 16), alpha)), "colors/%s.png" % name)
+    # dialog buttons: 10px of padding, so a 100px high control shows an 80px button. border="30"
+    box = inset((80, 80), 10)
+    for name, fill in (("dlg", RAISED), ("dlg-accent", ACCENT)):
+        save(focus((80, 80), box, fill=fill), "buttons/%s-fo.png" % name)
+        save(solid((80, 80), fill, mask((80, 80), box, 4)), "buttons/%s-nofo.png" % name)
+    # rows on the page background (settings): surface fill only while focused, border="16"
+    save(focus((48, 48), inset((48, 48), OUT), fill=SURFACE), "lists/focus-bg.png")
+    # settings category button: only the current-section mark (the ring is drawn over it). Exact size 400x80.
+    mark = mask((400, 80), (11, 22, 16, 58), 2)
+    save(solid((400, 80), ACCENT_BRIGHT, mark), "lists/category-mark.png")
+    # the same with the ring, for the category buttons of the add-on settings dialog (they can scroll)
+    ringed = focus((400, 80), inset((400, 80), OUT), fill=RAISED)
+    ringed.paste(Image.new("RGBA", (400, 80), ACCENT_BRIGHT + (255,)), mask=mark)
+    save(ringed, "lists/category-focus.png")
+
     # full-bleed list rows: the ring is inside the row, use with border="16"
     save(focus((48, 48), inset((48, 48), OUT), fill=RAISED), "lists/focus.png")
     # ring over a thumbnail, inside its bounds, use with border="8"

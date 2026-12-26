@@ -1,238 +1,199 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$INFO[Skin.String(HomeFanart.path)]settings$INFO[Skin.String(HomeFanart.ext)]</imagepath>
-			<visible>!Player.HasMedia + !String.IsEmpty(Skin.String(HomeFanart.path))</visible>
-		</control>
+		<include>HM_Background</include>
+		<control type="group">
+		<include>HM_WindowFade</include>
+		<include content="HM_PageTitle">
+			<param name="label" value="$LOCALIZE[13200]" />
+		</include>
 		<control type="group" id="9100">
-			<include>OpenClose_Right</include>
-			<left>472</left>
-			<control type="image">
-				<top>130</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="track" border="2">colors/white.png</texture>
-			</control>
-			<control type="image">
-				<bottom>134</bottom>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="track" border="2">colors/white.png</texture>
-			</control>
+			<left>537</left>
+			<top>136</top>
 			<control type="panel" id="2">
-				<top>148</top>
-				<left>30</left>
-				<visible>Container(9000).Hasfocus(2)</visible>
-				<right>0</right>
-				<bottom>137</bottom>
+				<left>0</left>
+				<top>0</top>
+				<width>1312</width>
+				<height>880</height>
+				<visible>Container(9000).HasFocus(2)</visible>
 				<onleft>9000</onleft>
 				<onright>9000</onright>
 				<onup>2</onup>
 				<ondown>2</ondown>
-				<scrolltime>200</scrolltime>
-				<itemlayout height="390" width="354">
-					<control type="image">
-						<top>5</top>
-						<width>320</width>
-						<height>380</height>
-						<texture>dialogs/dialog-bg-nobo.png</texture>
-						<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-						<bordersize>20</bordersize>
-					</control>
-					<control type="image">
-						<left>51</left>
-						<top>38</top>
-						<width>215</width>
-						<height>215</height>
-						<aspectratio>scale</aspectratio>
-						<texture fallback="DefaultUser.png">$INFO[Listitem.Icon]</texture>
-					</control>
-					<control type="label">
-						<left>10</left>
-						<top>255</top>
-						<width>305</width>
-						<height>100</height>
-						<align>center</align>
-						<aligny>top</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-					<control type="label">
-						<left>10</left>
-						<top>290</top>
-						<width>305</width>
-						<height>100</height>
-						<font>font10</font>
-						<align>center</align>
-						<aligny>top</aligny>
-						<label>$LOCALIZE[31029]:</label>
-						<visible>!String.IsEqual(Listitem.Label,$LOCALIZE[20058])</visible>
-					</control>
-					<control type="label">
-						<left>10</left>
-						<top>321</top>
-						<width>305</width>
-						<height>100</height>
-						<font>font10</font>
-						<align>center</align>
-						<aligny>top</aligny>
-						<label fallback="13170">$INFO[ListItem.Label2]</label>
-						<visible>!String.Contains(Listitem.Label,$LOCALIZE[20058])</visible>
-					</control>
-				</itemlayout>
-				<focusedlayout height="390" width="354">
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="328" height="368">
 					<control type="group">
-						<animation effect="zoom" start="100" end="105" time="200" tween="sine" easing="inout" center="160,190">Focus</animation>
-						<animation effect="zoom" start="105" end="100" time="200" tween="sine" easing="inout" center="160,190">UnFocus</animation>
+						<left>16</left>
+						<top>16</top>
 						<control type="image">
-							<top>5</top>
-							<width>320</width>
-							<height>380</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
+							<width>296</width>
+							<height>336</height>
+							<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
 						</control>
 						<control type="image">
-							<top>5</top>
-							<width>320</width>
-							<height>380</height>
-							<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
-							<bordersize>20</bordersize>
-							<include>Animation_FocusTextureFade</include>
-						</control>
-						<control type="image">
-							<left>51</left>
-							<top>38</top>
-							<width>215</width>
-							<height>215</height>
+							<left>48</left>
+							<top>24</top>
+							<width>200</width>
+							<height>200</height>
 							<aspectratio>scale</aspectratio>
-							<texture fallback="DefaultUser.png">$INFO[Listitem.Icon]</texture>
+							<texture fallback="DefaultUser.png">$INFO[ListItem.Icon]</texture>
 						</control>
 						<control type="label">
-							<left>10</left>
-							<top>255</top>
-							<width>305</width>
-							<height>100</height>
+							<left>16</left>
+							<top>232</top>
+							<width>264</width>
+							<height>40</height>
 							<align>center</align>
-							<aligny>top</aligny>
+							<aligny>center</aligny>
+							<font>hm_label</font>
+							<textcolor>text_secondary</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 						<control type="label">
-							<left>10</left>
-							<top>290</top>
-							<width>305</width>
-							<height>100</height>
-							<font>font10</font>
+							<left>16</left>
+							<top>272</top>
+							<width>264</width>
+							<height>28</height>
 							<align>center</align>
-							<aligny>top</aligny>
-							<label>$LOCALIZE[31029]:</label>
-							<visible>!String.Contains(Listitem.Label,$LOCALIZE[20058])</visible>
+							<aligny>center</aligny>
+							<font>hm_meta</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$LOCALIZE[31029]</label>
+							<visible>!String.IsEqual(ListItem.Label,$LOCALIZE[20058])</visible>
 						</control>
 						<control type="label">
-							<left>10</left>
-							<top>321</top>
-							<width>305</width>
-							<height>100</height>
-							<font>font10</font>
+							<left>16</left>
+							<top>300</top>
+							<width>264</width>
+							<height>28</height>
 							<align>center</align>
-							<aligny>top</aligny>
+							<aligny>center</aligny>
+							<font>hm_meta</font>
+							<textcolor>text_secondary</textcolor>
 							<label fallback="13170">$INFO[ListItem.Label2]</label>
-							<visible>!String.Contains(Listitem.Label,$LOCALIZE[20058])</visible>
+							<visible>!String.IsEqual(ListItem.Label,$LOCALIZE[20058])</visible>
+						</control>
+					</control>
+				</itemlayout>
+				<focusedlayout width="328" height="368">
+					<control type="group">
+						<left>16</left>
+						<top>16</top>
+						<animation effect="zoom" start="100" end="106" center="148,168" time="150" tween="cubic" easing="out" reversible="false">Focus</animation>
+						<animation effect="zoom" start="106" end="100" center="148,168" time="150" tween="cubic" easing="out" reversible="false">UnFocus</animation>
+						<control type="image">
+							<width>296</width>
+							<height>336</height>
+							<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+						</control>
+						<control type="image">
+							<left>48</left>
+							<top>24</top>
+							<width>200</width>
+							<height>200</height>
+							<aspectratio>scale</aspectratio>
+							<texture fallback="DefaultUser.png">$INFO[ListItem.Icon]</texture>
+						</control>
+						<control type="label">
+							<left>16</left>
+							<top>232</top>
+							<width>264</width>
+							<height>40</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>hm_label</font>
+							<textcolor>text</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="label">
+							<left>16</left>
+							<top>272</top>
+							<width>264</width>
+							<height>28</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>hm_meta</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$LOCALIZE[31029]</label>
+							<visible>!String.IsEqual(ListItem.Label,$LOCALIZE[20058])</visible>
+						</control>
+						<control type="label">
+							<left>16</left>
+							<top>300</top>
+							<width>264</width>
+							<height>28</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>hm_meta</font>
+							<textcolor>text_secondary</textcolor>
+							<label fallback="13170">$INFO[ListItem.Label2]</label>
+							<visible>!String.IsEqual(ListItem.Label,$LOCALIZE[20058])</visible>
+						</control>
+						<control type="image">
+							<left>-7</left>
+							<top>-7</top>
+							<width>310</width>
+							<height>350</height>
+							<texture border="16">hm/ring.png</texture>
+							<include content="HM_FocusFade">
+								<param name="id" value="2" />
+							</include>
 						</control>
 					</control>
 				</focusedlayout>
 			</control>
 			<control type="grouplist" id="9001">
-				<visible>Container(9000).Hasfocus(1)</visible>
-				<right>0</right>
-				<height>735</height>
-				<top>163</top>
+				<left>0</left>
+				<top>16</top>
+				<width>1294</width>
+				<height>400</height>
+				<visible>Container(9000).HasFocus(1)</visible>
 				<onleft>9000</onleft>
 				<onright>9000</onright>
 				<onup>9001</onup>
 				<ondown>9001</ondown>
 				<control type="radiobutton" id="4">
 					<label>$LOCALIZE[31057]</label>
-					<include>DefaultSettingButton</include>
+					<include content="DefaultSettingButton">
+						<param name="tex" value="lists/focus-bg.png" />
+					</include>
 				</control>
 				<control type="button" id="5">
 					<label>$LOCALIZE[31058]</label>
-					<label2>[B]$INFO[System.ProfileAutoLogin][/B]</label2>
-					<include>DefaultSettingButton</include>
+					<label2>$INFO[System.ProfileAutoLogin]</label2>
+					<include content="DefaultSettingButton">
+						<param name="tex" value="lists/focus-bg.png" />
+					</include>
 					<enable>!Window.IsVisible(ProfileSettings) + !System.HasLoginScreen</enable>
 				</control>
 			</control>
 		</control>
-		<control type="group">
-			<depth>DepthContentPanel</depth>
-			<include>OpenClose_Left</include>
-			<include content="ContentPanel">
-				<param name="width" value="530" />
+		<control type="list" id="9000">
+			<left>89</left>
+			<top>152</top>
+			<width>400</width>
+			<height>528</height>
+			<onleft>9100</onleft>
+			<onright>9100</onright>
+			<onup>9000</onup>
+			<ondown>9000</ondown>
+			<scrolltime>200</scrolltime>
+			<include content="HM_SideListLayouts">
+				<param name="id" value="9000" />
 			</include>
-			<control type="list" id="9000">
-				<left>0</left>
-				<top>130</top>
-				<width>470</width>
-				<height>567</height>
-				<onleft>9100</onleft>
-				<onright>9100</onright>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<scrolltime>300</scrolltime>
-				<itemlayout height="85" width="470">
-					<control type="label">
-						<left>30</left>
-						<right>30</right>
-						<bottom>0</bottom>
-						<label>$INFO[ListItem.Label]</label>
-						<font>font37</font>
-						<aligny>center</aligny>
-					</control>
-				</itemlayout>
-				<focusedlayout height="85" width="470">
-					<control type="image">
-						<right>0</right>
-						<bottom>0</bottom>
-						<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
-						<animation effect="fade" start="100" end="50" time="40" condition="!Control.HasFocus(9000)">Conditional</animation>
-					</control>
-					<control type="label">
-						<left>30</left>
-						<right>30</right>
-						<bottom>0</bottom>
-						<label>$INFO[ListItem.Label]</label>
-						<font>font37</font>
-						<aligny>center</aligny>
-					</control>
-				</focusedlayout>
-				<content>
-					<item id="1">
-						<label>$LOCALIZE[128]</label>
-						<onclick>noop</onclick>
-						<icon></icon>
-					</item>
-					<item id="2">
-						<label>$LOCALIZE[13200]</label>
-						<onclick>noop</onclick>
-						<icon></icon>
-					</item>
-				</content>
-			</control>
+			<content>
+				<item id="1">
+					<label>$LOCALIZE[128]</label>
+					<onclick>noop</onclick>
+				</item>
+				<item id="2">
+					<label>$LOCALIZE[13200]</label>
+					<onclick>noop</onclick>
+				</item>
+			</content>
 		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[10034]" />
-		</include>
-		<include>BottomBar</include>
+		</control>
 	</controls>
 </window>

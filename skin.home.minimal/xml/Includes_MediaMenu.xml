@@ -265,7 +265,7 @@
 		<textoffsety>15</textoffsety>
 		<height>50</height>
 		<radioposx>300</radioposx>
-		<font>font25_title</font>
+		<font>hm_meta</font>
 		<aligny>top</aligny>
 		<textcolor>text_secondary</textcolor>
 	</include>
@@ -280,7 +280,7 @@
 			<width>4000</width>
 			<height>100%</height>
 			<aspectratio>scale</aspectratio>
-			<texture colordiffuse="80FFFFFF">colors/black.png</texture>
+			<texture colordiffuse="scrim">hm/white.png</texture>
 			<visible>$EXP[sidebar_visible] + !System.HasActiveModalDialog</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
 		</control>
@@ -289,7 +289,7 @@
 			<top>0</top>
 			<width>520</width>
 			<height>100%</height>
-			<texture border="0,0,52,0">lists/panel-mediamenu.png</texture>
+			<texture colordiffuse="surface">hm/white.png</texture>
 		</control>
 		<control type="button" id="6131">
 			<left>0</left>
@@ -360,14 +360,14 @@
 	</include>
 	<include name="MediaMenuListCommon">
 		<definition>
-			<left>0</left>
+			<left>32</left>
 			<top>100</top>
 			<width>470</width>
 			<height>100%</height>
 			<onleft>9000</onleft>
 			<onup>9000</onup>
 			<onright condition="![Window.IsVisible(musicplaylist) | Window.IsVisible(videoplaylist)]">50</onright>
-			<onright condition="Window.IsVisible(musicplaylist) | Window.IsVisible(videoplaylist)">55</onright>
+			<onright condition="Window.IsVisible(musicplaylist) | Window.IsVisible(videoplaylist)">50</onright>
 			<ondown>9000</ondown>
 			<onback>50</onback>
 			<control type="label" id="200">

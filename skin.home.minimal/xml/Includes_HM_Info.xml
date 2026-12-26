@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!--
+		Home Minimal: full-screen info pages (video, music, add-on, programme).
+		Artwork top right, text top left, a row of buttons at y 560, a row of pictures under it.
+	-->
+
+	<!-- title (up to 2 lines), facts, a second meta line and the plot (scrolls), from y 72 to 540 -->
+	<include name="HM_InfoText">
+		<param name="extra"></param>
+		<definition>
+			<control type="grouplist">
+				<left>96</left>
+				<top>69</top>
+				<width>960</width>
+				<height>486</height>
+				<orientation>vertical</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="textbox">
+					<width>960</width>
+					<height min="1" max="171">auto</height>
+					<font>hm_display</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="label">
+					<top>6</top>
+					<width>960</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[facts]</label>
+				</control>
+				<control type="label">
+					<top>4</top>
+					<width>960</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[extra]</label>
+					<visible>!String.IsEmpty(Control.GetLabel(7190))</visible>
+				</control>
+				<control type="textbox">
+					<top>22</top>
+					<width>960</width>
+					<height>215</height>
+					<font>hm_body</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[plot]</label>
+					<autoscroll delay="8000" time="3000" repeat="10000">!Window.IsActive(textviewer)</autoscroll>
+				</control>
+			</control>
+			<control type="label" id="7190">
+				<description>holds the second meta line, to know whether it is empty</description>
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<label>$PARAM[extra]</label>
+				<visible>false</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- One button of the row. Width follows the label. -->
+	<include name="HM_InfoButtonLook">
+		<definition>
+			<include content="HM_Button">
+				<param name="style" value="button"/>
+			</include>
+			<width>auto</width>
+			<textoffsetx>47</textoffsetx>
+		</definition>
+	</include>
+
+	<variable name="HM_InfoBackdropVar">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="HM_InfoTitleVar">
+		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="HM_InfoFactsVar">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle,, · ]$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,]$INFO[ListItem.Duration(m), · , $LOCALIZE[31209]]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label,, · ]$LOCALIZE[20360]: $INFO[ListItem.Episode]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Property(TotalSeasons))">$INFO[ListItem.Year,, · ]$LOCALIZE[33054]: $INFO[ListItem.Property(TotalSeasons)]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
+		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Year,, · ]$INFO[ListItem.Duration(h),, $LOCALIZE[31208]]$INFO[ListItem.Duration(m), , $LOCALIZE[31209]]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
+		<value condition="Integer.IsGreater(ListItem.Duration(m),0)">$INFO[ListItem.Year,, · ]$INFO[ListItem.Duration(m),, $LOCALIZE[31209]]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
+		<value>$INFO[ListItem.Year]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
+	</variable>
+	<variable name="HM_InfoCrewVar">
+		<value condition="!String.IsEmpty(ListItem.Director)">$INFO[ListItem.Director,$LOCALIZE[20339]: ]$INFO[ListItem.Studio, · ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]$INFO[ListItem.Album, · ,]</value>
+		<value>$INFO[ListItem.Studio]</value>
+	</variable>
+	<variable name="HM_InfoPlayLabelVar">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)">$LOCALIZE[1024]</value>
+		<value condition="ListItem.IsResumable">$LOCALIZE[13404]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<variable name="HM_InfoListHeadingVar">
+		<value condition="Container.Content(Sets)">$LOCALIZE[342]</value>
+		<value>$LOCALIZE[206]</value>
+	</variable>
+	<variable name="HM_MusicInfoTitleVar">
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Artist]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Album]</value>
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="HM_MusicInfoFactsVar">
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Property(Artist_Formed)]$INFO[ListItem.Property(Artist_Born)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Artist]$INFO[ListItem.Year, · ,]</value>
+		<value>$INFO[ListItem.Artist]$INFO[ListItem.Album, · ,]$INFO[ListItem.Year, · ,]$INFO[ListItem.Duration, · ,]</value>
+	</variable>
+	<variable name="HM_AddonLifecycleVar">
+		<value condition="String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24170]) | String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24171])">$INFO[ListItem.AddonLifecycleType, · ,]$INFO[ListItem.AddonLifecycleDesc,: ,]</value>
+	</variable>
+</includes>

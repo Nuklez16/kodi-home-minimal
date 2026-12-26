@@ -406,8 +406,10 @@
 		</definition>
 	</include>
 
-	<!-- The same for wide 528x297 cards. The item is 560x440. Same parameters as HM_PosterLayouts. -->
+	<!-- The same for wide 528x297 cards. The item is 560x440. Same parameters as HM_PosterLayouts,
+	     and infoupdate: how often to read the labels again, in milliseconds (0: only when the item changes). -->
 	<include name="HM_WideLayouts">
+		<param name="infoupdate">0</param>
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="sub">$VAR[HM_CardSubVar]</param>
 		<param name="art">$VAR[HM_WideVar]</param>
@@ -415,7 +417,7 @@
 		<param name="started">ListItem.IsResumable</param>
 		<param name="watched">Integer.IsGreater(ListItem.PlayCount,0)</param>
 		<definition>
-			<itemlayout width="560" height="440">
+			<itemlayout width="560" height="440" infoupdate="$PARAM[infoupdate]">
 				<include content="HM_Card">
 					<param name="focused" value="false" />
 					<param name="id" value="$PARAM[id]" />
@@ -431,7 +433,7 @@
 					<param name="watched" value="$PARAM[watched]" />
 				</include>
 			</itemlayout>
-			<focusedlayout width="560" height="440">
+			<focusedlayout width="560" height="440" infoupdate="$PARAM[infoupdate]">
 				<include content="HM_Card">
 					<param name="focused" value="true" />
 					<param name="id" value="$PARAM[id]" />
@@ -595,14 +597,20 @@
 							<icon>hm/icon_movies.png</icon>
 							<property name="section">movies</property>
 							<onclick>SetFocus($PARAM[page])</onclick>
-							<onclick>ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+							<!-- without "return": with it Kodi would go back into the folder that was open last instead of to the list.
+							     ReplaceWindow does nothing inside a folder of the list, Container.Update does. -->
+							<onclick condition="!Window.IsActive(videos)">ActivateWindow(Videos,videodb://movies/titles/)</onclick>
+							<onclick condition="Window.IsActive(videos) + !String.StartsWith(Container.FolderPath,videodb://movies/titles/)">ReplaceWindow(Videos,videodb://movies/titles/)</onclick>
+							<onclick condition="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://movies/titles/) + !String.IsEqual(Container.FolderPath,videodb://movies/titles/)">Container.Update(videodb://movies/titles/,replace)</onclick>
 						</item>
 						<item>
 							<label>$LOCALIZE[31206]</label>
 							<icon>hm/icon_tvshows.png</icon>
 							<property name="section">tvshows</property>
 							<onclick>SetFocus($PARAM[page])</onclick>
-							<onclick>ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+							<onclick condition="!Window.IsActive(videos)">ActivateWindow(Videos,videodb://tvshows/titles/)</onclick>
+							<onclick condition="Window.IsActive(videos) + !String.StartsWith(Container.FolderPath,videodb://tvshows/titles/)">ReplaceWindow(Videos,videodb://tvshows/titles/)</onclick>
+							<onclick condition="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles/) + !String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)">Container.Update(videodb://tvshows/titles/,replace)</onclick>
 						</item>
 						<item>
 							<label>$LOCALIZE[31207]</label>

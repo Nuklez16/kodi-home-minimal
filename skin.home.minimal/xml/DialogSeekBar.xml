@@ -3,430 +3,270 @@
 	<visible>Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</visible>
 	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo) | Window.IsActive(1110)]</visible>
 	<visible>Player.Seeking | Player.HasPerformedSeek(3) | [Player.Paused + !Player.Caching] | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | !String.IsEmpty(Player.SeekNumeric) | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
-	<include>Animation_BottomSlide</include>
-	<depth>DepthOSD</depth>
+		<depth>DepthOSD</depth>
 	<zorder>0</zorder>
 	<controls>
 		<include>PVRChannelNumberInput</include>
 		<control type="group">
-			<animation effect="slide" start="0,200" end="0,0" time="300" tween="cubic" easing="out">VisibleChange</animation>
-			<visible>Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | ![!String.IsEmpty(Player.SeekNumeric) | Player.Seeking | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding | Player.Paused] | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
 			<visible>!Player.HasGame</visible>
-			<bottom>0</bottom>
-			<height>190</height>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<visible>Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | !String.IsEmpty(Player.SeekNumeric) | Player.Seeking | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding | Player.Paused | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
+			<!-- without the buttons of an OSD the block sits lower -->
+			<animation effect="slide" end="0,80" time="150" tween="cubic" easing="out" condition="!Window.IsVisible(videoosd) + !Window.IsVisible(musicosd)">Conditional</animation>
 			<control type="image">
-				<left>-40</left>
-				<width>120%</width>
-				<height>200</height>
-				<texture flipy="true">frame/osdfade.png</texture>
+				<left>0</left>
+				<top>560</top>
+				<width>1920</width>
+				<height>520</height>
+				<texture colordiffuse="bg">hm/scrim_osd.png</texture>
+				<visible>!$EXP[hm_player_info]</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>320</top>
+				<width>1920</width>
+				<height>760</height>
+				<texture colordiffuse="bg">hm/scrim_osd.png</texture>
+				<visible>$EXP[hm_player_info]</visible>
+				<animation effect="fade" time="200">Visible</animation>
 			</control>
 			<control type="group">
-				<visible>!Window.IsVisible(videoosd) + !Window.IsVisible(musicosd)</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
-				<control type="grouplist">
-					<visible>[PVR.IsRecordingPlayingChannel + !Player.ChannelPreviewActive] | PVR.IsPlayingActiveRecording</visible>
-					<left>20</left>
-					<centertop>125</centertop>
-					<height>60</height>
-					<align>left</align>
-					<orientation>horizontal</orientation>
-					<itemgap>-5</itemgap>
-					<control type="image">
-						<top>100</top>
-						<left>20</left>
-						<width>60</width>
-						<height>60</height>
-						<aligny>center</aligny>
-						<texture>osd/fullscreen/buttons/record.png</texture>
+				<!-- title, meta and (in the info view) the plot -->
+				<animation effect="slide" end="0,-200" time="200" tween="cubic" easing="out" condition="$EXP[hm_player_info]">Conditional</animation>
+				<control type="label">
+					<left>96</left>
+					<top>752</top>
+					<width>1200</width>
+					<height>56</height>
+					<aligny>center</aligny>
+					<font>hm_title</font>
+					<textcolor>text</textcolor>
+					<label>$VAR[HM_PlayerTitleVar]</label>
+					<scroll>true</scroll>
+				</control>
+				<control type="label">
+					<left>96</left>
+					<top>810</top>
+					<width>1200</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$VAR[HM_PlayerMetaVar]</label>
+				</control>
+				<control type="group">
+					<visible>$EXP[hm_player_info]</visible>
+					<animation effect="fade" time="200" delay="100">Visible</animation>
+					<control type="textbox">
+						<left>96</left>
+						<top>862</top>
+						<width>1000</width>
+						<height>126</height>
+						<font>hm_body</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[VideoPlayer.Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<visible>Player.HasVideo</visible>
 					</control>
 					<control type="label">
-						<top>110</top>
-						<left>90</left>
-						<width>400</width>
-						<height>60</height>
+						<left>96</left>
+						<top>1002</top>
+						<width>1200</width>
+						<height>34</height>
 						<aligny>center</aligny>
-						<font>font25_title</font>
-						<label>[COLOR red][B]$LOCALIZE[19158][/B][/COLOR]</label>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$VAR[OSDNextLabelVar]</label>
+						<visible>VideoPlayer.Content(livetv) | [Player.HasVideo + Integer.IsGreater(Playlist.Length(video),1) + Integer.IsLess(Playlist.Position(video),Playlist.Length(video))]</visible>
 					</control>
-				</control>
-				<control type="grouplist">
-					<right>20</right>
-					<centertop>125</centertop>
-					<width>800</width>
-					<height>50</height>
-					<align>right</align>
-					<include>Animation_BottomSlide</include>
-					<orientation>horizontal</orientation>
-					<itemgap>5</itemgap>
-					<visible>[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + !Player.ChannelPreviewActive + Window.IsActive(fullscreenvideo)</visible>
-					<animation effect="fade" start="0" end="100" time="200" delay="1000">Visible</animation>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[VideoPlayer.VideoCodec,flags/videocodec/,.png]" />
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[VideoPlayer.VideoResolution,flags/videoresolution/,.png]" />
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[VideoPlayer.HdrType,flags/videohdr/,.png]" />
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[VideoPlayer.VideoAspect,flags/aspectratio/,.png]" />
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoAspect)" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[VideoPlayer.AudioCodec,flags/audiocodec/,.png]" />
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[VideoPlayer.AudioChannels,flags/audiochannel/,.png]" />
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioChannels)" />
-					</include>
-				</control>
-				<control type="grouplist">
-					<right>20</right>
-					<centertop>125</centertop>
-					<width>800</width>
-					<height>50</height>
-					<align>right</align>
-					<include>Animation_BottomSlide</include>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<visible>Player.ShowInfo + !Player.ChannelPreviewActive + Window.IsActive(visualisation)</visible>
-					<animation effect="fade" start="0" end="100" time="200" delay="1000">Visible</animation>
-					<include content="MediaFlag">
-						<param name="texture" value="flags/rds/rds.png" />
-						<param name="visible" value="RDS.HasRDS" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[MusicPlayer.Codec,flags/audiocodec/,.png]" />
-						<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)" />
-					</include>
-					<include content="MediaFlag">
-						<param name="texture" value="$INFO[MusicPlayer.Channels,flags/audiochannel/,.png]" />
-						<param name="visible" value="!String.IsEmpty(MusicPlayer.Channels)" />
-					</include>
-					<control type="group">
-						<visible>!String.IsEmpty(MusicPlayer.SampleRate)</visible>
-						<width>115</width>
-						<control type="label">
-							<width>115</width>
-							<height>60</height>
-							<align>center</align>
-							<aligny>center</aligny>
-							<label>$INFO[MusicPlayer.SampleRate, ,kHz]</label>
-							<font>font_flag</font>
-						</control>
-						<include content="MediaFlag">
-							<param name="texture" value="flags/flag.png" />
-						</include>
-					</control>
-					<control type="group">
-						<visible>!String.IsEmpty(MusicPlayer.BitRate)</visible>
-						<width>115</width>
-						<control type="label">
-							<width>115</width>
-							<height>60</height>
-							<align>center</align>
-							<aligny>center</aligny>
-							<label>$INFO[MusicPlayer.BitRate, ,kbps ]</label>
-							<font>font_flag</font>
-						</control>
-						<include content="MediaFlag">
-							<param name="texture" value="flags/flag.png" />
-						</include>
-					</control>
-					<control type="group">
-						<visible>!String.IsEmpty(MusicPlayer.BitsPerSample)</visible>
-						<width>115</width>
-						<control type="label">
-							<width>115</width>
-							<height>60</height>
-							<align>center</align>
-							<aligny>center</aligny>
-							<label>$INFO[MusicPlayer.BitsPerSample, ,bit]</label>
-							<font>font_flag</font>
-						</control>
-						<include content="MediaFlag">
-							<param name="texture" value="flags/flag.png" />
-						</include>
+					<control type="label">
+						<left>96</left>
+						<top>1036</top>
+						<width>1200</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$LOCALIZE[14304]: $INFO[RDS.GetLine(0)]</label>
+						<visible>RDS.HasRadioText</visible>
 					</control>
 				</control>
 			</control>
+			<control type="group">
+				<visible>[PVR.IsRecordingPlayingChannel + !Player.ChannelPreviewActive] | PVR.IsPlayingActiveRecording</visible>
+				<control type="image">
+					<left>1500</left>
+					<top>759</top>
+					<width>40</width>
+					<height>40</height>
+					<texture colordiffuse="accent_bright">hm/icon_record.png</texture>
+					<visible>!Window.IsVisible(videoosd)</visible>
+				</control>
+				<control type="label">
+					<left>1548</left>
+					<top>762</top>
+					<width>276</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text</textcolor>
+					<label>$LOCALIZE[19158]</label>
+					<visible>!Window.IsVisible(videoosd)</visible>
+				</control>
+			</control>
+			<!-- times -->
 			<control type="label">
-				<centerleft>50%</centerleft>
-				<centertop>125</centertop>
-				<width>50%</width>
-				<height>60</height>
-				<align>center</align>
-				<aligny>top</aligny>
+				<left>96</left>
+				<top>860</top>
+				<width>700</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text</textcolor>
 				<label>$VAR[SeekTimeLabelVar]</label>
-				<font>font45</font>
-				<shadowcolor>black</shadowcolor>
 				<visible>!Player.ChannelPreviewActive | VideoPlayer.HasEpg</visible>
+				<!-- with info or the OSD up, live TV shows the programme's start and end times here instead -->
+				<visible>!VideoPlayer.Content(LiveTV) | !VideoPlayer.HasEpg | Player.Seeking | ![Player.ShowInfo | Window.IsActive(fullscreeninfo) | Window.IsVisible(videoosd)]</visible>
 			</control>
 			<control type="label" id="40000">
-				<centerleft>50%</centerleft>
-				<centertop>175</centertop>
-				<width>50%</width>
-				<height>50</height>
+				<left>710</left>
+				<top>860</top>
+				<width>500</width>
+				<height>34</height>
 				<align>center</align>
-				<aligny>top</aligny>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text</textcolor>
 				<label>$VAR[SeekLabel]</label>
-				<font>font13</font>
-				<shadowcolor>black</shadowcolor>
+				<visible>!VideoPlayer.Content(LiveTV) | !VideoPlayer.HasEpg | ![Player.ShowInfo | Window.IsActive(fullscreeninfo) | Window.IsVisible(videoosd)]</visible>
 			</control>
+			<control type="label">
+				<right>96</right>
+				<top>860</top>
+				<width>500</width>
+				<height>34</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$INFO[Player.FinishTime,$LOCALIZE[31080] ]</label>
+				<visible>!VideoPlayer.Content(livetv) + !String.IsEmpty(Player.Duration)</visible>
+			</control>
+			<!-- bar -->
 			<control type="group">
 				<visible>VideoPlayer.Content(LiveTV)</visible>
 				<control type="group">
-					<visible>Player.SeekEnabled + VideoPlayer.HasEPG</visible>
-					<include content="PVRProgress">
-						<param name="ts_bar_top" value="70"/>
-						<param name="epg_bar_top" value="78"/>
-						<param name="ts_bar_height" value="8"/>
-						<param name="epg_bar_height" value="8"/>
-					</include>
-				</control>
-				<control type="group">
-					<visible>Player.SeekEnabled + !VideoPlayer.HasEPG</visible>
-					<include content="PVRProgress">
-						<param name="ts_bar_top" value="70"/>
-						<param name="ts_bar_height" value="16"/>
-					</include>
-				</control>
-				<control type="group">
-					<visible>!Player.SeekEnabled + VideoPlayer.HasEPG</visible>
-					<include content="PVRProgress">
-						<param name="epg_bar_top" value="70"/>
-						<param name="epg_bar_height" value="16"/>
-					</include>
-				</control>
-				<control type="group">
-					<visible>!Player.SeekEnabled + !VideoPlayer.HasEPG</visible>
-					<include content="PVRProgress"/>
+					<left>96</left>
+					<top>906</top>
+					<width>1728</width>
+					<control type="group">
+						<visible>Player.SeekEnabled + VideoPlayer.HasEPG</visible>
+						<include content="PVRProgress">
+							<param name="ts_bar_top" value="0"/>
+							<param name="epg_bar_top" value="12"/>
+							<param name="ts_bar_height" value="8"/>
+							<param name="epg_bar_height" value="4"/>
+						</include>
+					</control>
+					<control type="group">
+						<visible>Player.SeekEnabled + !VideoPlayer.HasEPG</visible>
+						<include content="PVRProgress">
+							<param name="ts_bar_top" value="0"/>
+							<param name="ts_bar_height" value="8"/>
+						</include>
+					</control>
+					<control type="group">
+						<visible>!Player.SeekEnabled + VideoPlayer.HasEPG</visible>
+						<include content="PVRProgress">
+							<param name="epg_bar_top" value="0"/>
+							<param name="epg_bar_height" value="8"/>
+						</include>
+					</control>
+					<control type="group">
+						<visible>!Player.SeekEnabled + !VideoPlayer.HasEPG</visible>
+						<include content="PVRProgress"/>
+					</control>
 				</control>
 				<control type="slider" id="403">
-					<left>0</left>
-					<top>65</top>
-					<width>100%</width>
+					<left>83</left>
+					<top>897</top>
+					<width>1754</width>
 					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_bar.png</texturesliderbar>
-					<textureslidernib colordiffuse="button_focus">osd/progress/nub_bar.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="button_focus">colors/white.png</textureslidernibfocus>
+					<texturesliderbar colordiffuse="00FFFFFF">buttons/slider-back.png</texturesliderbar>
+					<textureslidernib colordiffuse="00FFFFFF">buttons/slider-nib.png</textureslidernib>
+					<textureslidernibfocus colordiffuse="focus">buttons/slider-nib.png</textureslidernibfocus>
 					<visible>Player.SeekEnabled + !Player.ChannelPreviewActive</visible>
 				</control>
 			</control>
 			<control type="group">
 				<visible>!VideoPlayer.Content(LiveTV)</visible>
 				<control type="progress">
-					<left>0</left>
-					<top>70</top>
-					<width>100%</width>
-					<height>16</height>
+					<left>96</left>
+					<top>906</top>
+					<width>1728</width>
+					<height>8</height>
 					<info>Player.ProgressCache</info>
-					<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
-					<midtexture>colors/white50.png</midtexture>
+					<texturebg border="3" colordiffuse="track">hm/fill_r2.png</texturebg>
+					<midtexture border="3" colordiffuse="66B4BAC2">hm/fill_r2.png</midtexture>
 				</control>
 				<control type="progress">
-					<left>0</left>
-					<top>70</top>
-					<width>100%</width>
-					<height>16</height>
+					<left>96</left>
+					<top>906</top>
+					<width>1728</width>
+					<height>8</height>
 					<info>Player.Progress</info>
-					<texturebg border="3" colordiffuse="60FFFFFF">colors/white50.png</texturebg>
-					<midtexture colordiffuse="accent_bright">colors/white.png</midtexture>
+					<texturebg border="3" colordiffuse="00FFFFFF">hm/fill_r2.png</texturebg>
+					<midtexture border="3" colordiffuse="accent_bright">hm/fill_r2.png</midtexture>
 				</control>
 				<control type="slider" id="401">
-					<left>0</left>
-					<top>65</top>
-					<width>100%</width>
+					<left>83</left>
+					<top>897</top>
+					<width>1754</width>
 					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_bar.png</texturesliderbar>
-					<textureslidernib colordiffuse="button_focus">osd/progress/nub_bar.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="button_focus">colors/white.png</textureslidernibfocus>
+					<texturesliderbar colordiffuse="00FFFFFF">buttons/slider-back.png</texturesliderbar>
+					<textureslidernib colordiffuse="00FFFFFF">buttons/slider-nib.png</textureslidernib>
+					<textureslidernibfocus colordiffuse="focus">buttons/slider-nib.png</textureslidernibfocus>
 					<visible>Player.SeekEnabled</visible>
 				</control>
 			</control>
+			<!-- chapters, scene markers and edit list, under the bar -->
 			<control type="ranges">
-				<left>0</left>
-				<top>70</top>
-				<width>100%</width>
-				<height>8</height>
+				<left>96</left>
+				<top>918</top>
+				<width>1728</width>
+				<height>4</height>
 				<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
 				<lefttexture>colors/white.png</lefttexture>
-				<midtexture colordiffuse="FFFF0000">colors/white.png</midtexture>
+				<midtexture colordiffuse="accent_bright">colors/white.png</midtexture>
 				<righttexture>colors/white.png</righttexture>
 				<info>Player.Editlist</info>
 			</control>
 			<control type="ranges">
-				<left>0</left>
-				<top>82</top>
-				<width>100%</width>
-				<height>8</height>
-				<texturebg border="3" colordiffuse="00FFFFFF">colors/red50.png</texturebg>
-				<righttexture>colors/red.png</righttexture>
+				<left>96</left>
+				<top>918</top>
+				<width>1728</width>
+				<height>4</height>
+				<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
+				<righttexture colordiffuse="accent_bright">colors/white.png</righttexture>
 				<info>Player.Cuts</info>
 			</control>
 			<control type="ranges">
-				<left>0</left>
-				<top>82</top>
-				<width>100%</width>
+				<left>96</left>
+				<top>918</top>
+				<width>1728</width>
 				<height>4</height>
 				<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
-				<righttexture>colors/white.png</righttexture>
+				<righttexture colordiffuse="text_secondary">colors/white.png</righttexture>
 				<info>Player.SceneMarkers</info>
 			</control>
 			<control type="ranges">
-				<left>0</left>
-				<top>82</top>
-				<width>100%</width>
+				<left>96</left>
+				<top>918</top>
+				<width>1728</width>
 				<height>4</height>
 				<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
-				<righttexture>colors/white.png</righttexture>
+				<righttexture colordiffuse="text_secondary">colors/white.png</righttexture>
 				<info>Player.Chapters</info>
-			</control>
-		</control>
-		<control type="group">
-			<visible>!Window.IsVisible(playerprocessinfo)</visible>
-			<visible>[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + VideoPlayer.Content(LiveTV)</visible>
-			<visible>Player.ShowInfo | Window.IsActive(fullscreeninfo) | !Player.Seeking | !Player.HasPerformedSeek(3) | !Player.Forwarding | !Player.Rewinding | !Player.Paused</visible>
-			<animation effect="fade" start="0" end="100" time="300" delay="250">Visible</animation>
-			<animation effect="fade" start="100" end="0" time="100">Hidden</animation>
-			<animation effect="slide" end="0,-20" time="150" condition="VideoPlayer.Content(LiveTV)">conditional</animation>
-			<bottom>0</bottom>
-			<height>380</height>
-			<control type="label">
-				<left>20</left>
-				<width>80%</width>
-				<top>-200</top>
-				<height>25</height>
-				<label>$INFO[VideoPlayer.ChannelName]</label>
-				<shadowcolor>text_shadow</shadowcolor>
-				<font>font45_title</font>
-			</control>
-			<control type="label">
-				<left>20</left>
-				<width>290</width>
-				<top>-160</top>
-				<height>25</height>
-				<label>$INFO[VideoPlayer.ChannelNumberLabel]</label>
-				<shadowcolor>text_shadow</shadowcolor>
-				<font>WeatherTemp</font>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<width>100%</width>
-				<height>240</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
-			</control>
-			<control type="image">
-				<left>20</left>
-				<top>20</top>
-				<width>200</width>
-				<height>200</height>
-				<aspectratio aligny="center">keep</aspectratio>
-				<texture>$INFO[Player.Icon]</texture>
-			</control>
-			<control type="textbox">
-				<left>240</left>
-				<top>10</top>
-				<right>20</right>
-				<height>160</height>
-				<label fallback="19055">$INFO[VideoPlayer.Plot]</label>
-				<align>justify</align>
-				<autoscroll delay="5000" repeat="7500" time="5000"></autoscroll>
-				<visible>String.IsEmpty(PVR.EpgEventIcon)</visible>
-			</control>
-			<control type="textbox">
-				<left>240</left>
-				<top>10</top>
-				<right>240</right>
-				<height>160</height>
-				<label fallback="19055">$INFO[VideoPlayer.Plot]</label>
-				<align>justify</align>
-				<autoscroll delay="5000" repeat="7500" time="5000"></autoscroll>
-				<visible>!String.IsEmpty(PVR.EpgEventIcon)</visible>
-			</control>
-			<control type="image">
-				<right>20</right>
-				<top>20</top>
-				<width>200</width>
-				<height>200</height>
-				<aspectratio aligny="center">keep</aspectratio>
-				<texture fallback="DefaultTVShows.png">$INFO[PVR.EpgEventIcon]</texture>
-				<visible>!String.IsEmpty(PVR.EpgEventIcon)</visible>
-			</control>
-			<control type="label">
-				<left>240</left>
-				<top>180</top>
-				<right>20</right>
-				<height>25</height>
-				<label>$VAR[OSDNextLabelVar]</label>
-				<visible>VideoPlayer.HasEpg + !RDS.HasRadioText</visible>
-			</control>
-			<control type="label">
-				<left>240</left>
-				<top>180</top>
-				<height>25</height>
-				<label>[COLOR grey]$LOCALIZE[14304]: [/COLOR]$INFO[RDS.GetLine(0)]</label>
-				<visible>RDS.HasRadioText</visible>
-			</control>
-		</control>
-		<control type="group">
-			<visible>!Window.IsVisible(playerprocessinfo)</visible>
-			<visible>[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + !VideoPlayer.Content(LiveTV) + Window.IsActive(fullscreenvideo)</visible>
-			<visible>Player.ShowInfo | Window.IsActive(fullscreeninfo) | !Player.Seeking | !Player.HasPerformedSeek(3) | !Player.Forwarding | !Player.Rewinding | !Player.Paused</visible>
-			<animation effect="fade" start="0" end="100" time="300" delay="250">Visible</animation>
-			<animation effect="fade" start="100" end="0" time="100">Hidden</animation>
-			<bottom>0</bottom>
-			<height>470</height>
-			<control type="image">
-				<left>0</left>
-				<width>100%</width>
-				<height>330</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
-			</control>
-			<control type="image">
-				<depth>DepthOSD+</depth>
-				<left>10</left>
-				<bottom>145</bottom>
-				<width>400</width>
-				<height>600</height>
-				<aspectratio aligny="bottom">keep</aspectratio>
-				<texture fallback="DefaultVideo.png" background="true">$VAR[NowPlayingPosterVar]</texture>
-				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-				<bordersize>20</bordersize>
-				<include>OpenClose_Left</include>
-			</control>
-			<control type="grouplist">
-				<left>420</left>
-				<top>10</top>
-				<right>20</right>
-				<height>300</height>
-				<align>left</align>
-				<orientation>vertical</orientation>
-				<itemgap>10</itemgap>
-				<control type="textbox">
-					<height>294</height>
-					<label fallback="10005">$INFO[VideoPlayer.Tagline,[B],[/B][CR]]$INFO[VideoPlayer.Plot]</label>
-					<align>left</align>
-					<autoscroll delay="5000" repeat="7500" time="5000"></autoscroll>
-					<visible>Integer.IsGreaterOrEqual(Playlist.Position(video), Playlist.Length(video))</visible>
-				</control>
-				<control type="textbox">
-					<height>250</height>
-					<label fallback="10005">$INFO[VideoPlayer.Tagline,[B],[/B][CR]]$INFO[VideoPlayer.Plot]</label>
-					<align>left</align>
-					<autoscroll delay="5000" repeat="7500" time="5000"></autoscroll>
-					<visible>Integer.IsLess(Playlist.Position(video), Playlist.Length(video))</visible>
-				</control>
-				<control type="label">
-					<height>50</height>
-					<label>$VAR[OSDNextLabelVar]</label>
-					<visible>Integer.IsLess(Playlist.Position(video), Playlist.Length(video))</visible>
-				</control>
 			</control>
 		</control>
 	</controls>

@@ -15,16 +15,15 @@
 				<param name="header_id" value="" />
 			</include>
 			<control type="group">
-				<left>20</left>
-				<top>70</top>
+				<left>40</left>
+				<top>80</top>
 				<control type="label">
 					<top>0</top>
 					<width>780</width>
 					<height>40</height>
 					<label>$VAR[PlayerLabel1]</label>
-					<font>font45</font>
-					<shadowcolor>black</shadowcolor>
-					<textcolor>text_secondary</textcolor>
+					<font>hm_heading</font>
+										<textcolor>text_secondary</textcolor>
 					<scroll>true</scroll>
 				</control>
 				<control type="label">
@@ -32,9 +31,8 @@
 					<width>780</width>
 					<height>40</height>
 					<label>$VAR[PlayerLabel2]</label>
-					<font>font37</font>
-					<shadowcolor>black</shadowcolor>
-					<textcolor>text_secondary</textcolor>
+					<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
 					<scroll>true</scroll>
 				</control>
 				<control type="label">
@@ -42,91 +40,81 @@
 					<width>780</width>
 					<height>40</height>
 					<label>$VAR[PlayerLabel3]</label>
-					<font>font37</font>
-					<shadowcolor>black</shadowcolor>
-					<textcolor>grey</textcolor>
+					<font>hm_meta</font>
+										<textcolor>grey</textcolor>
 					<scroll>true</scroll>
 				</control>
 			</control>
 			<control type="group">
 				<top>255</top>
+				<left>40</left>
 				<control type="label">
-					<left>800</left>
+					<left>760</left>
 					<top>70</top>
 					<width>315</width>
 					<height>75</height>
 					<align>center</align>
 					<aligny>bottom</aligny>
 					<label>$INFO[Player.Time]$INFO[Player.Duration, / ]</label>
-					<font>font14</font>
-					<shadowcolor>black</shadowcolor>
-				</control>
+					<font>hm_meta</font>
+									</control>
 				<include content="FocusableProgressBar">
-					<param name="width" value="800"/>
+					<param name="width" value="740"/>
 					<param name="onunfocus_id" value="201"/>
 				</include>
 			</control>
 			<control type="grouplist" id="201">
-				<left>20</left>
-				<top>290</top>
+				<left>35</left>
+				<top>280</top>
 				<width>1920</width>
 				<height>135</height>
-				<itemgap>20</itemgap>
+				<itemgap>2</itemgap>
 				<scrolltime tween="sine">200</scrolltime>
 				<orientation>horizontal</orientation>
 				<onup>87</onup>
 				<control type="radiobutton" id="600">
 					<include content="OSDButton">
-						<param name="texture" value="osd/fullscreen/buttons/previous.png"/>
+						<param name="texture" value="hm/icon_previous.png"/>
 					</include>
 					<onclick>PlayerControl(Previous)</onclick>
 					<visible>!VideoPlayer.Content(livetv)</visible>
 				</control>
 				<control type="radiobutton" id="602">
-					<textureradioonfocus colordiffuse="white">osd/fullscreen/buttons/play.png</textureradioonfocus>
-					<textureradioonnofocus>osd/fullscreen/buttons/play.png</textureradioonnofocus>
-					<textureradioofffocus colordiffuse="white">osd/fullscreen/buttons/pause.png</textureradioofffocus>
-					<textureradiooffnofocus>osd/fullscreen/buttons/pause.png</textureradiooffnofocus>
-					<texturefocus colordiffuse="button_focus">osd/fullscreen/buttons/button-fo.png</texturefocus>
-					<width>76</width>
-					<animation center="38,38" effect="zoom" end="100" reversible="false" start="95" time="480" tween="back">Focus</animation>
-					<height>76</height>
-					<radiowidth>74</radiowidth>
-					<radioheight>74</radioheight>
-					<font></font>
-					<texturenofocus />
-					<radioposx>1</radioposx>
-					<radioposy>0</radioposy>
+					<textureradioofffocus colordiffuse="text">hm/icon_pause.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="text">hm/icon_pause.png</textureradiooffnofocus>
+					<include content="OSDButton">
+						<param name="texture" value="hm/icon_play.png"/>
+					</include>
 					<selected>Player.Paused</selected>
 					<onclick>PlayerControl(Play)</onclick>
 					<visible>Player.PauseEnabled</visible>
 				</control>
 				<control type="radiobutton" id="603">
 					<include content="OSDButton">
-						<param name="texture" value="osd/fullscreen/buttons/stop.png"/>
+						<param name="texture" value="hm/icon_stop.png"/>
 					</include>
 					<onclick>PlayerControl(Stop)</onclick>
 				</control>
 				<control type="radiobutton" id="605">
 					<include content="OSDButton">
-						<param name="texture" value="osd/fullscreen/buttons/next.png"/>
+						<param name="texture" value="hm/icon_next.png"/>
 					</include>
 					<onclick>PlayerControl(Next)</onclick>
 					<visible>!VideoPlayer.Content(livetv) + [Integer.IsGreater(Playlist.Length(video),1) | Integer.IsGreater(Playlist.Length(music),1)]</visible>
 				</control>
 				<control type="group" id="699">
-					<width>125</width>
-					<height>125</height>
+					<width>94</width>
+					<height>94</height>
 					<visible>Player.HasAudio + !MusicPlayer.Content(LiveTV)</visible>
 					<control type="button" id="704">
-						<left>40</left>
+						<left>0</left>
 						<top>0</top>
-						<width>74</width>
-						<height>74</height>
+						<width>94</width>
+						<height>94</height>
 						<label></label>
 						<font></font>
-						<texturefocus colordiffuse="button_focus">osd/fullscreen/buttons/button-fo.png</texturefocus>
-						<texturenofocus />
+						<texturefocus border="16">hm/button-fo.png</texturefocus>
+						<texturenofocus border="16">hm/button-nofo.png</texturenofocus>
 						<onleft>605</onleft>
 						<onright>607</onright>
 						<onup>1000</onup>
@@ -134,31 +122,19 @@
 						<onclick>PlayerControl(Repeat)</onclick>
 					</control>
 					<control type="image">
-						<left>40</left>
-						<top>0</top>
-						<width>74</width>
-						<height>74</height>
-						<animation center="38,38" effect="zoom" end="100" reversible="false" start="95" time="480" tween="back" condition="Control.HasFocus(704)">Conditional</animation>
-						<texture colordiffuse="white">$VAR[PlayerControlsRepeatImageVar]</texture>
+						<left>27</left>
+						<top>27</top>
+						<width>40</width>
+						<height>40</height>
+						<texture colordiffuse="text">$VAR[PlayerControlsRepeatImageVar]</texture>
 					</control>
 				</control>
 				<control type="radiobutton" id="607">
-					<textureradioonfocus colordiffuse="white">osd/fullscreen/buttons/random-on.png</textureradioonfocus>
-					<textureradioonnofocus>osd/fullscreen/buttons/random-on.png</textureradioonnofocus>
-					<textureradioofffocus colordiffuse="white">osd/fullscreen/buttons/random-off.png</textureradioofffocus>
-					<textureradiooffnofocus>osd/fullscreen/buttons/random-off.png</textureradiooffnofocus>
-					<textureradioondisabled colordiffuse="disabled">osd/fullscreen/buttons/random-on.png</textureradioondisabled>
-					<textureradiooffdisabled colordiffuse="disabled">osd/fullscreen/buttons/random-off.png</textureradiooffdisabled>
-					<texturefocus colordiffuse="button_focus">osd/fullscreen/buttons/button-fo.png</texturefocus>
-					<width>76</width>
-					<height>76</height>
-					<radiowidth>74</radiowidth>
-					<radioheight>74</radioheight>
-					<font></font>
-					<texturenofocus />
-					<radioposx>1</radioposx>
-					<radioposy>0</radioposy>
-					<animation center="62,62" effect="zoom" end="100" reversible="false" start="95" time="480" tween="back">Focus</animation>
+					<textureradioofffocus colordiffuse="disabled">hm/icon_shuffle.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="disabled">hm/icon_shuffle.png</textureradiooffnofocus>
+					<include content="OSDButton">
+						<param name="texture" value="hm/icon_shuffle.png"/>
+					</include>
 					<selected>Playlist.IsRandom</selected>
 					<visible>Player.HasAudio + !MusicPlayer.Content(LiveTV)</visible>
 					<onclick>PlayerControl(Random)</onclick>

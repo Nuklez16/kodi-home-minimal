@@ -18,7 +18,7 @@
 					<left>70</left>
 					<width>1280</width>
 					<height>820</height>
-					<texture border="30">dialogs/dialog-bg.png</texture>
+					<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
 				</control>
 				<control type="image">
 					<left>120</left>
@@ -26,9 +26,7 @@
 					<width>1180</width>
 					<height>720</height>
 					<aspectratio aligny="center">keep</aspectratio>
-					<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-					<bordersize>4</bordersize>
-					<texture border="4" background="true" fallback="colors/black.png">$INFO[ListItem.FolderPath]</texture>
+															<texture background="true" fallback="colors/black.png">$INFO[ListItem.FolderPath]</texture>
 				</control>
 			</control>
 			<control type="group">
@@ -39,19 +37,13 @@
 					<right>70</right>
 					<width>510</width>
 					<height>820</height>
-					<texture border="30">dialogs/dialog-bg.png</texture>
+					<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
 				</control>
-				<include content="UpDownArrows">
-					<param name="container_id" value="5" />
-					<param name="posx" value="1590" />
-					<param name="up_posy" value="-20" />
-					<param name="down_posy" value="820" />
-				</include>
 				<control type="group" id="9000">
 					<control type="scrollbar" id="60">
-						<left>1840</left>
+						<left>1842</left>
 						<top>20</top>
-						<width>12</width>
+						<width>6</width>
 						<height>780</height>
 						<orientation>vertical</orientation>
 					</control>
@@ -70,48 +62,56 @@
 						<onup>5</onup>
 						<ondown>5</ondown>
 						<pagecontrol>60</pagecontrol>
-						<focusedlayout height="50">
-							<control type="label">
-								<left>10</left>
-								<height>50</height>
-								<width>430</width>
-								<aligny>center</aligny>
-								<font>font12</font>
-								<label>$INFO[ListItem.Label]</label>
-								<textcolor>text_secondary</textcolor>
-								<shadowcolor>text_shadow</shadowcolor>
+						<focusedlayout height="80" width="480">
+							<control type="image">
+								<width>480</width>
+								<height>80</height>
+								<texture border="16">lists/focus.png</texture>
+								<visible>Control.HasFocus(5)</visible>
 							</control>
 							<control type="label">
-								<left>10</left>
-								<height>50</height>
-								<width>430</width>
-								<align>right</align>
-								<font>font12</font>
+								<left>24</left>
+								<top>6</top>
+								<width>432</width>
+								<height>34</height>
 								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text_secondary</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+								<scroll>true</scroll>
+							</control>
+							<control type="label">
+								<left>24</left>
+								<top>40</top>
+								<width>432</width>
+								<height>34</height>
+								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text</textcolor>
 								<label>$INFO[ListItem.Label2]</label>
-								<shadowcolor>text_shadow</shadowcolor>
+								<scroll>true</scroll>
 							</control>
 						</focusedlayout>
-						<itemlayout height="50">
+						<itemlayout height="80" width="480">
 							<control type="label">
-								<left>10</left>
-								<height>50</height>
-								<width>430</width>
+								<left>24</left>
+								<top>6</top>
+								<width>432</width>
+								<height>34</height>
 								<aligny>center</aligny>
-								<label>$INFO[ListItem.Label]</label>
-								<font>font12</font>
+								<font>hm_meta</font>
 								<textcolor>text_secondary</textcolor>
-								<shadowcolor>text_shadow</shadowcolor>
+								<label>$INFO[ListItem.Label]</label>
 							</control>
 							<control type="label">
-								<left>10</left>
-								<height>50</height>
-								<width>430</width>
-								<align>right</align>
-								<font>font12</font>
+								<left>24</left>
+								<top>40</top>
+								<width>432</width>
+								<height>34</height>
 								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text</textcolor>
 								<label>$INFO[ListItem.Label2]</label>
-								<shadowcolor>text_shadow</shadowcolor>
 							</control>
 						</itemlayout>
 					</control>

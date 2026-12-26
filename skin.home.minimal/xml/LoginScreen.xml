@@ -1,129 +1,132 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">52</defaultcontrol>
+	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
+		<include>HM_Background</include>
 		<control type="group">
-			<include>Animation_TopSlide</include>
-			<control type="group">
-				<centerleft>50%</centerleft>
-				<top>160</top>
-				<width>250</width>
-				<height>112</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>250</width>
-					<height>112</height>
-					<aspectratio aligny="center" align="center">keep</aspectratio>
-					<texture>special://xbmc/media/vendor_logo.png</texture>
+		<include>HM_WindowFade</include>
+		<control type="textbox">
+			<left>360</left>
+			<top>192</top>
+			<width>1200</width>
+			<height>100</height>
+			<align>center</align>
+			<font>hm_heading</font>
+			<textcolor>text</textcolor>
+			<label>$LOCALIZE[31098]</label>
+		</control>
+		<control type="fixedlist" id="52">
+			<left>0</left>
+			<width>1920</width>
+			<top>380</top>
+			<height>344</height>
+			<onleft>52</onleft>
+			<onright>52</onright>
+			<onup>20</onup>
+			<ondown>20</ondown>
+			<focusposition>2</focusposition>
+			<orientation>horizontal</orientation>
+			<scrolltime tween="cubic" easing="out">200</scrolltime>
+			<itemlayout width="384" height="344">
+				<control type="group">
+					<left>44</left>
+					<top>16</top>
+						<control type="image">
+							<width>296</width>
+							<height>312</height>
+							<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+						</control>
+						<control type="image">
+							<left>48</left>
+							<top>32</top>
+							<width>200</width>
+							<height>200</height>
+							<aspectratio scalediffuse="false">scale</aspectratio>
+							<texture diffuse="icons/profiles/profile-diffuse.png">$INFO[ListItem.Icon]</texture>
+						</control>
+						<control type="label">
+							<left>16</left>
+							<top>248</top>
+							<width>264</width>
+							<height>40</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>hm_label</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
 				</control>
-			</control>
-			<control type="textbox">
-				<centerleft>50%</centerleft>
-				<top>220</top>
-				<width>750</width>
-				<height>300</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>99FFFFFF</textcolor>
-				<font>font14</font>
-				<label>$LOCALIZE[31098]</label>
-			</control>
+			</itemlayout>
+			<focusedlayout width="384" height="344">
+				<control type="group">
+					<left>44</left>
+					<top>16</top>
+					<animation effect="zoom" start="100" end="106" center="148,156" time="150" tween="cubic" easing="out" reversible="false">Focus</animation>
+					<animation effect="zoom" start="106" end="100" center="148,156" time="150" tween="cubic" easing="out" reversible="false">UnFocus</animation>
+						<control type="image">
+							<width>296</width>
+							<height>312</height>
+							<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+						</control>
+						<control type="image">
+							<left>48</left>
+							<top>32</top>
+							<width>200</width>
+							<height>200</height>
+							<aspectratio scalediffuse="false">scale</aspectratio>
+							<texture diffuse="icons/profiles/profile-diffuse.png">$INFO[ListItem.Icon]</texture>
+						</control>
+						<control type="label">
+							<left>16</left>
+							<top>248</top>
+							<width>264</width>
+							<height>40</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>hm_label</font>
+							<textcolor>text</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+					<control type="image">
+						<left>-7</left>
+						<top>-7</top>
+						<width>310</width>
+						<height>326</height>
+						<texture border="16">hm/ring.png</texture>
+						<include content="HM_FocusFade">
+							<param name="id" value="52" />
+						</include>
+					</control>
+				</control>
+			</focusedlayout>
 		</control>
-		<control type="group">
-			<include>Animation_BottomSlide</include>
-			<control type="fixedlist" id="52">
-				<left>0</left>
-				<right>0</right>
-				<top>500</top>
-				<height>300</height>
-				<onleft>52</onleft>
-				<onright>52</onright>
-				<onup>20</onup>
-				<ondown>20</ondown>
-				<focusposition>2</focusposition>
-				<orientation>horizontal</orientation>
-				<scrolltime tween="cubic" easing="out">500</scrolltime>
-				<itemlayout width="384" height="300">
-					<control type="image">
-						<centerleft>50%</centerleft>
-						<top>20</top>
-						<height>200</height>
-						<width>200</width>
-						<texture diffuse="icons/profiles/profile-diffuse.png">$INFO[ListItem.Icon]</texture>
-						<aspectratio scalediffuse="false">scale</aspectratio>
-					</control>
-					<control type="textbox">
-						<left>60</left>
-						<right>60</right>
-						<top>220</top>
-						<height>80</height>
-						<label>$INFO[ListItem.label]</label>
-						<font>font27</font>
-						<align>center</align>
-						<aligny>center</aligny>
-						<textcolor>99FFFFFF</textcolor>
-					</control>
-				</itemlayout>
-				<focusedlayout width="384" height="300">
-					<control type="image">
-						<left>30</left>
-						<top>-20</top>
-						<right>30</right>
-						<bottom>-20</bottom>
-						<texture border="30" colordiffuse="button_focus">buttons/dialogbutton-fo.png</texture>
-						<visible>Control.HasFocus(52)</visible>
-						<animation reversible="false" effect="fade" start="20" end="75" time="200">Focus</animation>
-					</control>
-					<control type="image">
-						<centerleft>50%</centerleft>
-						<top>20</top>
-						<height>200</height>
-						<width>200</width>
-						<texture diffuse="icons/profiles/profile-diffuse.png">$INFO[ListItem.Icon]</texture>
-						<aspectratio scalediffuse="false">scale</aspectratio>
-					</control>
-					<control type="textbox">
-						<left>60</left>
-						<right>60</right>
-						<top>220</top>
-						<height>80</height>
-						<label>[B]$INFO[ListItem.label][/B]</label>
-						<font>font27</font>
-						<align>center</align>
-						<aligny>center</aligny>
-					</control>
-				</focusedlayout>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<right>0</right>
-				<top>860</top>
-				<height>45</height>
-				<font>font25_narrow</font>
-				<textcolor>80FFFFFF</textcolor>
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>$INFO[ListItem.label2]</label>
-			</control>
-			<control type="button" id="20">
-				<centerleft>50%</centerleft>
-				<bottom>20</bottom>
-				<width>500</width>
-				<height>130</height>
-				<label>$LOCALIZE[31072]</label>
-				<font>font12</font>
-				<align>center</align>
-				<onclick>ActivateWindow(ShutdownMenu)</onclick>
-				<onleft>52</onleft>
-				<onright>52</onright>
-				<onup>52</onup>
-				<ondown>52</ondown>
-				<texturefocus border="30" colordiffuse="button_focus">buttons/dialogbutton-fo.png</texturefocus>
-				<texturenofocus border="30">buttons/dialogbutton-nofo.png</texturenofocus>
-			</control>
+		<control type="label">
+			<left>360</left>
+			<top>760</top>
+			<width>1200</width>
+			<height>40</height>
+			<font>hm_meta</font>
+			<textcolor>text_secondary</textcolor>
+			<align>center</align>
+			<aligny>center</aligny>
+			<label>$INFO[ListItem.Label2]</label>
 		</control>
-		<include>TopBar</include>
+		<control type="button" id="20">
+			<left>750</left>
+			<top>932</top>
+			<width>420</width>
+			<height>100</height>
+			<label>$LOCALIZE[31072]</label>
+			<align>center</align>
+			<onclick>ActivateWindow(ShutdownMenu)</onclick>
+			<onleft>52</onleft>
+			<onright>52</onright>
+			<onup>52</onup>
+			<ondown>52</ondown>
+			<texturefocus border="30">buttons/dlg-fo.png</texturefocus>
+			<texturenofocus border="30">buttons/dlg-nofo.png</texturenofocus>
+		</control>
+		</control>
 	</controls>
 </window>

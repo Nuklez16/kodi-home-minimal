@@ -9,7 +9,7 @@
 				<width>1770</width>
 				<height>100</height>
 				<label></label>
-				<font>font12</font>
+				<font>hm_meta</font>
 				<shadowcolor>black</shadowcolor>
 			</control>
 			<control type="label" id="11">
@@ -18,7 +18,7 @@
 				<width>1770</width>
 				<height>100</height>
 				<label></label>
-				<font>font12</font>
+				<font>hm_meta</font>
 				<shadowcolor>black</shadowcolor>
 			</control>
 			<control type="label" id="12">
@@ -27,7 +27,7 @@
 				<width>1770</width>
 				<height>100</height>
 				<label></label>
-				<font>font12</font>
+				<font>hm_meta</font>
 				<shadowcolor>black</shadowcolor>
 			</control>
 		</control>
@@ -36,41 +36,35 @@
 			<visible>Player.Caching + Integer.IsGreater(Player.CacheLevel,0)</visible>
 			<animation effect="fade" delay="300" time="200">Visible</animation>
 			<animation effect="fade" delay="200" time="150">Hidden</animation>
-			<centerleft>50%</centerleft>
-			<width>110</width>
-			<centertop>50%</centertop>
-			<height>110</height>
+			<left>800</left>
+			<top>488</top>
+			<width>320</width>
+			<height>104</height>
 			<control type="image" id="1">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>110</width>
-				<height>110</height>
-				<texture colordiffuse="BFFFFFFF">osd/buffer-bg.png</texture>
-			</control>
-			<control type="image" id="1">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>92</width>
-				<height>92</height>
-				<texture>dialogs/extendedprogress/loading-back.png</texture>
-			</control>
-			<control type="image" id="1">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>92</width>
-				<height>92</height>
-				<texture colordiffuse="button_focus">$INFO[Player.CacheLevel,dialogs/volume/progress/p,.png]</texture>
+				<width>320</width>
+				<height>104</height>
+				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
 			</control>
 			<control type="label" id="1">
 				<description>buffering value</description>
-				<label>$INFO[Player.CacheLevel]</label>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>200</width>
-				<height>200</height>
-				<aligny>center</aligny>
+				<left>24</left>
+				<top>18</top>
+				<width>272</width>
+				<height>38</height>
 				<align>center</align>
-				<font>font13</font>
+				<aligny>center</aligny>
+				<font>hm_label</font>
+				<textcolor>text</textcolor>
+				<label>$LOCALIZE[15107] $INFO[Player.CacheLevel,,%]</label>
+			</control>
+			<control type="progress" id="1">
+				<left>24</left>
+				<top>72</top>
+				<width>272</width>
+				<height>8</height>
+				<info>Player.CacheLevel</info>
+				<texturebg border="3" colordiffuse="track">hm/fill_r2.png</texturebg>
+				<midtexture border="3" colordiffuse="accent_bright">hm/fill_r2.png</midtexture>
 			</control>
 		</control>
 	</controls>

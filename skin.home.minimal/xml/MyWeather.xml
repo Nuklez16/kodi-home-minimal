@@ -3,6 +3,7 @@
 	<defaultcontrol always="true">15100</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<menucontrol>10000</menucontrol>
+	<onload condition="!Weather.IsFetched">SetFocus(9001)</onload>
 	<controls>
 		<control type="button" id="20000">
 			<include>HiddenObject</include>
@@ -32,23 +33,10 @@
 			<include>FullScreenDimensions</include>
 			<visible>Player.HasAudio</visible>
 		</control>
-		<control type="group">
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="100" end="bg_alpha" time="0" condition="Player.HasMedia">Conditional</animation>
-			<animation effect="fade" start="0" end="100" time="300" condition="Window.Previous(fullscreenvideo) | Window.Previous(FullscreenGame) | Window.Previous(startup)">WindowOpen</animation>
-			<include>ColoredBackgroundImages</include>
-		</control>
-		<control type="multiimage">
+		<control type="image">
 			<depth>DepthBackground</depth>
 			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<fadetime>400</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$VAR[WeatherFanartVar]</imagepath>
-			<visible>!Player.HasMedia</visible>
+			<texture colordiffuse="bg">hm/white.png</texture>
 		</control>
 		<control type="grouplist" id="2000">
 			<orientation>vertical</orientation>
@@ -68,7 +56,7 @@
 			<scrolltime tween="cubic" easing="out">500</scrolltime>
 			<include>OpenClose_Right</include>
 			<itemgap>-160</itemgap>
-			<visible>!String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
+			<visible>Weather.IsFetched + !String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
 			<control type="group" id="567">
 				<description>Weather info</description>
 				<height>410</height>
@@ -78,7 +66,7 @@
 					<top>100</top>
 					<width>95%</width>
 					<height>220</height>
-					<texture border="30">dialogs/dialog-bg.png</texture>
+					<texture border="12" colordiffuse="surface">hm/fill_r6.png</texture>
 				</control>
 				<control type="label">
 					<top>310</top>
@@ -86,7 +74,7 @@
 					<width>80%</width>
 					<align>center</align>
 					<height>44</height>
-					<shadowcolor>text_shadow</shadowcolor>
+					
 					<label>$LOCALIZE[31154]</label>
 					<visible>Control.HasFocus(20)</visible>
 					<animation effect="fade" time="400">VisibleChange</animation>
@@ -100,11 +88,11 @@
 					<aligny>center</aligny>
 					<textoffsetx>40</textoffsetx>
 					<textoffsety>0</textoffsety>
-					<texturefocus border="30" colordiffuse="button_focus">buttons/button-fo.png</texturefocus>
+					<texturefocus border="16">lists/focus.png</texturefocus>
 					<texturenofocus />
 					<onup>20000</onup>
 					<ondown>15100</ondown>
-					<font>font12</font>
+					<font>hm_meta</font>
 					<onclick>Weather.LocationNext</onclick>
 					<label></label>
 				</control>
@@ -122,8 +110,8 @@
 					<right>400</right>
 					<top>164</top>
 					<align>right</align>
-					<label>[I]$LOCALIZE[402]: $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits][/I][CR]$INFO[Weather.Conditions]</label>
-					<font>font14</font>
+					<label>$LOCALIZE[402]: $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits][CR]$INFO[Weather.Conditions]</label>
+					<font>hm_meta</font>
 					<width>630</width>
 				</control>
 				<control type="grouplist">
@@ -199,6 +187,26 @@
 				<param name="ondown_id" value="20001" />
 			</include>
 		</control>
+		<control type="group">
+			<visible>!Weather.IsFetched + !String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
+			<depth>DepthBars</depth>
+			<control type="label">
+				<left>96</left>
+				<top>200</top>
+				<width>1200</width>
+				<height>44</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[31301]</label>
+			</control>
+			<control type="button" id="9001">
+				<left>89</left>
+				<top>276</top>
+				<include content="HM_InfoButtonLook"/>
+				<label>$LOCALIZE[5]</label>
+				<onclick>ActivateWindow(servicesettings,weather)</onclick>
+			</control>
+		</control>
 		<include content="TopBar">
 			<param name="breadcrumbs_label" value="$LOCALIZE[8]$INFO[Window(Weather).Property(Location), / ]" />
 			<param name="sublabel" value="$INFO[Window(weather).Property(WeatherProvider)]" />
@@ -225,7 +233,7 @@
 					<height>80</height>
 					<aspectratio>keep</aspectratio>
 					<animation effect="rotate" end="-45" center="auto" time="200" delay="600" loop="true" reversible="false" condition="true">Conditional</animation>
-					<texture colordiffuse="button_focus">spinner.png</texture>
+					<texture colordiffuse="text">spinner.png</texture>
 				</control>
 				<control type="image">
 					<centerleft>50%</centerleft>
@@ -234,7 +242,7 @@
 					<height>50</height>
 					<aspectratio>keep</aspectratio>
 					<animation effect="rotate" end="45" center="auto" time="200" delay="600" loop="true" reversible="false" condition="true">Conditional</animation>
-					<texture flipx="true" colordiffuse="button_focus">spinner.png</texture>
+					<texture flipx="true" colordiffuse="text">spinner.png</texture>
 				</control>
 			</control>
 		</control>

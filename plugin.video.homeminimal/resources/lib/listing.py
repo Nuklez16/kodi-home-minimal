@@ -1,7 +1,7 @@
 """Build xbmcgui.ListItems from listing entries."""
 import xbmcgui
 
-from resources.lib import formatting, log
+from resources.lib import formatting, log, strings
 
 
 def build(entry):
@@ -48,11 +48,23 @@ def build(entry):
             if record.get("firstaired"):
                 tag.setFirstAired(record["firstaired"])
         item.setProperty("IsPlayable", "true")
+        # "33 min left" on its own, for views that show the episode code elsewhere.
+        item.setProperty("hm.left", formatting.time_left(record, _format_strings()))
 
     item.setProperty("hm.facts", entry["facts"])
     item.setProperty("hm.sub", entry["sub"])
     item.setArt(entry["art"])
     return item
+
+
+_strings = None
+
+
+def _format_strings():
+    global _strings
+    if _strings is None:
+        _strings = strings.format_strings()
+    return _strings
 
 
 def directory_items(entries):

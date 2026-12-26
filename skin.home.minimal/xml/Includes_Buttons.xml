@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<include name="OSDButton">
-		<textureradioonfocus colordiffuse="white">$PARAM[texture]</textureradioonfocus>
-		<textureradioonnofocus>$PARAM[texture]</textureradioonnofocus>
-		<textureradioofffocus colordiffuse="white">$PARAM[texture]</textureradioofffocus>
-		<textureradiooffnofocus>$PARAM[texture]</textureradiooffnofocus>
+		<!-- A square 80px button with a centred icon; the control is 7px larger on each side for the ring -->
+		<textureradioonfocus colordiffuse="text">$PARAM[texture]</textureradioonfocus>
+		<textureradioonnofocus colordiffuse="text_secondary">$PARAM[texture]</textureradioonnofocus>
+		<textureradioofffocus colordiffuse="text">$PARAM[texture]</textureradioofffocus>
+		<textureradiooffnofocus colordiffuse="text_secondary">$PARAM[texture]</textureradiooffnofocus>
 		<textureradioondisabled colordiffuse="disabled">$PARAM[texture]</textureradioondisabled>
 		<textureradiooffdisabled colordiffuse="disabled">$PARAM[texture]</textureradiooffdisabled>
-		<texturefocus colordiffuse="button_focus">osd/fullscreen/buttons/button-fo.png</texturefocus>
-		<width>76</width>
-		<animation center="38,38" effect="zoom" end="100" reversible="false" start="95" time="480" tween="back">Focus</animation>
-		<height>76</height>
-		<radiowidth>74</radiowidth>
-		<radioheight>74</radioheight>
+		<texturefocus border="16">hm/button-fo.png</texturefocus>
+		<texturenofocus border="16">hm/button-nofo.png</texturenofocus>
+		<include>HM_FocusZoom</include>
+		<width>94</width>
+		<height>94</height>
+		<radiowidth>40</radiowidth>
+		<radioheight>40</radioheight>
 		<font></font>
-		<texturenofocus />
-		<radioposx>1</radioposx>
-		<radioposy>0</radioposy>
+		<radioposx>27</radioposx>
+		<radioposy>27</radioposy>
 	</include>
 	<include name="InfoDialogMetadata">
 		<param name="onclick_condition">false</param>
@@ -46,42 +47,51 @@
 		</definition>
 	</include>
 	<include name="DefaultSettingButton">
-		<param name="height">70</param>
-		<param name="textoffsetx">40</param>
+		<param name="height">80</param>
+		<param name="textoffsetx">32</param>
+		<param name="tex">lists/focus.png</param>
 		<definition>
 			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
 			<top>0</top>
 			<height>$PARAM[height]</height>
 			<aligny>center</aligny>
+			<font>hm_label</font>
+			<textcolor>text_secondary</textcolor>
+			<focusedcolor>text</focusedcolor>
 			<invalidcolor>invalid</invalidcolor>
 			<selectedcolor>selected</selectedcolor>
-			<texturefocus border="16" colordiffuse="button_focus">lists/focus.png</texturefocus>
+			<texturefocus border="16">$PARAM[tex]</texturefocus>
 			<texturenofocus />
 		</definition>
 	</include>
 	<include name="DialogSettingButton">
-		<param name="height">70</param>
-		<param name="textoffsetx">40</param>
+		<param name="height">80</param>
+		<param name="textoffsetx">32</param>
+		<param name="tex">lists/focus.png</param>
 		<definition>
 			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
 			<top>0</top>
 			<height>$PARAM[height]</height>
 			<aligny>center</aligny>
+			<font>hm_label</font>
+			<textcolor>text_secondary</textcolor>
+			<focusedcolor>text</focusedcolor>
 			<invalidcolor>invalid</invalidcolor>
 			<selectedcolor>selected</selectedcolor>
-			<texturefocus border="16" colordiffuse="button_focus">lists/focus.png</texturefocus>
-			<texturenofocus colordiffuse="dialog_tint">colors/white.png</texturenofocus>
+			<texturefocus border="16">$PARAM[tex]</texturefocus>
+			<texturenofocus colordiffuse="surface">hm/white.png</texturenofocus>
 		</definition>
 	</include>
 	<include name="DefaultSettingLabel">
 		<left>0</left>
 		<top>0</top>
-		<height>75</height>
+		<height>56</height>
 		<label></label>
-		<align>center</align>
-		<aligny>center</aligny>
-		<font>font25_title</font>
-		<textcolor>grey</textcolor>
+		<align>left</align>
+		<aligny>bottom</aligny>
+		<textoffsetx>32</textoffsetx>
+		<font>hm_meta</font>
+		<textcolor>text_secondary</textcolor>
 	</include>
 	<include name="SettingsItemCommon">
 		<texturenofocus border="30">buttons/dialogbutton-nofo.png</texturenofocus>
@@ -103,52 +113,27 @@
 		<param name="width">300</param>
 		<param name="height">100</param>
 		<param name="wrapmultiline">false</param>
-		<param name="font">font25_title</param>
+		<param name="font">hm_label</param>
 		<param name="onclick"></param>
 		<param name="visible">true</param>
 		<param name="enable">true</param>
+		<!-- "dlg", or "dlg-accent" for the one primary action of a dialog -->
+		<param name="style">dlg</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<label>$PARAM[label]</label>
 				<font>$PARAM[font]</font>
-				<textoffsetx>20</textoffsetx>
+				<textcolor>text</textcolor>
+				<focusedcolor>text</focusedcolor>
+				<textoffsetx>24</textoffsetx>
 				<onclick>$PARAM[onclick]</onclick>
 				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
 				<align>center</align>
-				<texturefocus border="30" colordiffuse="button_focus">buttons/dialogbutton-fo.png</texturefocus>
-				<texturenofocus border="30">buttons/dialogbutton-nofo.png</texturenofocus>
-				<visible>$PARAM[visible]</visible>
-				<enable>$PARAM[enable]</enable>
-			</control>
-		</definition>
-	</include>
-	<include name="DialogToggleButton">
-		<param name="width">300</param>
-		<param name="height">100</param>
-		<param name="wrapmultiline">false</param>
-		<param name="font">font25_title</param>
-		<param name="onclick"></param>
-		<param name="visible">true</param>
-		<param name="enable">true</param>
-		<param name="usealttexture">false</param>
-		<definition>
-			<control type="togglebutton" id="$PARAM[id]">
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<label>$PARAM[label]</label>
-				<font>$PARAM[font]</font>
-				<textoffsetx>20</textoffsetx>
-				<onclick>noop</onclick>
-				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
-				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="30" colordiffuse="button_focus">buttons/dialogbutton-fo.png</texturefocus>
-				<texturenofocus border="30">buttons/dialogbutton-nofo.png</texturenofocus>
-				<alttexturefocus border="30" colordiffuse="button_focus">buttons/dialogbutton-fo.png</alttexturefocus>
-				<alttexturenofocus border="30" colordiffuse="button_alt_focus">buttons/dialogbutton-fo.png</alttexturenofocus>
-				<usealttexture>$PARAM[usealttexture]</usealttexture>
+				<texturefocus border="30">buttons/$PARAM[style]-fo.png</texturefocus>
+				<texturenofocus border="30">buttons/$PARAM[style]-nofo.png</texturenofocus>
 				<visible>$PARAM[visible]</visible>
 				<enable>$PARAM[enable]</enable>
 			</control>
@@ -157,12 +142,13 @@
 	<include name="KeyboardButton">
 		<width>120</width>
 		<height>120</height>
-		<textoffsety>27</textoffsety>
-		<texturefocus colordiffuse="button_focus">buttons/roundbutton-fo.png</texturefocus>
+		<texturefocus border="30">buttons/button-fo.png</texturefocus>
 		<texturenofocus />
+		<textcolor>text_secondary</textcolor>
+		<focusedcolor>text</focusedcolor>
 		<align>center</align>
-		<aligny>top</aligny>
-		<font>font45</font>
+		<aligny>center</aligny>
+		<font>hm_heading</font>
 	</include>
 	<include name="PlaylistWindowButton">
 		<param name="width">100%</param>
@@ -323,59 +309,133 @@
 	</include>
 	<include name="ButtonMenuList">
 		<left>0</left>
-		<top>80</top>
+		<top>88</top>
 		<width>600</width>
-		<height>700</height>
+		<height>720</height>
 		<onleft>9000</onleft>
 		<onright>9000</onright>
 		<onup>9000</onup>
 		<ondown>9000</ondown>
 		<orientation>vertical</orientation>
-		<itemlayout height="70" width="600">
+		<scrolltime tween="cubic" easing="out">200</scrolltime>
+		<itemlayout height="80" width="600">
 			<control type="image">
-				<left>0</left>
-				<top>0</top>
 				<width>600</width>
-				<height>70</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
+				<height>80</height>
+				<texture colordiffuse="surface">hm/white.png</texture>
 			</control>
 			<control type="label">
-				<left>0</left>
-				<textoffsetx>20</textoffsetx>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<align>center</align>
+				<left>48</left>
+				<width>504</width>
+				<height>80</height>
 				<aligny>center</aligny>
-				<textcolor>grey</textcolor>
+				<font>hm_label</font>
+				<textcolor>text_secondary</textcolor>
 				<label>$INFO[ListItem.Label]</label>
 			</control>
 		</itemlayout>
-		<focusedlayout height="70" width="600">
+		<focusedlayout height="80" width="600">
 			<control type="image">
-				<left>0</left>
-				<top>0</top>
 				<width>600</width>
-				<height>70</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
+				<height>80</height>
+				<texture colordiffuse="surface">hm/white.png</texture>
 			</control>
 			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
+				<left>8</left>
+				<width>584</width>
+				<height>80</height>
+				<texture border="16">lists/focus.png</texture>
 			</control>
 			<control type="label">
-				<left>0</left>
-				<textoffsetx>20</textoffsetx>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<align>center</align>
+				<left>48</left>
+				<width>504</width>
+				<height>80</height>
 				<aligny>center</aligny>
+				<font>hm_label</font>
+				<textcolor>text</textcolor>
 				<label>$INFO[ListItem.Label]</label>
 			</control>
 		</focusedlayout>
+	</include>
+
+	<!-- ==================== Home Minimal: settings windows and dialogs ==================== -->
+
+	<!-- Page title of a settings window, inside the safe margins -->
+	<include name="HM_PageTitle">
+		<definition>
+			<control type="label">
+				<left>96</left>
+				<top>54</top>
+				<width>1400</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>hm_title</font>
+				<textcolor>text</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+
+	<!--
+		Category list at the left of a settings window: 400x88 items, the row is 400x80.
+		The current category keeps the accent mark; the ring shows while the list has focus.
+			id  the list this is in
+	-->
+	<include name="HM_SideListLayouts">
+		<definition>
+			<itemlayout width="400" height="88">
+				<control type="label">
+					<left>40</left>
+					<width>344</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="400" height="88">
+				<control type="image">
+					<width>400</width>
+					<height>80</height>
+					<texture>lists/category-mark.png</texture>
+				</control>
+				<control type="group">
+					<width>400</width>
+					<height>80</height>
+					<control type="image">
+						<width>400</width>
+						<height>80</height>
+						<texture border="16">hm/ring.png</texture>
+						<include content="HM_FocusFade">
+							<param name="id" value="$PARAM[id]" />
+						</include>
+					</control>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<width>344</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<!-- The focus ring of a category button generated by Kodi (ids -100, -99, ...) -->
+	<include name="HM_CategoryRing">
+		<definition>
+			<control type="image">
+				<left>89</left>
+				<top>$PARAM[top]</top>
+				<width>400</width>
+				<height>80</height>
+				<texture border="16">hm/ring.png</texture>
+				<visible>String.IsEqual(System.CurrentControlID,$PARAM[control])</visible>
+			</control>
+		</definition>
 	</include>
 </includes>

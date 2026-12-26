@@ -17,3 +17,7 @@ def debug(message):
 
 def warning(message):
     _log(message, "LOGWARNING")
+
+
+def info(message):
+    _log(message, "LOGINFO")

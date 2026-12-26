@@ -7,27 +7,20 @@
 		<control type="group">
 			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<height>750</height>
+			<height>800</height>
 			<width>1220</width>
 			<include content="DialogBackgroundCommons">
 				<param name="width" value="1220" />
-				<param name="height" value="790" />
+				<param name="height" value="800" />
 				<param name="header_label" value="" />
 				<param name="header_id" value="1" />
 			</include>
-			<control type="image">
-				<left>0</left>
-				<top>80</top>
-				<width>920</width>
-				<bottom>2</bottom>
-				<texture border="30">buttons/dialogbutton-nofo.png</texture>
-			</control>
 			<!-- Color picker panel -->
 			<control type="panel" id="6">
-				<left>20</left>
-				<top>100</top>
+				<left>32</left>
+				<top>112</top>
 				<width>880</width>
-				<bottom>26</bottom>
+				<height>560</height>
 				<onup>6</onup>
 				<ondown>6</ondown>
 				<onleft>9001</onleft>
@@ -57,7 +50,7 @@
 				</itemlayout>
 				<focusedlayout height="80" width="146">
 					<control type="group">
-						<animation effect="zoom" time="200" tween="sine" easing="inout" start="100" end="124" center="auto">Focus</animation>
+						<animation effect="zoom" time="150" tween="cubic" easing="out" start="100" end="106" center="auto">Focus</animation>
 						<control type="image">
 							<top>3</top>
 							<left>8</left>
@@ -74,21 +67,29 @@
 							<colordiffuse>$INFO[ListItem.Label2]</colordiffuse>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="image">
+							<left>1</left>
+							<top>-4</top>
+							<width>152</width>
+							<height>88</height>
+							<texture border="16">hm/ring.png</texture>
+							<visible>Control.HasFocus(6)</visible>
+						</control>
 					</control>
 				</focusedlayout>
 			</control>
 			<control type="scrollbar" id="61">
-				<left>910</left>
-				<top>100</top>
-				<width>12</width>
-				<bottom>26</bottom>
+				<left>920</left>
+				<top>112</top>
+				<width>6</width>
+				<height>560</height>
 				<onleft condition="Control.IsVisible(6)">6</onleft>
 				<onright>9001</onright>
 				<orientation>vertical</orientation>
 			</control>
 			<control type="label">
-				<left>28</left>
-				<top>740</top>
+				<left>48</left>
+				<top>736</top>
 				<width>880</width>
 				<height>35</height>
 				<align>left</align>
@@ -96,23 +97,26 @@
 			</control>
 			<control type="label">
 				<left>925</left>
-				<top>748</top>
+				<top>736</top>
 				<width>275</width>
 				<height>35</height>
-				<font>font12</font>
+				<font>hm_meta</font>
 				<align>right</align>
-				<textcolor>grey</textcolor>
+				<textcolor>text_secondary</textcolor>
 				<label>$VAR[SelectLabel]</label>
 			</control>
 			<control type="grouplist" id="9001">
-				<left>920</left>
-				<top>80</top>
+				<left>940</left>
+				<top>102</top>
+				<width>300</width>
+				<height>120</height>
 				<onleft>61</onleft>
 				<itemgap>dialogbuttons_itemgap</itemgap>
 				<onright>6</onright>
 				<include content="DefaultDialogButton">
 					<param name="id" value="7" />
 					<param name="label" value="$LOCALIZE[222]" />
+					<param name="width" value="260" />
 				</include>
 			</control>
 		</control>

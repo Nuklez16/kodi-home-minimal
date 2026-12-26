@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!--
+		Home Minimal: the playback UI (seek bar, video and music OSD).
+		The title block and the progress bar are drawn by DialogSeekBar, the buttons under them by the OSD:
+		title 752, meta 810, times 858, bar 906, buttons 946 (screen y, OSD open).
+	-->
+	<variable name="HM_PlayerTitleVar">
+		<value condition="Player.HasVideo + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value>$INFO[Player.Title]</value>
+	</variable>
+	<variable name="HM_PlayerMetaVar">
+		<value condition="Player.HasVideo + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)">$INFO[VideoPlayer.Season,S,]$INFO[VideoPlayer.Episode, E,]$INFO[VideoPlayer.Title, · ,]</value>
+		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelNumberLabel,, · ]$INFO[VideoPlayer.ChannelName]</value>
+		<value condition="Player.HasVideo + VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album, · ,]</value>
+		<value condition="Player.HasVideo + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEmpty(VideoPlayer.Year)">$INFO[VideoPlayer.Year]$INFO[VideoPlayer.Genre, · ,]$INFO[VideoPlayer.Rating, · $LOCALIZE[31300] ,]</value>
+		<value condition="Player.HasVideo">$INFO[VideoPlayer.Year]$INFO[VideoPlayer.Genre, · ,]</value>
+		<value>$INFO[MusicPlayer.Artist]$INFO[MusicPlayer.Album, · ,]</value>
+	</variable>
+
+	<expression name="hm_player_info">[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + !Window.IsActive(playerprocessinfo) + !Window.IsActive(musicosd)</expression>
+
+	<!-- The seek bar of an OSD, over the one DialogSeekBar draws. Control 87 seeks with left/right. -->
+	<include name="HM_SeekSlider">
+		<definition>
+			<control type="slider">
+				<left>83</left>
+				<top>897</top>
+				<width>1754</width>
+				<height>26</height>
+				<texturesliderbar colordiffuse="00FFFFFF">buttons/slider-back.png</texturesliderbar>
+				<textureslidernib colordiffuse="$PARAM[nib]">buttons/slider-nib.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="focus">buttons/slider-nib.png</textureslidernibfocus>
+				<info>$PARAM[info]</info>
+				<action>$PARAM[action]</action>
+				<onup>200</onup>
+				<ondown>200</ondown>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="HM_SeekFocusRing">
+		<control type="image">
+			<left>82</left>
+			<top>894</top>
+			<width>1756</width>
+			<height>32</height>
+			<texture border="16">hm/ring.png</texture>
+			<visible>Control.HasFocus(87)</visible>
+			<animation effect="fade" time="150">Visible</animation>
+		</control>
+	</include>
+</includes>

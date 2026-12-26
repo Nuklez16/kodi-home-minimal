@@ -1,0 +1,818 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!--
+		Home Minimal: everything the Videos window (MyVideoNav.xml) is built from.
+
+		Views, exactly one of them is visible for any content:
+			50  posters, six per row   movies, TV shows, movie sets, search results
+			51  row of season posters  below the show
+			52  row of episode stills  below the focused episode
+			53  plain list             folders, genres, actors, playlists, add-ons, music videos ...
+		Other ids:
+			5000       group of the views and the empty state, where the menu returns to
+			5001       sort button
+			5100       sort panel: 5101-5105 movies, 5111-5115 TV shows, 5121-5122 any other list, 5130 watched filter
+			5190-5192  invisible, take the focus for a moment after a change of sort method: 5190 makes the order
+			           descending, 5191 ascending, 5192 selects the first card and returns to the current option
+			5300       button of an empty list. Timers.xml (hm_videos_empty) gives it the focus
+			5900 5901  invisible lists: the show of the open seasons, and the started episodes with their time left
+			5920-5959  the time left (5920+) and the ids (5940+) of the items of 5901, because a card cannot read the
+			           items of another list, but it can read labels
+
+		Sort methods (SortBy in Kodi's SortUtils.h), as offered by both title nodes unless noted:
+			29 title   40 date added   16 year   17 rating   9 running time (movies)   25 number of episodes (shows)
+	-->
+
+	<!-- ==================== Conditions ==================== -->
+
+	<expression name="hm_view_posters">Container.Content(movies) | Container.Content(tvshows) | Container.Content(sets) | $EXP[hm_is_search]</expression>
+	<expression name="hm_view_list">!Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_view_posters]]</expression>
+	<expression name="hm_is_search">String.StartsWith(Container.FolderPath,plugin://plugin.video.homeminimal/?action=search)</expression>
+	<!-- The two lists the menu leads to. Back opens the menu there. -->
+	<expression name="hm_is_movies">String.IsEqual(Container.FolderPath,videodb://movies/titles/)</expression>
+	<expression name="hm_is_tvshows">String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)</expression>
+	<!-- Kodi puts ".." into an empty list; without it the list is still loading -->
+	<expression name="hm_videos_empty">Integer.IsEqual(Container.NumItems,0) + Integer.IsGreater(Container.NumAllItems,0)</expression>
+	<!-- Kodi hides watched or unwatched videos (setting kept from another skin). Control 10 holds the current choice. -->
+	<expression name="hm_watched_filter">!String.IsEmpty(Control.GetLabel(10)) + !String.IsEqual(Control.GetLabel(10),$LOCALIZE[16100]) + [Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos)]</expression>
+	<!-- Which options the sort panel has -->
+	<expression name="hm_sort_movies">Container.Content(movies) + String.StartsWith(Container.FolderPath,videodb://movies/)</expression>
+	<expression name="hm_sort_tvshows">Container.Content(tvshows) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)]</expression>
+	<expression name="hm_sort_other">![$EXP[hm_sort_movies]] + ![$EXP[hm_sort_tvshows]]</expression>
+	<!-- Kodi disables its sort button (3) when a list has only one order -->
+	<expression name="hm_can_sort">[Control.IsEnabled(3) | $EXP[hm_watched_filter]] + !Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_videos_empty]]</expression>
+
+	<!-- ==================== Labels ==================== -->
+
+	<!-- Current section in the menu -->
+	<variable name="HM_VideosSectionVar">
+		<value condition="$EXP[hm_is_search]">search</value>
+		<value condition="String.StartsWith(Container.FolderPath,videodb://movies/) | String.StartsWith(Container.FolderPath,videodb://recentlyaddedmovies/) | Container.Content(movies) | Container.Content(sets)">movies</value>
+		<value condition="String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes)">tvshows</value>
+	</variable>
+	<!-- Header of the lists -->
+	<variable name="HM_VideosTitleVar">
+		<value condition="$EXP[hm_is_search]">$LOCALIZE[137]</value>
+		<value condition="$EXP[hm_is_movies]">$LOCALIZE[342]</value>
+		<value condition="$EXP[hm_is_tvshows]">$LOCALIZE[31206]</value>
+		<value condition="!String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
+		<value condition="!String.IsEmpty(Container.FolderName)">$INFO[Container.FolderName]</value>
+		<value>$LOCALIZE[3]</value>
+	</variable>
+	<variable name="HM_VideosCountVar">
+		<value condition="$EXP[hm_videos_empty]"></value>
+		<value condition="$EXP[hm_is_search] + Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31224]]</value>
+		<value condition="$EXP[hm_is_search]">$INFO[Container.NumItems,, $LOCALIZE[31225]]</value>
+		<value condition="Container.Content(movies) + Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31220]]</value>
+		<value condition="Container.Content(movies)">$INFO[Container.NumItems,, $LOCALIZE[31221]]</value>
+		<value condition="Container.Content(tvshows) + Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31222]]</value>
+		<value condition="Container.Content(tvshows)">$INFO[Container.NumItems,, $LOCALIZE[31223]]</value>
+		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31226]]</value>
+		<value>$INFO[Container.NumItems,, $LOCALIZE[31227]]</value>
+	</variable>
+	<variable name="HM_SortNameVar">
+		<value condition="Container.SortMethod(9)">$LOCALIZE[31253]</value>
+		<value>$INFO[Container.SortMethod]</value>
+	</variable>
+	<!-- Sort order in words that fit the method; Kodi's own words for the rare ones -->
+	<variable name="HM_SortDirectionVar">
+		<value condition="[Container.SortMethod(1) | Container.SortMethod(7) | Container.SortMethod(29)] + Container.SortDirection(ascending)">$LOCALIZE[31239]</value>
+		<value condition="[Container.SortMethod(1) | Container.SortMethod(7) | Container.SortMethod(29)]">$LOCALIZE[31240]</value>
+		<value condition="[Container.SortMethod(2) | Container.SortMethod(16) | Container.SortMethod(40) | Container.SortMethod(41)] + Container.SortDirection(ascending)">$LOCALIZE[31242]</value>
+		<value condition="[Container.SortMethod(2) | Container.SortMethod(16) | Container.SortMethod(40) | Container.SortMethod(41)]">$LOCALIZE[31241]</value>
+		<value condition="[Container.SortMethod(17) | Container.SortMethod(18)] + Container.SortDirection(ascending)">$LOCALIZE[31244]</value>
+		<value condition="[Container.SortMethod(17) | Container.SortMethod(18)]">$LOCALIZE[31243]</value>
+		<value condition="Container.SortMethod(9) + Container.SortDirection(ascending)">$LOCALIZE[31246]</value>
+		<value condition="Container.SortMethod(9)">$LOCALIZE[31245]</value>
+		<value condition="[Container.SortMethod(25) | Container.SortMethod(42)] + Container.SortDirection(ascending)">$LOCALIZE[31248]</value>
+		<value condition="[Container.SortMethod(25) | Container.SortMethod(42)]">$LOCALIZE[31247]</value>
+		<value condition="Container.SortMethod(0)"></value>
+		<value>$INFO[Container.SortOrder]</value>
+	</variable>
+	<variable name="HM_SortTitleVar">
+		<value condition="$EXP[hm_sort_movies]">$LOCALIZE[31249]</value>
+		<value condition="$EXP[hm_sort_tvshows]">$LOCALIZE[31250]</value>
+		<value>$LOCALIZE[31251]</value>
+	</variable>
+	<variable name="HM_SortFooterVar">
+		<value condition="$EXP[hm_sort_other]">$LOCALIZE[31258]</value>
+		<value>$LOCALIZE[31252]</value>
+	</variable>
+	<!-- Cards of the poster grid -->
+	<variable name="HM_GridTitleVar">
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="HM_GridSubVar">
+		<value condition="ListItem.IsParentFolder"></value>
+		<value condition="!String.IsEmpty(ListItem.Property(hm.sub))">$INFO[ListItem.Property(hm.sub)]</value>
+		<value condition="Container.SortMethod(40) + !String.IsEmpty(ListItem.DateAdded)">$LOCALIZE[31238] $INFO[ListItem.DateAdded]</value>
+		<value condition="Container.SortMethod(17) + !String.IsEmpty(ListItem.Rating)">$LOCALIZE[31237] $INFO[ListItem.Rating]</value>
+		<value condition="Container.SortMethod(9) + !String.IsEmpty(ListItem.Duration)">$VAR[HM_DurationVar]</value>
+		<value condition="Container.SortMethod(25) + String.IsEqual(ListItem.DBType,tvshow) + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)">$LOCALIZE[31233]</value>
+		<value condition="Container.SortMethod(25) + String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Property(UnWatchedEpisodes)] $LOCALIZE[31235] $INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[31234]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<!-- Seasons -->
+	<variable name="HM_SeasonTitleVar">
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
+		<value condition="Integer.IsLess(ListItem.Season,0) | String.IsEqual(ListItem.Label,$LOCALIZE[20366])">$LOCALIZE[31259]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="HM_SeasonSubVar">
+		<value condition="ListItem.IsParentFolder"></value>
+		<value condition="Integer.IsGreater(ListItem.Property(WatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)">$INFO[ListItem.Property(WatchedEpisodes)] $LOCALIZE[31235] $INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[31236]</value>
+		<value condition="String.IsEqual(ListItem.Property(TotalEpisodes),1)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31230]]</value>
+		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31231]]</value>
+	</variable>
+	<variable name="HM_SeasonPosterVar">
+		<value condition="ListItem.IsParentFolder"></value>
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value condition="!String.IsEmpty(Container.Art(tvshow.poster))">$INFO[Container.Art(tvshow.poster)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<!-- The show itself, for what Kodi does not tell about it in its list of seasons. A folder of the skin when not needed: Kodi logs an error for an empty path -->
+	<variable name="HM_ShowPathVar">
+		<value condition="Container.Content(seasons) + !String.IsEmpty(Container.ShowTitle)">videodb://tvshows/titles/?xsp={&quot;rules&quot;:{&quot;and&quot;:[{&quot;field&quot;:&quot;title&quot;,&quot;operator&quot;:&quot;is&quot;,&quot;value&quot;:[$ESCINFO[Container.ShowTitle]]}]},&quot;type&quot;:&quot;tvshows&quot;}</value>
+		<value>special://skin/colors/</value>
+	</variable>
+	<variable name="HM_ShowTitleVar">
+		<value condition="!String.IsEmpty(Container.ShowTitle)">$INFO[Container.ShowTitle]</value>
+		<value condition="!String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[Container.FolderName]</value>
+	</variable>
+	<variable name="HM_ShowFactsVar">
+		<value condition="String.IsEqual(Container(5900).ListItem.Title,Container.ShowTitle) + String.IsEqual(Container(5900).ListItem.Property(TotalSeasons),1)">$INFO[Container(5900).ListItem.Year]$INFO[Container(5900).ListItem.Property(TotalSeasons), · , $LOCALIZE[31228]]$INFO[Container(5900).ListItem.Genre, · ]$INFO[Container(5900).ListItem.Rating, · $LOCALIZE[31237] ]</value>
+		<value condition="String.IsEqual(Container(5900).ListItem.Title,Container.ShowTitle)">$INFO[Container(5900).ListItem.Year]$INFO[Container(5900).ListItem.Property(TotalSeasons), · , $LOCALIZE[31229]]$INFO[Container(5900).ListItem.Genre, · ]$INFO[Container(5900).ListItem.Rating, · $LOCALIZE[31237] ]</value>
+		<value>$INFO[ListItem.Genre]</value>
+	</variable>
+	<variable name="HM_ShowPlotVar">
+		<value condition="!String.IsEmpty(Container.ShowPlot)">$INFO[Container.ShowPlot]</value>
+		<value>$INFO[ListItem.Plot]</value>
+	</variable>
+	<variable name="HM_ShowHintVar">
+		<value condition="!String.IsEqual(Container(5900).ListItem.Title,Container.ShowTitle)"></value>
+		<value condition="String.IsEqual(Container(5900).ListItem.Property(UnWatchedEpisodes),0)">$LOCALIZE[31233]</value>
+		<value condition="String.IsEqual(Container(5900).ListItem.Property(UnWatchedEpisodes),1)">$INFO[Container(5900).ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31230] $LOCALIZE[31232]]</value>
+		<value>$INFO[Container(5900).ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31231] $LOCALIZE[31232]]</value>
+	</variable>
+	<variable name="HM_ShowBackdropVar">
+		<value condition="!String.IsEmpty(Container.Art(tvshow.fanart))">$INFO[Container.Art(tvshow.fanart)]</value>
+		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
+	</variable>
+	<!-- Episodes -->
+	<variable name="HM_EpisodeCardTitleVar">
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
+		<value condition="String.IsEmpty(ListItem.Title)">$LOCALIZE[20359] $INFO[ListItem.Episode]</value>
+		<value condition="String.IsEmpty(Container.ShowTitle)">$INFO[ListItem.TVShowTitle,, · ]$INFO[ListItem.Title]</value>
+		<value condition="String.StartsWith(ListItem.Title,$LOCALIZE[20359] ) | String.IsEmpty(ListItem.Episode)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Episode,,. ]$INFO[ListItem.Title]</value>
+	</variable>
+	<variable name="HM_StartedPathVar">
+		<value condition="Container.Content(episodes) + System.AddonIsEnabled(plugin.video.homeminimal)">plugin://plugin.video.homeminimal/?action=continue&amp;reload=$INFO[Window(Home).Property(hm.reload)]</value>
+		<value>special://skin/colors/</value>
+	</variable>
+	<!-- "33 min left": Kodi has no label for it, so look the episode up in the helper's list of started videos -->
+	<variable name="HM_LeftVar">
+		<value condition="!ListItem.IsResumable"></value>
+		<value condition="String.IsEqual(Control.GetLabel(5940),ListItem.DBID)">$INFO[Control.GetLabel(5920)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5941),ListItem.DBID)">$INFO[Control.GetLabel(5921)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5942),ListItem.DBID)">$INFO[Control.GetLabel(5922)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5943),ListItem.DBID)">$INFO[Control.GetLabel(5923)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5944),ListItem.DBID)">$INFO[Control.GetLabel(5924)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5945),ListItem.DBID)">$INFO[Control.GetLabel(5925)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5946),ListItem.DBID)">$INFO[Control.GetLabel(5926)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5947),ListItem.DBID)">$INFO[Control.GetLabel(5927)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5948),ListItem.DBID)">$INFO[Control.GetLabel(5928)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5949),ListItem.DBID)">$INFO[Control.GetLabel(5929)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5950),ListItem.DBID)">$INFO[Control.GetLabel(5930)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5951),ListItem.DBID)">$INFO[Control.GetLabel(5931)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5952),ListItem.DBID)">$INFO[Control.GetLabel(5932)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5953),ListItem.DBID)">$INFO[Control.GetLabel(5933)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5954),ListItem.DBID)">$INFO[Control.GetLabel(5934)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5955),ListItem.DBID)">$INFO[Control.GetLabel(5935)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5956),ListItem.DBID)">$INFO[Control.GetLabel(5936)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5957),ListItem.DBID)">$INFO[Control.GetLabel(5937)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5958),ListItem.DBID)">$INFO[Control.GetLabel(5938)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(5959),ListItem.DBID)">$INFO[Control.GetLabel(5939)]</value>
+	</variable>
+	<variable name="HM_EpisodeSubVar">
+		<value condition="ListItem.IsParentFolder"></value>
+		<value condition="!String.IsEmpty(ListItem.Property(hm.left))">$INFO[ListItem.Property(hm.left)]</value>
+		<value condition="ListItem.IsResumable + [String.IsEqual(Control.GetLabel(5940),ListItem.DBID) | String.IsEqual(Control.GetLabel(5941),ListItem.DBID) | String.IsEqual(Control.GetLabel(5942),ListItem.DBID) | String.IsEqual(Control.GetLabel(5943),ListItem.DBID) | String.IsEqual(Control.GetLabel(5944),ListItem.DBID) | String.IsEqual(Control.GetLabel(5945),ListItem.DBID) | String.IsEqual(Control.GetLabel(5946),ListItem.DBID) | String.IsEqual(Control.GetLabel(5947),ListItem.DBID) | String.IsEqual(Control.GetLabel(5948),ListItem.DBID) | String.IsEqual(Control.GetLabel(5949),ListItem.DBID) | String.IsEqual(Control.GetLabel(5950),ListItem.DBID) | String.IsEqual(Control.GetLabel(5951),ListItem.DBID) | String.IsEqual(Control.GetLabel(5952),ListItem.DBID) | String.IsEqual(Control.GetLabel(5953),ListItem.DBID) | String.IsEqual(Control.GetLabel(5954),ListItem.DBID) | String.IsEqual(Control.GetLabel(5955),ListItem.DBID) | String.IsEqual(Control.GetLabel(5956),ListItem.DBID) | String.IsEqual(Control.GetLabel(5957),ListItem.DBID) | String.IsEqual(Control.GetLabel(5958),ListItem.DBID) | String.IsEqual(Control.GetLabel(5959),ListItem.DBID)]">$VAR[HM_LeftVar]</value>
+		<value>$VAR[HM_DurationVar]</value>
+	</variable>
+	<!-- Id of a started episode, empty for a film. For the labels 5940-5959. -->
+	<variable name="HM_StartedId0Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(0).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(0).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId1Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(1).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(1).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId2Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(2).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(2).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId3Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(3).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(3).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId4Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(4).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(4).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId5Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(5).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(5).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId6Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(6).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(6).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId7Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(7).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(7).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId8Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(8).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(8).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId9Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(9).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(9).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId10Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(10).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(10).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId11Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(11).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(11).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId12Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(12).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(12).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId13Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(13).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(13).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId14Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(14).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(14).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId15Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(15).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(15).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId16Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(16).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(16).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId17Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(17).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(17).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId18Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(18).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(18).DBID]</value>
+	</variable>
+	<variable name="HM_StartedId19Var">
+		<value condition="String.IsEqual(Container(5901).ListItemAbsolute(19).DBType,episode)">$INFO[Container(5901).ListItemAbsolute(19).DBID]</value>
+	</variable>
+	<variable name="HM_EpisodeTitleVar">
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
+		<value condition="String.IsEmpty(ListItem.Title)">$LOCALIZE[20359] $INFO[ListItem.Episode]</value>
+		<value>$INFO[ListItem.Title]</value>
+	</variable>
+	<variable name="HM_EpisodeFactsVar">
+		<value condition="ListItem.IsParentFolder">$INFO[Container.ShowTitle]</value>
+		<value>$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season, · S]$INFO[ListItem.Episode, E]$VAR[HM_DurationVar, · ]$VAR[HM_LeftVar, · ]</value>
+	</variable>
+	<variable name="HM_EpisodePlotVar">
+		<value condition="ListItem.IsParentFolder"></value>
+		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
+		<value>$INFO[Container.ShowPlot]</value>
+	</variable>
+	<!-- A list with several seasons names the season of the focused episode -->
+	<variable name="HM_EpisodeHeadingVar">
+		<value condition="!String.IsEmpty(Container.ShowTitle) + String.IsEqual(ListItem.Season,0)">$LOCALIZE[20381]</value>
+		<value condition="!String.IsEmpty(Container.ShowTitle) + Integer.IsGreater(ListItem.Season,0)">$LOCALIZE[20373] $INFO[ListItem.Season]</value>
+		<value condition="!String.IsEmpty(Container.ShowTitle)">$INFO[Container.ShowTitle]</value>
+		<value>$INFO[Container.FolderName]</value>
+	</variable>
+	<variable name="HM_EpisodeHintVar">
+		<value condition="String.Contains(Container.FolderPath,/-1/)">$LOCALIZE[31259] · $INFO[Container.NumItems,, $LOCALIZE[31231]]</value>
+		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31230]]</value>
+		<value>$INFO[Container.NumItems,, $LOCALIZE[31231]]</value>
+	</variable>
+	<variable name="HM_EpisodeBackdropVar">
+		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(Container.Art(tvshow.fanart))">$INFO[Container.Art(tvshow.fanart)]</value>
+		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
+	</variable>
+	<!-- Plain list -->
+	<variable name="HM_RowTitleVar">
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="HM_RowIconVar">
+		<value condition="ListItem.IsParentFolder">DefaultFolderBack.png</value>
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value>$INFO[ListItem.Icon]</value>
+	</variable>
+	<!-- Empty lists -->
+	<variable name="HM_EmptyTitleVar">
+		<value condition="$EXP[hm_is_movies] + !$EXP[hm_watched_filter]">$LOCALIZE[31203]</value>
+		<value condition="$EXP[hm_is_tvshows] + !$EXP[hm_watched_filter]">$LOCALIZE[31254]</value>
+		<value>$LOCALIZE[31255]</value>
+	</variable>
+	<variable name="HM_EmptyTextVar">
+		<value condition="[$EXP[hm_is_movies] | $EXP[hm_is_tvshows]] + !$EXP[hm_watched_filter]">$LOCALIZE[31204]</value>
+	</variable>
+	<variable name="HM_EmptyButtonVar">
+		<value condition="$EXP[hm_watched_filter]">$LOCALIZE[31257]</value>
+		<value condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">$LOCALIZE[31205]</value>
+		<value>$LOCALIZE[31256]</value>
+	</variable>
+
+	<!-- ==================== Parts ==================== -->
+
+	<!-- What the lists have in common around the view: covers the cards that scroll out at the top, title, sort button -->
+	<include name="HM_VideosHeader">
+		<control type="image">
+			<left>112</left>
+			<top>0</top>
+			<width>1808</width>
+			<height>150</height>
+			<texture colordiffuse="bg">hm/white.png</texture>
+		</control>
+		<control type="image">
+			<left>112</left>
+			<top>150</top>
+			<width>1808</width>
+			<height>56</height>
+			<texture colordiffuse="bg">hm/scrim_top.png</texture>
+			<visible>Integer.IsGreater(Container(50).Row,0) | Container(50).HasPrevious | Container(53).HasPrevious</visible>
+			<animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">Visible</animation>
+			<animation effect="fade" start="100" end="0" time="200" tween="cubic" easing="out">Hidden</animation>
+		</control>
+		<control type="grouplist">
+			<left>176</left>
+			<top>48</top>
+			<width>1080</width>
+			<height>80</height>
+			<orientation>horizontal</orientation>
+			<itemgap>24</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include>HM_FadeWithMenu</include>
+			<control type="label">
+				<width max="850">auto</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>hm_title</font>
+				<textcolor>text</textcolor>
+				<label>$VAR[HM_VideosTitleVar]</label>
+			</control>
+			<control type="label">
+				<!-- same baseline as the title -->
+				<top>6</top>
+				<width max="230">auto</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$VAR[HM_VideosCountVar]</label>
+			</control>
+		</control>
+		<!-- 72px high, right edge at 1824. The ring needs 7px more around it. -->
+		<control type="grouplist">
+			<left>1131</left>
+			<top>45</top>
+			<width>700</width>
+			<height>86</height>
+			<orientation>horizontal</orientation>
+			<align>right</align>
+			<visible>$EXP[hm_can_sort]</visible>
+			<control type="button" id="5001">
+				<description>Sort. Its own label is invisible and only makes it as wide as the words on top of it.</description>
+				<width min="180" max="700">auto</width>
+				<height>86</height>
+				<textoffsetx>54</textoffsetx>
+				<font>hm_label</font>
+				<texturefocus border="16">hm/button-fo.png</texturefocus>
+				<texturenofocus border="16">hm/button-nofo.png</texturenofocus>
+				<textcolor>text_shadow</textcolor>
+				<focusedcolor>text_shadow</focusedcolor>
+				<label>$VAR[HM_SortNameVar]$VAR[HM_SortDirectionVar, ]</label>
+				<onup>noop</onup>
+				<ondown>50</ondown>
+				<onleft>7103</onleft>
+				<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
+				<onright>noop</onright>
+				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(40)">SetFocus(5102)</onclick>
+				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(16)">SetFocus(5103)</onclick>
+				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(17)">SetFocus(5104)</onclick>
+				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(9)">SetFocus(5105)</onclick>
+				<onclick condition="$EXP[hm_sort_movies] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(9)]">SetFocus(5101)</onclick>
+				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(40)">SetFocus(5112)</onclick>
+				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(16)">SetFocus(5113)</onclick>
+				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(17)">SetFocus(5114)</onclick>
+				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(25)">SetFocus(5115)</onclick>
+				<onclick condition="$EXP[hm_sort_tvshows] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(25)]">SetFocus(5111)</onclick>
+				<onclick condition="$EXP[hm_sort_other]">SetFocus(5121)</onclick>
+			</control>
+		</control>
+		<control type="grouplist">
+			<right>120</right>
+			<top>48</top>
+			<width>650</width>
+			<height>80</height>
+			<orientation>horizontal</orientation>
+			<align>right</align>
+			<itemgap>16</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<visible>$EXP[hm_can_sort]</visible>
+			<control type="image">
+				<top>20</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="text">hm/icon_sort.png</texture>
+			</control>
+			<control type="label">
+				<width max="350">auto</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>hm_label</font>
+				<textcolor>text</textcolor>
+				<label>$VAR[HM_SortNameVar]</label>
+			</control>
+			<control type="label">
+				<width max="220">auto</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$VAR[HM_SortDirectionVar]</label>
+				<visible>!Container.SortMethod(0)</visible>
+			</control>
+		</control>
+	</include>
+
+	<!--
+		One line of the sort panel, 480x80.
+			id, top  where; up, down  neighbours
+			label    name
+	-->
+	<include name="HM_SortRow">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>-7</left>
+				<top>$PARAM[top]</top>
+				<width>494</width>
+				<height>94</height>
+				<textoffsetx>27</textoffsetx>
+				<aligny>center</aligny>
+				<font>hm_label</font>
+				<textcolor>text_secondary</textcolor>
+				<focusedcolor>text</focusedcolor>
+				<texturefocus border="16">hm/ring.png</texturefocus>
+				<texturenofocus />
+				<label>$PARAM[label]</label>
+				<onup>$PARAM[up]</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onleft>5001</onleft>
+				<onright>noop</onright>
+				<onback>5001</onback>
+				<visible allowhiddenfocus="true">ControlGroup(5100).HasFocus</visible>
+				<nested />
+			</control>
+		</definition>
+	</include>
+	<!-- Mark, white name and order of the current line -->
+	<include name="HM_SortCurrent">
+		<definition>
+			<control type="group">
+				<top>$PARAM[top]</top>
+				<height>94</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>4</left>
+					<top>29</top>
+					<width>5</width>
+					<height>36</height>
+					<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>280</width>
+					<height>94</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+				<control type="label">
+					<right>20</right>
+					<top>0</top>
+					<width>220</width>
+					<height>94</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[order]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!--
+		A sort method. Choosing the current one turns the order around, another one starts in its natural order.
+			method  Kodi's number of the sort method
+			order   5190 to start descending, 5191 to start ascending
+	-->
+	<include name="HM_SortOption">
+		<definition>
+			<include content="HM_SortRow">
+				<param name="id" value="$PARAM[id]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="up" value="$PARAM[up]" />
+				<param name="down" value="$PARAM[down]" />
+				<param name="label" value="$PARAM[label]" />
+				<onclick condition="Container.SortMethod($PARAM[method])">Container.SetSortDirection</onclick>
+				<onclick condition="!Container.SortMethod($PARAM[method])">Container.SetSortMethod($PARAM[method])</onclick>
+				<onclick condition="Container.SortMethod($PARAM[method])">SetFocus(5192)</onclick>
+				<onclick condition="!Container.SortMethod($PARAM[method])">SetFocus($PARAM[order])</onclick>
+			</include>
+			<include content="HM_SortCurrent">
+				<param name="top" value="$PARAM[top]" />
+				<param name="label" value="$PARAM[label]" />
+				<param name="order" value="$VAR[HM_SortDirectionVar]" />
+				<param name="visible" value="Container.SortMethod($PARAM[method])" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- A line of the plain list: 1648x80 inside an item of 1680x96 -->
+	<include name="HM_VideoRow">
+		<control type="group">
+			<left>16</left>
+			<top>8</top>
+			<width>1648</width>
+			<height>80</height>
+			<control type="image">
+				<width>1648</width>
+				<height>80</height>
+				<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<top>12</top>
+				<width>56</width>
+				<height>56</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true">$VAR[HM_RowIconVar]</texture>
+			</control>
+			<control type="label">
+				<left>88</left>
+				<top>0</top>
+				<width>1080</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>hm_label</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$VAR[HM_RowTitleVar]</label>
+			</control>
+			<control type="label">
+				<right>68</right>
+				<top>0</top>
+				<width>380</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+			</control>
+			<control type="image">
+				<right>20</right>
+				<top>23</top>
+				<width>34</width>
+				<height>34</height>
+				<texture colordiffuse="text">hm/icon_tick.png</texture>
+				<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+			</control>
+		</control>
+	</include>
+
+	<!-- Focus the current option of the sort panel -->
+	<include name="HM_FocusCurrentSort">
+		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(40)">SetFocus(5102)</onfocus>
+		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(16)">SetFocus(5103)</onfocus>
+		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(17)">SetFocus(5104)</onfocus>
+		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(9)">SetFocus(5105)</onfocus>
+		<onfocus condition="$EXP[hm_sort_movies] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(9)]">SetFocus(5101)</onfocus>
+		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(40)">SetFocus(5112)</onfocus>
+		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(16)">SetFocus(5113)</onfocus>
+		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(17)">SetFocus(5114)</onfocus>
+		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(25)">SetFocus(5115)</onfocus>
+		<onfocus condition="$EXP[hm_sort_tvshows] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(25)]">SetFocus(5111)</onfocus>
+		<onfocus condition="$EXP[hm_sort_other]">SetFocus(5121)</onfocus>
+	</include>
+
+	<include name="HM_InvisibleButton">
+		<left>-100</left>
+		<top>0</top>
+		<width>1</width>
+		<height>1</height>
+		<texturefocus />
+		<texturenofocus />
+	</include>
+	<include name="HM_StartedLabels">
+		<control type="label" id="5920">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(0).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5921">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(1).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5922">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(2).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5923">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(3).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5924">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(4).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5925">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(5).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5926">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(6).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5927">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(7).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5928">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(8).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5929">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(9).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5930">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(10).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5931">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(11).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5932">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(12).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5933">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(13).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5934">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(14).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5935">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(15).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5936">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(16).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5937">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(17).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5938">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(18).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5939">
+			<width>1</width>
+			<height>1</height>
+			<label>$INFO[Container(5901).ListItemAbsolute(19).Property(hm.left)]</label>
+		</control>
+		<control type="label" id="5940">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId0Var]</label>
+		</control>
+		<control type="label" id="5941">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId1Var]</label>
+		</control>
+		<control type="label" id="5942">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId2Var]</label>
+		</control>
+		<control type="label" id="5943">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId3Var]</label>
+		</control>
+		<control type="label" id="5944">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId4Var]</label>
+		</control>
+		<control type="label" id="5945">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId5Var]</label>
+		</control>
+		<control type="label" id="5946">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId6Var]</label>
+		</control>
+		<control type="label" id="5947">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId7Var]</label>
+		</control>
+		<control type="label" id="5948">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId8Var]</label>
+		</control>
+		<control type="label" id="5949">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId9Var]</label>
+		</control>
+		<control type="label" id="5950">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId10Var]</label>
+		</control>
+		<control type="label" id="5951">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId11Var]</label>
+		</control>
+		<control type="label" id="5952">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId12Var]</label>
+		</control>
+		<control type="label" id="5953">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId13Var]</label>
+		</control>
+		<control type="label" id="5954">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId14Var]</label>
+		</control>
+		<control type="label" id="5955">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId15Var]</label>
+		</control>
+		<control type="label" id="5956">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId16Var]</label>
+		</control>
+		<control type="label" id="5957">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId17Var]</label>
+		</control>
+		<control type="label" id="5958">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId18Var]</label>
+		</control>
+		<control type="label" id="5959">
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_StartedId19Var]</label>
+		</control>
+	</include>
+</includes>

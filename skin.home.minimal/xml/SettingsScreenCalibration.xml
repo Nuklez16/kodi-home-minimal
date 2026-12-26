@@ -72,42 +72,38 @@
 		<control type="label">
 			<description>window title</description>
 			<left>0</left>
-			<top>10</top>
+			<top>54</top>
 			<width>100%</width>
 			<align>center</align>
 			<label>$LOCALIZE[214]</label>
-			<font>font40_title</font>
-			<shadowcolor>FF000000</shadowcolor>
+			<font>hm_title</font>
 		</control>
 		<control type="label" id="2">
 			<description>resolution info</description>
 			<left>0</left>
-			<top>60</top>
+			<top>118</top>
 			<width>100%</width>
 			<align>center</align>
 			<label></label>
-			<font>font27</font>
-			<shadowcolor>FF000000</shadowcolor>
+			<font>hm_meta</font>
 		</control>
 		<control type="label" id="3">
 			<description>control description and help</description>
 			<left>0</left>
-			<top>110</top>
+			<top>162</top>
 			<width>100%</width>
 			<align>center</align>
 			<label></label>
-			<font>font37</font>
-			<shadowcolor>FF000000</shadowcolor>
+			<font>hm_body</font>
 		</control>
 		<control type="label" id="4">
 			<description>calibration value</description>
 			<left>0</left>
-			<top>210</top>
+			<top>218</top>
 			<width>100%</width>
 			<align>center</align>
 			<label></label>
-			<font>font32</font>
-			<shadowcolor>FF000000</shadowcolor>
+			<font>hm_heading</font>
 		</control>
 	</controls>
 </window>

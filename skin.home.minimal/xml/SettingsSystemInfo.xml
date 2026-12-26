@@ -1,125 +1,118 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">95</defaultcontrol>
+	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$INFO[Skin.String(HomeFanart.path)]settings$INFO[Skin.String(HomeFanart.ext)]</imagepath>
-			<visible>!Player.HasMedia + !String.IsEmpty(Skin.String(HomeFanart.path))</visible>
-		</control>
+		<include>HM_Background</include>
 		<control type="group">
-			<left>40</left>
-			<top>133</top>
-			<include>OpenClose_Right</include>
+		<include>HM_WindowFade</include>
+		<include content="HM_PageTitle">
+			<param name="label" value="$LOCALIZE[138]" />
+		</include>
+		<control type="group">
+			<left>149</left>
+			<top>136</top>
 			<control type="grouplist">
 				<left>420</left>
 				<top>30</top>
-				<height>550</height>
+				<height>600</height>
 				<orientation>vertical</orientation>
-				<control type="label" id="2">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="3">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="4">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="5">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="6">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="7">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="8">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="9">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="10">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="11">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="12">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="13">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
-				</control>
+			<control type="label" id="2">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="3">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="4">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="5">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="6">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="7">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="8">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="9">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="10">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="11">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="12">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
+			<control type="label" id="13">
+				<height>48</height>
+				<width>1240</width>
+				<font>hm_body</font>
+				<aligny>center</aligny>
+			</control>
 			</control>
 			<control type="textbox" id="30">
 				<left>420</left>
-				<right>50</right>
+				<width>1240</width>
 				<top>30</top>
-				<bottom>347</bottom>
+				<height>546</height>
+				<font>hm_body</font>
 				<pagecontrol>60</pagecontrol>
 				<autoscroll delay="5000" repeat="7500" time="5000">!Control.HasFocus(60)</autoscroll>
 			</control>
 			<control type="scrollbar" id="60">
-				<right>0</right>
-				<top>0</top>
-				<width>12</width>
-				<bottom>340</bottom>
+				<left>1691</left>
+				<top>30</top>
+				<width>6</width>
+				<height>546</height>
 				<orientation>vertical</orientation>
-				<texturesliderbackground />
-				<animation effect="slide" end="6,0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus(60)">conditional</animation>
 				<onleft>9000</onleft>
 				<onright>9000</onright>
 				<visible>Control.IsVisible(30)</visible>
-				<animation effect="fade" start="0" end="100" time="200" delay="300">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
-				<animation effect="fade" start="0" end="100" delay="300" time="320">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
-			</control>
-			<control type="image">
-				<left>380</left>
-				<top>-3</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="track" border="2">colors/white.png</texture>
 			</control>
 			<control type="group" id="102">
 				<description>System Info page that shows a QR code linking to https://kodi.tv/donate/</description>
 				<left>420</left>
-				<right>50</right>
+				<width>1240</width>
 				<top>30</top>
 				<bottom>30</bottom>
 				<control type="textbox">
@@ -142,103 +135,171 @@
 				</control>
 			</control>
 		</control>
-		<control type="group">
-			<left>0</left>
-			<top>0</top>
-			<depth>DepthContentPanel</depth>
-			<include>OpenClose_Left</include>
-			<include content="ContentPanel">
-				<param name="width" value="480" />
-			</include>
-			<control type="grouplist" id="9000">
-				<left>0</left>
-				<top>130</top>
-				<width>420</width>
-				<height>100%</height>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<onright>60</onright>
-				<control type="button" id="95">
-					<description>Button Summary Values</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[20037]</label>
-				</control>
-				<control type="button" id="94">
-					<description>Button Storage</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13277]</label>
-				</control>
-				<control type="button" id="96">
-					<description>Button Network</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13279]</label>
-				</control>
-				<control type="button" id="97">
-					<description>Button Video</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13280]</label>
-				</control>
-				<control type="button" id="98">
-					<description>Button Hardware</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13281]</label>
-				</control>
-				<control type="button" id="99">
-					<description>Button PVR</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[19191]</label>
-				</control>
-				<control type="button" id="100">
-					<description>Button Privacy policy</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[12389]</label>
-				</control>
-				<control type="button" id="101">
-					<description>Button "Thank you!"</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[12396]</label>
-				</control>
+		<control type="grouplist" id="9000">
+			<left>89</left>
+			<top>152</top>
+			<width>400</width>
+			<height>720</height>
+			<itemgap>8</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<onup>9000</onup>
+			<ondown>9000</ondown>
+			<onright>60</onright>
+			<control type="button" id="95">
+				<description>Summary</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[20037]</label>
+				<onfocus>SetProperty(hm.sysinfo,95)</onfocus>
+			</control>
+			<control type="button" id="94">
+				<description>Storage</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[13277]</label>
+				<onfocus>SetProperty(hm.sysinfo,94)</onfocus>
+			</control>
+			<control type="button" id="96">
+				<description>Network</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[13279]</label>
+				<onfocus>SetProperty(hm.sysinfo,96)</onfocus>
+			</control>
+			<control type="button" id="97">
+				<description>Video</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[13280]</label>
+				<onfocus>SetProperty(hm.sysinfo,97)</onfocus>
+			</control>
+			<control type="button" id="98">
+				<description>Hardware</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[13281]</label>
+				<onfocus>SetProperty(hm.sysinfo,98)</onfocus>
+			</control>
+			<control type="button" id="99">
+				<description>PVR</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[19191]</label>
+				<onfocus>SetProperty(hm.sysinfo,99)</onfocus>
+			</control>
+			<control type="button" id="100">
+				<description>Privacy policy</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[12389]</label>
+				<onfocus>SetProperty(hm.sysinfo,100)</onfocus>
+			</control>
+			<control type="button" id="101">
+				<description>Thank you</description>
+				<include content="DefaultSettingButton">
+					<param name="tex" value="lists/focus-bg.png" />
+					<param name="textoffsetx" value="40" />
+				</include>
+				<width>400</width>
+				<label>$LOCALIZE[12396]</label>
+				<onfocus>SetProperty(hm.sysinfo,101)</onfocus>
 			</control>
 		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[130]" />
-		</include>
-		<include>BottomBar</include>
+		<control type="image">
+			<left>100</left>
+			<top>174</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEmpty(Window.Property(hm.sysinfo)) | String.IsEqual(Window.Property(hm.sysinfo),95)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>262</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),94)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>350</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),96)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>438</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),97)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>526</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),98)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>614</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),99)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>702</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),100)</visible>
+		</control>
+		<control type="image">
+			<left>100</left>
+			<top>790</top>
+			<width>5</width>
+			<height>36</height>
+			<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+			<visible>String.IsEqual(Window.Property(hm.sysinfo),101)</visible>
+		</control>
 		<control type="group" id="104">
 			<bottom>0</bottom>
-			<left>40</left>
+			<left>189</left>
 			<height>370</height>
-			<include>OpenClose_Right</include>
 			<control type="image">
 				<left>380</left>
 				<top>30</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="track" border="2">colors/white.png</texture>
+				<width>1256</width>
+				<height>2</height>
+				<texture colordiffuse="track">hm/white.png</texture>
 			</control>
 			<control type="grouplist">
 				<left>420</left>
@@ -250,13 +311,12 @@
 					<label>$LOCALIZE[31030]: $INFO[system.memory(used)] [B]/[/B] $INFO[system.memory(total)] [B]-[/B] $INFO[system.memory(used.percent)]</label>
 					<aligny>top</aligny>
 					<textoffsety>40</textoffsety>
-					<shadowcolor>black</shadowcolor>
-					<font>font12</font>
+										<font>hm_meta</font>
 				</control>
 				<control type="progress">
 					<description>Memory BAR</description>
 					<width>730</width>
-					<height>16</height>
+					<height>8</height>
 					<info>system.memory(used)</info>
 				</control>
 				<control type="label">
@@ -265,14 +325,13 @@
 					<height>40</height>
 					<label>$LOCALIZE[13271] $INFO[System.CPUUsage]</label>
 					<aligny>center</aligny>
-					<shadowcolor>black</shadowcolor>
-					<font>font12</font>
+										<font>hm_meta</font>
 					<visible>System.SupportsCPUUsage</visible>
 				</control>
 				<control type="progress">
 					<description>CPU BAR</description>
 					<width>730</width>
-					<height>16</height>
+					<height>8</height>
 					<info>System.CPUUsage</info>
 					<visible>System.SupportsCPUUsage</visible>
 				</control>
@@ -287,8 +346,7 @@
 					<aligny>bottom</aligny>
 					<textoffsety>10</textoffsety>
 					<label>$LOCALIZE[31031]:</label>
-					<shadowcolor>black</shadowcolor>
-					<font>font25_title</font>
+										<font>hm_label</font>
 				</control>
 				<control type="grouplist">
 					<description>Kodi build version</description>
@@ -301,19 +359,17 @@
 						<description>Build label</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>hm_meta</font>
 						<label>$LOCALIZE[144]</label>
-						<shadowcolor>black</shadowcolor>
-					</control>
+											</control>
 					<control type="label">
 						<description>Kodi Build Version</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>hm_meta</font>
 						<label>$INFO[System.BuildVersionShort]$INFO[System.BuildVersionCode, (,)]</label>
 						<textcolor>text_secondary</textcolor>
-						<shadowcolor>black</shadowcolor>
-					</control>
+											</control>
 				</control>
 				<control type="grouplist">
 					<description>Git version</description>
@@ -326,19 +382,17 @@
 						<description>Git label</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>hm_meta</font>
 						<label>Git:</label>
-						<shadowcolor>black</shadowcolor>
-					</control>
+											</control>
 					<control type="label">
 						<description>Git version</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>hm_meta</font>
 						<label>$INFO[System.BuildVersionGit]</label>
 						<textcolor>text_secondary</textcolor>
-						<shadowcolor>black</shadowcolor>
-					</control>
+											</control>
 				</control>
 				<control type="grouplist">
 					<description>Build date</description>
@@ -351,20 +405,19 @@
 						<description>kodi Compiled Text</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>hm_meta</font>
 						<label>$LOCALIZE[174]</label>
-						<shadowcolor>black</shadowcolor>
-					</control>
+											</control>
 					<control type="label" id="53">
 						<description>Kodi Build Date</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>hm_meta</font>
 						<textcolor>text_secondary</textcolor>
-						<shadowcolor>black</shadowcolor>
-					</control>
+											</control>
 				</control>
 			</control>
+		</control>
 		</control>
 	</controls>
 </window>

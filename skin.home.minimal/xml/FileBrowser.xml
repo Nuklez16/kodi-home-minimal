@@ -6,18 +6,149 @@
 		<control type="group">
 			<centerleft>50%</centerleft>
 			<centertop>50%</centertop>
-			<width>1300</width>
-			<height>850</height>
+			<width>1360</width>
+			<height>912</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="1300" />
-				<param name="height" value="850" />
+				<param name="width" value="1360" />
+				<param name="height" value="912" />
 				<param name="header_label" value="" />
 				<param name="header_id" value="411" />
 			</include>
+			<control type="panel" id="450">
+				<left>32</left>
+				<top>112</top>
+				<width>936</width>
+				<height>720</height>
+				<onleft>9000</onleft>
+				<onright>60</onright>
+				<onup>450</onup>
+				<ondown>450</ondown>
+				<pagecontrol>60</pagecontrol>
+				<scrolltime>200</scrolltime>
+				<itemlayout height="80" width="936">
+					<control type="image">
+						<left>24</left>
+						<top>16</top>
+						<width>48</width>
+						<height>48</height>
+						<texture>$INFO[ListItem.Icon]</texture>
+						<aspectratio>keep</aspectratio>
+					</control>
+					<control type="label">
+						<left>96</left>
+						<top>0</top>
+						<width>816</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_label</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout height="80" width="936">
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<right>0</right>
+						<height>80</height>
+						<texture border="16">lists/focus.png</texture>
+						<visible>Control.HasFocus(450)</visible>
+					</control>
+					<control type="image">
+						<left>24</left>
+						<top>16</top>
+						<width>48</width>
+						<height>48</height>
+						<texture>$INFO[ListItem.Icon]</texture>
+						<aspectratio>keep</aspectratio>
+					</control>
+					<control type="label">
+						<left>96</left>
+						<top>0</top>
+						<width>816</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_label</font>
+						<textcolor>text</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<scroll>true</scroll>
+					</control>
+				</focusedlayout>
+			</control>
+			<control type="panel" id="451">
+				<left>32</left>
+				<top>112</top>
+				<width>936</width>
+				<height>720</height>
+				<onleft>9000</onleft>
+				<onright>60</onright>
+				<onup>451</onup>
+				<ondown>451</ondown>
+				<pagecontrol>60</pagecontrol>
+				<scrolltime>200</scrolltime>
+				<itemlayout height="80" width="936">
+					<control type="image">
+						<left>24</left>
+						<top>16</top>
+						<width>48</width>
+						<height>48</height>
+						<texture>$INFO[ListItem.Icon]</texture>
+						<aspectratio>keep</aspectratio>
+					</control>
+					<control type="label">
+						<left>96</left>
+						<top>0</top>
+						<width>816</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_label</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout height="80" width="936">
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<right>0</right>
+						<height>80</height>
+						<texture border="16">lists/focus.png</texture>
+						<visible>Control.HasFocus(451)</visible>
+					</control>
+					<control type="image">
+						<left>24</left>
+						<top>16</top>
+						<width>48</width>
+						<height>48</height>
+						<texture>$INFO[ListItem.Icon]</texture>
+						<aspectratio>keep</aspectratio>
+					</control>
+					<control type="label">
+						<left>96</left>
+						<top>0</top>
+						<width>816</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_label</font>
+						<textcolor>text</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<scroll>true</scroll>
+					</control>
+				</focusedlayout>
+			</control>
+			<control type="scrollbar" id="60">
+				<left>978</left>
+				<top>112</top>
+				<width>6</width>
+				<height>720</height>
+				<orientation>vertical</orientation>
+				<onleft>450</onleft>
+				<onright>9000</onright>
+			</control>
 			<control type="grouplist" id="9000">
-				<left>990</left>
-				<top>85</top>
-				<width>400</width>
+				<left>1022</left>
+				<top>102</top>
+				<width>300</width>
 				<height>400</height>
 				<itemgap>dialogbuttons_itemgap</itemgap>
 				<orientation>vertical</orientation>
@@ -28,6 +159,7 @@
 				<include content="DefaultDialogButton">
 					<param name="id" value="413" />
 					<param name="label" value="$LOCALIZE[186]" />
+					<param name="style" value="dlg-accent" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="414" />
@@ -45,172 +177,35 @@
 				</include>
 			</control>
 			<control type="image">
-				<left>1010</left>
-				<top>420</top>
-				<width>260</width>
-				<height>380</height>
+				<left>1032</left>
+				<top>520</top>
+				<width>280</width>
+				<height>312</height>
 				<aspectratio aligny="bottom">keep</aspectratio>
-				<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-				<bordersize>4</bordersize>
-				<texture border="4" background="true">$INFO[ListItem.Icon]</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>80</top>
-				<width>980</width>
-				<height>740</height>
-				<texture border="30">buttons/dialogbutton-nofo.png</texture>
-			</control>
-			<control type="panel" id="450">
-				<left>20</left>
-				<top>100</top>
-				<width>940</width>
-				<height>700</height>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>450</onup>
-				<ondown>450</ondown>
-				<pagecontrol>60</pagecontrol>
-				<scrolltime>200</scrolltime>
-				<itemlayout height="70" width="940">
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</itemlayout>
-				<focusedlayout height="70" width="940">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<height>71</height>
-						<visible>Control.HasFocus(450)</visible>
-						<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
-					</control>
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</focusedlayout>
-			</control>
-			<control type="panel" id="451">
-				<left>20</left>
-				<top>100</top>
-				<width>940</width>
-				<height>700</height>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>451</onup>
-				<ondown>451</ondown>
-				<pagecontrol>60</pagecontrol>
-				<scrolltime>200</scrolltime>
-				<itemlayout height="70" width="940">
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</itemlayout>
-				<focusedlayout height="70" width="940">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<height>71</height>
-						<visible>Control.HasFocus(451)</visible>
-						<texture border="16" colordiffuse="button_focus">lists/focus.png</texture>
-					</control>
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</focusedlayout>
-			</control>
-			<control type="scrollbar" id="60">
-				<left>965</left>
-				<top>100</top>
-				<width>12</width>
-				<height>698</height>
-				<onleft>450</onleft>
-				<onright>9000</onright>
-				<orientation>vertical</orientation>
+				<texture background="true">$INFO[ListItem.Icon]</texture>
 			</control>
 			<control type="label" id="412">
 				<description>Path label</description>
-				<left>25</left>
-				<bottom>10</bottom>
-				<width>595</width>
-				<height>30</height>
+				<left>48</left>
+				<top>852</top>
+				<width>936</width>
+				<height>40</height>
 				<haspath>true</haspath>
-				<font>font12</font>
-				<aligny>bottom</aligny>
-				<textcolor>grey</textcolor>
+				<font>hm_meta</font>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
 			</control>
 			<control type="label">
-				<left>0</left>
-				<bottom>10</bottom>
-				<width>1270</width>
-				<height>30</height>
+				<left>1012</left>
+				<top>852</top>
+				<width>300</width>
+				<height>40</height>
 				<align>right</align>
-				<aligny>bottom</aligny>
-				<textcolor>grey</textcolor>
-				<font>font12</font>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
+				<font>hm_meta</font>
 				<label>$VAR[FileBrowserSelectLabel]</label>
 			</control>
 		</control>
-		<include content="UpDownArrows">
-			<param name="container_id" value="450" />
-			<param name="posx" value="830" />
-			<param name="up_posy" value="50" />
-			<param name="down_posy" value="980" />
-			<param name="visible" value="!System.HasActiveModalDialog" />
-		</include>
 	</controls>
 </window>

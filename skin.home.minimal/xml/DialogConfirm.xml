@@ -1,43 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<include>Animation_DialogPopupOpenClose</include>
-	<depth>DepthDialog+</depth>
 	<controls>
 		<control type="group">
-			<height>400</height>
-			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<width>915</width>
+			<centertop>50%</centertop>
+			<width>1040</width>
+			<height>452</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="915" />
-				<param name="height" value="380" />
+				<param name="width" value="1040" />
+				<param name="height" value="452" />
 				<param name="header_label" value="" />
 				<param name="header_id" value="1" />
 			</include>
 			<control type="textbox" id="9">
-				<left>30</left>
-				<top>82</top>
-				<width>855</width>
-				<height>165</height>
+				<left>48</left>
+				<top>104</top>
+				<width>944</width>
+				<height>168</height>
+				<font>hm_body</font>
+				<textcolor>text</textcolor>
 				<label></label>
 				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
 			</control>
 			<control type="progress" id="20">
-				<left>30</left>
-				<top>262</top>
-				<width>855</width>
-				<height>24</height>
+				<left>48</left>
+				<top>296</top>
+				<width>944</width>
+				<height>8</height>
 				<info>System.Progressbar</info>
+				<texturebg border="3" colordiffuse="track">hm/fill_r2.png</texturebg>
+				<midtexture border="3" colordiffuse="accent_bright">hm/fill_r2.png</midtexture>
 			</control>
 			<control type="grouplist" id="9000">
 				<orientation>horizontal</orientation>
 				<left>0</left>
-				<top>290</top>
-				<width>915</width>
+				<top>324</top>
+				<width>1040</width>
+				<height>100</height>
 				<align>center</align>
 				<include content="DefaultDialogButton">
 					<param name="id" value="11" />
 					<param name="label" value="" />
+					<param name="style" value="dlg-accent" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="10" />
@@ -51,4 +56,3 @@
 		</control>
 	</controls>
 </window>
-

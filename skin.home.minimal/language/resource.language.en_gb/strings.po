@@ -33,11 +33,6 @@ msgctxt "#31000"
 msgid "Now playing"
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31001"
-msgid "Search..."
-msgstr ""
-
 #: /xml/SkinSettings.xml
 msgctxt "#31002"
 msgid "Show media fanart as background"
@@ -58,72 +53,9 @@ msgctxt "#31005"
 msgid "Watch as 2D"
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31006"
-msgid "Random movies"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31007"
-msgid "Unwatched movies"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31008"
-msgid "Enable category widgets"
-msgstr ""
-
-#: /xml/MyVideoNav.xml
-msgctxt "#31009"
-msgid "Download icons"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31010"
-msgid "In progress movies"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31011"
-msgid "Most played albums"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31012"
-msgid "Random albums"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31013"
-msgid "Random artists"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31014"
-msgid "Unplayed albums"
-msgstr ""
-
-#. home screen recordings widget: recent tv / radio recordings
-#: /xml/Home.xml
-msgctxt "#31015"
-msgid "Recent recordings"
-msgstr ""
-
-#. home screen channel widget: recently played tv channels. (please note that in some non-english languages #31018 and #31016 might not be equal)
-#: /xml/Home.xml
-msgctxt "#31016"
-msgid "Recently played channels"
-msgstr ""
-
 #: /xml/DialogVideoInfo.xml
 msgctxt "#31017"
 msgid "Rated"
-msgstr ""
-
-#. home screen channel widget: recently played radio channels. (please note that in some non-english languages #31018 and #31016 might not be equal)
-#: /xml/Home.xml
-msgctxt "#31018"
-msgid "Recently played channels"
 msgstr ""
 
 #: /xml/Home.xml /xml/MyWeather.xml
@@ -164,10 +96,6 @@ msgstr ""
 #: /xml/DialogSeekBar.xml
 msgctxt "#31026"
 msgid "Timeshift"
-msgstr ""
-
-msgctxt "#31027"
-msgid "Next aired"
 msgstr ""
 
 #: /xml/DialogAlbumInfo.xml /xml/DialogVideoInfo.xml
@@ -266,11 +194,6 @@ msgstr ""
 
 #empty string with id 31047
 
-#: /xml/DialogVideoInfo.xml
-msgctxt "#31048"
-msgid "Available"
-msgstr ""
-
 #empty strings from id 31049 to 31051
 
 #: /xml/Includes.xml
@@ -311,18 +234,8 @@ msgstr ""
 #empty strings from id 31059 to 31060
 
 #: /xml/SkinSettings.xml
-msgctxt "#31061"
-msgid "Main menu items"
-msgstr ""
-
-#: /xml/SkinSettings.xml
 msgctxt "#31062"
 msgid "Choose weather fanart pack"
-msgstr ""
-
-#: /xml/Includes_MediaMenu.xml
-msgctxt "#31063"
-msgid "Sections"
 msgstr ""
 
 #empty string with id 31064
@@ -354,11 +267,6 @@ msgstr ""
 
 #empty string with id 31070
 
-#: /xml/DialogAddonInfo.xml
-msgctxt "#31071"
-msgid "by"
-msgstr ""
-
 #: /xml/DialogButtonMenu.xml /xml/LoginScreen.xml
 msgctxt "#31072"
 msgid "Power Options"
@@ -374,17 +282,7 @@ msgctxt "#31074"
 msgid "Total duration"
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31075"
-msgid "Movie sets"
-msgstr ""
-
 #empty strings from id 31076 to 31078
-
-#: /xml/DialogVideoInfo.xml
-msgctxt "#31079"
-msgid "Cast not available"
-msgstr ""
 
 #: /xml/VideoOSD.xml
 msgctxt "#31080"
@@ -416,11 +314,6 @@ msgid "Available groups"
 msgstr ""
 
 #empty strings from id 31090 to 31091
-
-#: /xml/VideoOSD.xml /xml/Variables.xml
-msgctxt "#31092"
-msgid "Video menu"
-msgstr ""
 
 #: /xml/SkinSettings.xml
 msgctxt "#31093"
@@ -455,37 +348,9 @@ msgctxt "#31099"
 msgid "IconWall"
 msgstr ""
 
-#. viewtype name
-#: /xml/View_53_Shift.xml
-msgctxt "#31100"
-msgid "Shift"
-msgstr ""
-
-#. viewtype name
-#: /xml/View_54_InfoWall.xml
-msgctxt "#31101"
-msgid "InfoWall"
-msgstr ""
-
-#. viewtype name
-#: /xml/View_500_Wall.xml
-msgctxt "#31102"
-msgid "Wall"
-msgstr ""
-
 #: /xml/SmartPlaylistRule.xml
 msgctxt "#31103"
 msgid "Enter text here..."
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31104"
-msgid "Your library is currently empty. In order to populate it with your personal media, enter \"Files\" section, add a media source and configure it. After the source has been added and indexed you will be able to browse your library."
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31105"
-msgid "Add video sources and set the appropriate content type in order to populate your video libraries."
 msgstr ""
 
 #: /xml/Variables.xml
@@ -493,23 +358,7 @@ msgctxt "#31106"
 msgid "Teletext"
 msgstr ""
 
-#. viewtype name
-#: /xml/View_55_WideList.xml
-msgctxt "#31107"
-msgid "WideList"
-msgstr ""
-
 #empty strings from id 31108 to 31109
-
-#: /xml/Home.xml
-msgctxt "#31110"
-msgid "Enter files section"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31111"
-msgid "View your personal pictures or download one of the many image add-ons from the official repository."
-msgstr ""
 
 #: /xml/VideoOSD.xml
 msgctxt "#31112"
@@ -541,31 +390,6 @@ msgctxt "#31117"
 msgid "Edit nodes"
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31118"
-msgid "Enter add-on browser"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31119"
-msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your Kodi experience."
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31120"
-msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31121"
-msgid "Set weather provider"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31122"
-msgid "Unwatched TV Shows"
-msgstr ""
-
 #: /xml/DialogVideoInfo.xml
 msgctxt "#31123"
 msgid "Same director"
@@ -573,39 +397,14 @@ msgstr ""
 
 #empty string with id 31124
 
-#: /xml/DialogVideoInfo.xml
-msgctxt "#31125"
-msgid "Press up for actor info"
-msgstr ""
-
-#: /xml/DialogVideoInfo.xml
-msgctxt "#31126"
-msgid "Press OK to read plot"
-msgstr ""
-
 #: /xml/Includes_MediaMenu.xml
 msgctxt "#31127"
 msgid "Show icons"
 msgstr ""
 
 #: /xml/Variables.xml
-msgctxt "#31128"
-msgid "Contributors"
-msgstr ""
-
-#: /xml/Variables.xml
 msgctxt "#31129"
 msgid "General settings applying to all areas of the skin."
-msgstr ""
-
-#: /xml/Variables.xml
-msgctxt "#31130"
-msgid "Main menu-related settings: Configure the home screen to your likings."
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31131"
-msgid "Choose skin fanart pack"
 msgstr ""
 
 #: /xml/Custom_1101_SettingsList.xml
@@ -616,16 +415,6 @@ msgstr ""
 #: /xml/Custom_1101_SettingsList.xml
 msgctxt "#31133"
 msgid "Select Resolution"
-msgstr ""
-
-#: /xml/DialogSeekBar.xml
-msgctxt "#31134"
-msgid "Remaining"
-msgstr ""
-
-#: /xml/DialogAddonInfo.xml
-msgctxt "#31135"
-msgid "Binary"
 msgstr ""
 
 #: /xml/DialogAddonInfo.xml
@@ -668,11 +457,6 @@ msgid "Play speed"
 msgstr ""
 
 #: /xml/Home.xml
-msgctxt "#31143"
-msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addon and configure it. Please visit http://kodi.wiki/view/PVR to learn more."
-msgstr ""
-
-#: /xml/Home.xml
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr ""
@@ -680,14 +464,6 @@ msgstr ""
 #: /xml/Custom_1107_SearchDialog.xml
 msgctxt "#31145"
 msgid "Search add-ons"
-msgstr ""
-
-msgctxt "#31146"
-msgid "In cinemas"
-msgstr ""
-
-msgctxt "#31147"
-msgid "In cinemas soon"
 msgstr ""
 
 #: /xml/Home.xml
@@ -698,21 +474,6 @@ msgstr ""
 #: /xml/SkinSettings.xml
 msgctxt "#31149"
 msgid "Select genre fanart pack"
-msgstr ""
-
-#: /xml/DialogAddonInfo.xml
-msgctxt "#31150"
-msgid "Origin"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31151"
-msgid "Unwatched music videos"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31152"
-msgid "Random music videos"
 msgstr ""
 
 #: /xml/Includes.xml
@@ -728,16 +489,6 @@ msgstr ""
 #: /xml/VideoOSDBookmarks.xml
 msgctxt "#31155"
 msgid "No bookmarks created yet."
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31156"
-msgid "Choose background pattern"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-msgctxt "#31157"
-msgid "Edit categories"
 msgstr ""
 
 #: /xml/SkinSettings.xml
@@ -758,11 +509,6 @@ msgstr ""
 #: /xml/DialogNumeric.xml
 msgctxt "#31161"
 msgid "Numeric pad"
-msgstr ""
-
-#: /xml/Home.xml
-msgctxt "#31162"
-msgid "Play your personal games or download one of the many game add-ons from the official repository."
 msgstr ""
 
 #: /xml/Custom_1105_MusicOSDSettings.xml
@@ -828,24 +574,6 @@ msgstr ""
 #. Setting auto close time for video osd
 msgctxt "#31173"
 msgid "Video OSD autoclose time (seconds)"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-#. Setting to control what happens when clicking a music album on the home screen
-msgctxt "#31174"
-msgid "Default select action for albums on the home screen"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-#. Setting to control what happens when clicking a TV show on the home screen
-msgctxt "#31175"
-msgid "Default select action for TV shows on the home screen"
-msgstr ""
-
-#: /xml/SkinSettings.xml
-#. Setting to control what happens when clicking a movie set on the home screen
-msgctxt "#31176"
-msgid "Default select action for movie sets on the home screen"
 msgstr ""
 
 #empty strings from id 31177 to 31599
@@ -980,4 +708,267 @@ msgstr ""
 #. Minutes, short, after a number: 1 h 52 min
 msgctxt "#31209"
 msgid "min"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 1 movie
+msgctxt "#31220"
+msgid "movie"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 12 movies
+msgctxt "#31221"
+msgid "movies"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 1 show
+msgctxt "#31222"
+msgid "show"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 12 shows
+msgctxt "#31223"
+msgid "shows"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 1 result (search)
+msgctxt "#31224"
+msgid "result"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 13 results (search)
+msgctxt "#31225"
+msgid "results"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 1 item
+msgctxt "#31226"
+msgid "item"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 8 items
+msgctxt "#31227"
+msgid "items"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 1 season
+msgctxt "#31228"
+msgid "season"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 3 seasons
+msgctxt "#31229"
+msgid "seasons"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 1 episode
+msgctxt "#31230"
+msgid "episode"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number: 8 episodes
+msgctxt "#31231"
+msgid "episodes"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After a number of episodes: 7 episodes to watch
+msgctxt "#31232"
+msgid "to watch"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Nothing of the show or season is left to watch
+msgctxt "#31233"
+msgid "All watched"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After two numbers: 6 of 20 unwatched
+msgctxt "#31234"
+msgid "unwatched"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Between two numbers: 1 of 8 watched
+msgctxt "#31235"
+msgid "of"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. After two numbers: 1 of 8 watched
+msgctxt "#31236"
+msgid "watched"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Before a rating: Rated 8.5
+msgctxt "#31237"
+msgid "Rated"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Before a date: Added 12/24/2026
+msgctxt "#31238"
+msgid "Added"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of titles
+msgctxt "#31239"
+msgid "A to Z"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of titles
+msgctxt "#31240"
+msgid "Z to A"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of dates and years
+msgctxt "#31241"
+msgid "Newest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of dates and years
+msgctxt "#31242"
+msgid "Oldest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of ratings
+msgctxt "#31243"
+msgid "Highest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of ratings
+msgctxt "#31244"
+msgid "Lowest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of running times
+msgctxt "#31245"
+msgid "Longest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of running times
+msgctxt "#31246"
+msgid "Shortest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of numbers of episodes or plays
+msgctxt "#31247"
+msgid "Most first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort direction of numbers of episodes or plays
+msgctxt "#31248"
+msgid "Fewest first"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Title of the sort panel
+msgctxt "#31249"
+msgid "Sort movies by"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Title of the sort panel
+msgctxt "#31250"
+msgid "Sort shows by"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Title of the sort panel
+msgctxt "#31251"
+msgid "Sort by"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Note at the bottom of the sort panel
+msgctxt "#31252"
+msgid "Choose the same one again to reverse the order."
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Sort method
+msgctxt "#31253"
+msgid "Running time"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Title of an empty list of TV shows
+msgctxt "#31254"
+msgid "No shows yet"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Title of an empty list
+msgctxt "#31255"
+msgid "Nothing here yet"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Leave this folder
+msgctxt "#31256"
+msgid "Go back"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Button: also show what the watched filter hides
+msgctxt "#31257"
+msgid "Show all"
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Note at the bottom of the sort panel, where the first line steps through the sort methods
+msgctxt "#31258"
+msgid "Press the first line for another way to sort, the second to reverse the order."
+msgstr ""
+
+#: /xml/Includes_HM_Library.xml
+#. Folder with the episodes of all seasons
+msgctxt "#31259"
+msgid "All seasons"
+msgstr ""
+
+#: /xml/Includes_HM_Player.xml
+#. Before a rating: Rated 8.5
+msgctxt "#31300"
+msgid "Rated"
+msgstr ""
+
+msgctxt "#31260"
+msgid "About"
+msgstr ""
+
+msgctxt "#31261"
+msgid "A calm, readable skin for films and shows. Based on Estuary by phil65 and Team Kodi."
+msgstr ""
+
+msgctxt "#31262"
+msgid "Text is set in Atkinson Hyperlegible Next. If your language shows missing characters, choose the Arial fonts under Settings, Interface, Skin, Fonts."
+msgstr ""
+
+#: /xml/MyWeather.xml
+msgctxt "#31301"
+msgid "No weather information. Choose a weather add-on in the settings."
 msgstr ""
