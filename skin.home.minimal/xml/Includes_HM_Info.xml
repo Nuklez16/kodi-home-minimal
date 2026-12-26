@@ -75,6 +75,273 @@
 		</definition>
 	</include>
 
+	<!-- ==================== Page of a film, episode or show ==================== -->
+
+	<!--
+		Title, then two columns: facts with a small heading each, and a line of details, badges and the plot.
+		Used by the information page (DialogVideoInfo) and above the seasons of a show (MyVideoNav), at x 96 or 176.
+			left                    place of the title
+			title, line, plot       labels
+			lines_height            room for the plot: 42 per line
+			height                  room for everything
+			badges                  "true" for the badges of the file (resolution, sound, subtitles)
+			label1-4, value1-4      heading and text of a fact
+			visible1-4              condition: the fact is known. The others move up.
+	-->
+	<include name="HM_PageText">
+		<param name="left">96</param>
+		<param name="height">460</param>
+		<param name="lines_height">168</param>
+		<param name="badges">false</param>
+		<param name="label4"></param>
+		<param name="value4"></param>
+		<param name="visible4">false</param>
+		<definition>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>69</top>
+				<width>960</width>
+				<height>$PARAM[height]</height>
+				<orientation>vertical</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>HM_FadeWithMenu</include>
+				<control type="textbox">
+					<width>960</width>
+					<height min="1" max="171">auto</height>
+					<font>hm_display</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="group">
+					<top>12</top>
+					<width>960</width>
+					<height>272</height>
+					<control type="grouplist">
+						<width>230</width>
+						<height>272</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="HM_PageFact">
+							<param name="label" value="$PARAM[label1]"/>
+							<param name="value" value="$PARAM[value1]"/>
+							<param name="visible" value="$PARAM[visible1]"/>
+						</include>
+						<include content="HM_PageFact">
+							<param name="label" value="$PARAM[label2]"/>
+							<param name="value" value="$PARAM[value2]"/>
+							<param name="visible" value="$PARAM[visible2]"/>
+						</include>
+						<include content="HM_PageFact">
+							<param name="label" value="$PARAM[label3]"/>
+							<param name="value" value="$PARAM[value3]"/>
+							<param name="visible" value="$PARAM[visible3]"/>
+						</include>
+						<include content="HM_PageFact">
+							<param name="label" value="$PARAM[label4]"/>
+							<param name="value" value="$PARAM[value4]"/>
+							<param name="visible" value="$PARAM[visible4]"/>
+						</include>
+					</control>
+					<!-- moves to the margin when there is not one fact -->
+					<control type="grouplist">
+						<left>270</left>
+						<width>690</width>
+						<height>272</height>
+						<orientation>vertical</orientation>
+						<usecontrolcoords>true</usecontrolcoords>
+						<animation effect="slide" end="-270,0" time="0" condition="![[$PARAM[visible1]] | [$PARAM[visible2]] | [$PARAM[visible3]] | [$PARAM[visible4]]]">Conditional</animation>
+						<control type="label">
+							<width>690</width>
+							<height>34</height>
+							<aligny>center</aligny>
+							<font>hm_meta</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$PARAM[line]</label>
+						</control>
+						<include condition="$PARAM[badges]">HM_PageBadges</include>
+						<control type="textbox">
+							<top>12</top>
+							<width>690</width>
+							<height>$PARAM[lines_height]</height>
+							<font>hm_body</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$PARAM[plot]</label>
+						</control>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HM_PageFact">
+		<definition>
+			<control type="group">
+				<width>230</width>
+				<height>68</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<width>230</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				</control>
+				<control type="label">
+					<top>27</top>
+					<width>230</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text</textcolor>
+					<label>$PARAM[value]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- What Kodi knows about the file. The line goes away when it knows nothing. -->
+	<include name="HM_PageBadges">
+		<control type="grouplist">
+			<top>8</top>
+			<width>690</width>
+			<height>36</height>
+			<orientation>horizontal</orientation>
+			<itemgap>10</itemgap>
+			<visible>!String.IsEmpty(ListItem.VideoResolution) | !String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.AudioChannels) | !String.IsEmpty(ListItem.SubtitleLanguage)</visible>
+			<include content="HM_PageBadge">
+				<param name="label" value="$VAR[HM_BadgeResolutionVar]"/>
+				<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution)"/>
+			</include>
+			<include content="HM_PageBadge">
+				<param name="label" value="$VAR[HM_BadgeHdrVar]"/>
+				<param name="visible" value="!String.IsEmpty(ListItem.HdrType)"/>
+			</include>
+			<include content="HM_PageBadge">
+				<param name="label" value="$VAR[HM_BadgeChannelsVar]"/>
+				<param name="visible" value="!String.IsEmpty(ListItem.AudioChannels)"/>
+			</include>
+			<include content="HM_PageBadge">
+				<param name="label" value="CC"/>
+				<param name="visible" value="!String.IsEmpty(ListItem.SubtitleLanguage)"/>
+			</include>
+		</control>
+	</include>
+	<!-- A button that is always disabled: only a button draws a frame as wide as its label -->
+	<include name="HM_PageBadge">
+		<definition>
+			<control type="button">
+				<width min="48" max="240">auto</width>
+				<height>36</height>
+				<textoffsetx>10</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<disabledcolor>text_secondary</disabledcolor>
+				<texturefocus border="8" colordiffuse="text_secondary">hm/outline_r4.png</texturefocus>
+				<texturenofocus border="8" colordiffuse="text_secondary">hm/outline_r4.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!--
+		Look of a button in the row, to include inside a button or togglebutton: an 80px square with its icon
+		(both in the texture, see ACTIONS in tools/make_textures.py) and the caption below.
+			icon  name of the texture; alt  that of the other state of a togglebutton
+	-->
+	<include name="HM_PageButton">
+		<param name="alt"></param>
+		<definition>
+			<width>208</width>
+			<height>134</height>
+			<align>left</align>
+			<aligny>top</aligny>
+			<textoffsetx>7</textoffsetx>
+			<textoffsety>96</textoffsety>
+			<textwidth>198</textwidth>
+			<font>hm_meta</font>
+			<textcolor>text_secondary</textcolor>
+			<focusedcolor>text</focusedcolor>
+			<texturefocus>hm/action_$PARAM[icon]-fo.png</texturefocus>
+			<texturenofocus>hm/action_$PARAM[icon]-nofo.png</texturenofocus>
+			<alttexturefocus>hm/action_$PARAM[alt]-fo.png</alttexturefocus>
+			<alttexturenofocus>hm/action_$PARAM[alt]-nofo.png</alttexturenofocus>
+		</definition>
+	</include>
+
+	<!-- Kodi reads the title when the page opens, so the helper says what the button changed since (hm.page.watched) -->
+	<expression name="hm_page_watched">String.IsEqual(Window(Home).Property(hm.page.watched),1) | [String.IsEmpty(Window(Home).Property(hm.page.watched)) + Integer.IsGreater(ListItem.PlayCount,0)]</expression>
+	<!-- Something that plays, not a folder with more in it -->
+	<expression name="hm_page_plays">!String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEqual(ListItem.DBType,set)</expression>
+	<expression name="hm_page_resumes">$EXP[hm_page_plays] + ListItem.IsResumable + !String.IsEqual(Window(Home).Property(hm.page.watched),1)</expression>
+	<!-- The helper can look the title up in the library -->
+	<expression name="hm_page_in_library">System.AddonIsEnabled(plugin.video.homeminimal) + Integer.IsGreater(ListItem.DBID,0) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,tvshow)]</expression>
+
+	<variable name="HM_BadgeResolutionVar">
+		<value condition="String.IsEqual(ListItem.VideoResolution,1080) | String.IsEqual(ListItem.VideoResolution,720)">HD</value>
+		<value condition="String.IsEqual(ListItem.VideoResolution,480) | String.IsEqual(ListItem.VideoResolution,540) | String.IsEqual(ListItem.VideoResolution,576)">SD</value>
+		<value>$INFO[ListItem.VideoResolution]</value>
+	</variable>
+	<variable name="HM_BadgeHdrVar">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
+		<value>HDR</value>
+	</variable>
+	<variable name="HM_BadgeChannelsVar">
+		<value condition="String.Contains(ListItem.AudioCodec,atmos)">Atmos</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,1)">1.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,2)">2.0</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,6)">5.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,7)">6.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,8)">7.1</value>
+		<value>$INFO[ListItem.AudioChannels]</value>
+	</variable>
+	<!-- First fact: who made it -->
+	<variable name="HM_PageMakerLabelVar">
+		<value condition="!String.IsEmpty(ListItem.Artist)">$LOCALIZE[557]</value>
+		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31404]</value>
+		<value>$LOCALIZE[572]</value>
+	</variable>
+	<variable name="HM_PageMakerVar">
+		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
+		<value condition="!String.IsEmpty(ListItem.Director)">$INFO[ListItem.Director]</value>
+		<value>$INFO[ListItem.Studio]</value>
+	</variable>
+	<!-- Second: when it came out -->
+	<variable name="HM_PageDateLabelVar">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$LOCALIZE[31406]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$LOCALIZE[31407]</value>
+		<value>$LOCALIZE[31405]</value>
+	</variable>
+	<variable name="HM_PageDateVar">
+		<value condition="!String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<!-- Third: when it would end if it started now, or went on now -->
+	<variable name="HM_PageEndsVar">
+		<value condition="$EXP[hm_page_resumes]">$INFO[ListItem.EndTimeResume]</value>
+		<value>$INFO[ListItem.EndTime]</value>
+	</variable>
+	<!-- Line of details -->
+	<variable name="HM_PageLineVar">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle,, · ]$INFO[ListItem.Season,S]$INFO[ListItem.Episode, E]$VAR[HM_DurationVar, · ]$INFO[ListItem.Rating, · $LOCALIZE[31300] ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label]$INFO[ListItem.Episode, · , $LOCALIZE[31231]]</value>
+		<value condition="!String.IsEmpty(ListItem.Rating) + !String.IsEmpty(ListItem.Duration) + $EXP[hm_page_plays]">$LOCALIZE[31300] $INFO[ListItem.Rating]$VAR[HM_DurationVar, · ]$INFO[ListItem.Genre, · ]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration) + $EXP[hm_page_plays]">$VAR[HM_DurationVar]$INFO[ListItem.Genre, · ]</value>
+		<value condition="!String.IsEmpty(ListItem.Rating)">$LOCALIZE[31300] $INFO[ListItem.Rating]$INFO[ListItem.Genre, · ]</value>
+		<value>$INFO[ListItem.Genre]</value>
+	</variable>
+	<!-- Captions -->
+	<variable name="HM_PageResumeVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.page.resume))">$LOCALIZE[13404] $INFO[Window(Home).Property(hm.page.resume)]</value>
+		<value>$LOCALIZE[13404]</value>
+	</variable>
+	<variable name="HM_PagePlayVar">
+		<value condition="$EXP[hm_page_plays]">$LOCALIZE[208]</value>
+		<value>$LOCALIZE[1024]</value>
+	</variable>
+
 	<variable name="HM_InfoBackdropVar">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
@@ -85,24 +352,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
-	</variable>
-	<variable name="HM_InfoFactsVar">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle,, · ]$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,]$INFO[ListItem.Duration(m), · , $LOCALIZE[31209]]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label,, · ]$LOCALIZE[20360]: $INFO[ListItem.Episode]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Property(TotalSeasons))">$INFO[ListItem.Year,, · ]$LOCALIZE[33054]: $INFO[ListItem.Property(TotalSeasons)]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
-		<value condition="Integer.IsGreater(ListItem.Duration(h),0)">$INFO[ListItem.Year,, · ]$INFO[ListItem.Duration(h),, $LOCALIZE[31208]]$INFO[ListItem.Duration(m), , $LOCALIZE[31209]]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
-		<value condition="Integer.IsGreater(ListItem.Duration(m),0)">$INFO[ListItem.Year,, · ]$INFO[ListItem.Duration(m),, $LOCALIZE[31209]]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
-		<value>$INFO[ListItem.Year]$INFO[ListItem.Genre, · ,]$INFO[ListItem.Rating, · $LOCALIZE[31300] ,]</value>
-	</variable>
-	<variable name="HM_InfoCrewVar">
-		<value condition="!String.IsEmpty(ListItem.Director)">$INFO[ListItem.Director,$LOCALIZE[20339]: ]$INFO[ListItem.Studio, · ,]</value>
-		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]$INFO[ListItem.Album, · ,]</value>
-		<value>$INFO[ListItem.Studio]</value>
-	</variable>
-	<variable name="HM_InfoPlayLabelVar">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)">$LOCALIZE[1024]</value>
-		<value condition="ListItem.IsResumable">$LOCALIZE[13404]</value>
-		<value>$LOCALIZE[208]</value>
 	</variable>
 	<variable name="HM_InfoListHeadingVar">
 		<value condition="Container.Content(Sets)">$LOCALIZE[342]</value>

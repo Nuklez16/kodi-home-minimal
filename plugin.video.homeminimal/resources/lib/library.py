@@ -12,6 +12,12 @@ EPISODE_PROPERTIES = ["title", "plot", "runtime", "rating", "playcount", "resume
                       "showtitle", "tvshowid", "firstaired"]
 SHOW_PROPERTIES = ["title", "plot", "year", "genre", "rating", "playcount", "episode",
                    "watchedepisodes", "lastplayed", "dateadded", "art"]
+PAGE_PROPERTIES = {
+    "movie": ["title", "file", "art", "playcount", "resume", "runtime"],
+    "episode": ["title", "file", "art", "playcount", "resume", "runtime", "showtitle", "season", "episode"],
+    "tvshow": ["title", "art", "playcount"],
+}
+METHOD_NAMES = {"movie": "Movie", "episode": "Episode", "tvshow": "TVShow"}
 
 IN_PROGRESS = {"field": "inprogress", "operator": "true", "value": ""}
 BY_LASTPLAYED = {"method": "lastplayed", "order": "descending"}
@@ -91,3 +97,36 @@ class Library(object):
         return self._rpc("VideoLibrary.GetEpisodes",
                          {"tvshowid": tvshowid,
                           "properties": ["season", "episode", "playcount"]}).get("episodes") or []
+
+    def titles_with_genres(self, kind):
+        """[(id, [genre, ...])] of all films ("movie") or shows ("tvshow"), the newest first."""
+        method, key = {"movie": ("VideoLibrary.GetMovies", "movies"),
+                       "tvshow": ("VideoLibrary.GetTVShows", "tvshows")}[kind]
+        return [(item[kind + "id"], item.get("genre") or [])
+                for item in self._list(method, key, ["genre"], BY_DATEADDED)]
+
+    def genres(self, kind):
+        return self._rpc("VideoLibrary.GetGenres", {"type": kind}).get("genres") or []
+
+    def _details(self, kind, title_id, properties):
+        result = self._rpc("VideoLibrary.Get%sDetails" % METHOD_NAMES[kind],
+                           {kind + "id": title_id, "properties": properties})
+        return result.get(kind + "details") or {}
+
+    def art(self, kind, title_id):
+        return self._details(kind, title_id, ["art"]).get("art") or {}
+
+    def page_details(self, kind, title_id):
+        """What the buttons of the information page need to know."""
+        return self._details(kind, title_id, PAGE_PROPERTIES[kind])
+
+    def set_details(self, kind, title_id, values):
+        self._rpc("VideoLibrary.Set%sDetails" % METHOD_NAMES[kind], dict(values, **{kind + "id": title_id}))
+
+    def favourites(self):
+        return self._rpc("Favourites.GetFavourites",
+                         {"properties": ["path", "window", "windowparameter", "thumbnail"]}).get("favourites") or []
+
+    def toggle_favourite(self, entry):
+        """Kodi has one call for both: it takes away what is already there."""
+        self._rpc("Favourites.AddFavourite", {key: value for key, value in entry.items() if value})

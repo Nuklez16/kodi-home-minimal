@@ -59,6 +59,13 @@ def time_left(item, strings=None):
     return _text(strings, "min_left", time=duration(total - position, strings))
 
 
+def clock_position(seconds):
+    """'16:46' or '1:02:09'."""
+    minutes, seconds = divmod(int(seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+    return "%d:%02d:%02d" % (hours, minutes, seconds) if hours else "%d:%02d" % (minutes, seconds)
+
+
 def year_text(item):
     year = item.get("year") or 0
     return str(year) if year > 0 else ""

@@ -21,7 +21,7 @@ import io
 import os
 
 import cairosvg
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 SKIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skin.home.minimal")
 MEDIA = os.path.join(SKIN, "media")
@@ -54,6 +54,7 @@ ICONS = {
                 " 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73"
                 "l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73"
                 "l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z",
+    "power": "M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0",
     "sort": "M3 16l4 4l4-4M7 20V4M11 4h10M11 8h7M11 12h4",
     "tick": "M20 6 9 17l-5-5",
     "chevron_down": "M6 9l6 6l6-6",
@@ -88,6 +89,31 @@ ICONS = {
     "close": "M18 6L6 18M6 6l12 12",
 }
 STROKE = {"tick": 2.75}
+
+HEART = "M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"
+CIRCLE = "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z"
+# Buttons of the information page, hm/action_*.png: name: (path, filled shape under it or None, accent)
+ACTIONS = {
+    "play": (ICONS["play"], None, True),
+    "restart": ("M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5", None, False),
+    "trailer": ("M4 9h16v11H4zM4 9l1-5l15-1v3L4 9M9 4.2l2 3.8M14 3.8l2 3.6", None, False),
+    "watched": (CIRCLE + "M8 12.5l3 3l5.5-6", None, False),
+    "watched-on": ("M8 12.5l3 3l5.5-6", CIRCLE, False),
+    "favourite": (HEART, None, False),
+    "favourite-on": ("", HEART, False),
+    "plot": ("M4 6h16M4 10h16M4 14h16M4 18h9", None, False),
+    "rating": (ICONS["star"], None, False),
+    "set": ("M8 3h11a2 2 0 0 1 2 2v11M5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z", None, False),
+    "director": (ICONS["person"], None, False),
+    "versions": ("M12 3l9 5l-9 5l-9-5zM3 12.5l9 5l9-5M3 17l9 5l9-5", None, False),
+    "extras": ("M12 5v14M5 12h14", None, False),
+    "more": ("M5 12h.01M12 12h.01M19 12h.01", None, False),
+    "art": ("M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 18l5-6l4 5l3-3l4 5M16 8.5h.01", None, False),
+    "expand": ("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", None, False),
+    "refresh": ("M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5", None, False),
+    "info": (ICONS["info"], None, False),
+}
+ACTION_STROKE = {"more": 3.5, "watched-on": 2.75}
 
 
 def save(image, path):
@@ -163,6 +189,28 @@ def icon(path, stroke, size=80):
     return solid((size, size), WHITE, image.getchannel("A").resize((size, size), Image.LANCZOS))
 
 
+def action_parts():
+    """Buttons of the information page with their icon baked in: 208x134, the 80px button at 7,7, the caption goes below.
+
+    Kodi draws a texture per button state and has no icon of its own in a button. In the filled icons the
+    drawing on top is cut out of the shape.
+    """
+    size, box = (208, 134), (OUT, OUT, OUT + 80, OUT + 80)
+    for name, (path, shape, accent) in ACTIONS.items():
+        fill = ACCENT if accent else RAISED
+        drawing = icon(path, ACTION_STROKE.get(name, 2.25), 40).getchannel("A") if path else Image.new("L", (40, 40), 0)
+        if shape:
+            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 24 24"><path d="%s" '
+                   'fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>' % shape)
+            solid_shape = Image.open(io.BytesIO(cairosvg.svg2png(svg.encode()))).convert("RGBA").getchannel("A")
+            drawing = ImageChops.subtract(solid_shape.resize((40, 40), Image.LANCZOS), drawing)
+        place = Image.new("L", size, 0)
+        place.paste(drawing, (OUT + 20, OUT + 20))
+        for state, image in (("fo", focus(size, box, fill=fill)), ("nofo", solid(size, fill, mask(size, box, 4)))):
+            image.paste(Image.new("RGBA", size, WHITE + (255,)), mask=place)
+            save(image, "hm/action_%s-%s.png" % (name, state))
+
+
 def hm_parts():
     save(solid((16, 16), WHITE, Image.new("L", (16, 16), 255)), "hm/white.png")
     for name, size, radius in (("fill_r2", 16, 2), ("fill_r4", 32, 4), ("fill_r6", 32, 6)):
@@ -170,6 +218,9 @@ def hm_parts():
     # corner masks for artwork, drawn at twice the size: radius 4 on screen
     for name, size in (("poster", (496, 744)), ("wide", (1056, 594))):
         save(solid(size, WHITE, mask(size, (0, 0) + size, 8)), "hm/mask_%s.png" % name)
+    # outline of a badge ("HD", "5.1"), 2px, use with border="8"
+    outline = ImageChops.subtract(mask((32, 32), (0, 0, 32, 32), 4), mask((32, 32), (2, 2, 30, 30), 2))
+    save(solid((32, 32), WHITE, outline), "hm/outline_r4.png")
     # placed 7px outside the item, use with border="16"
     save(focus((48, 48), inset((48, 48), OUT)), "hm/ring.png")
     # buttons, 7px of padding on every side for the ring, use with border="16"
@@ -184,6 +235,8 @@ def hm_parts():
     save(ramp(1920, [(0, 1), (.17, 1), (.32, dense), (.78, 0)]), "hm/scrim_rail.png")
     save(ramp(1920, [(0, 1), (.32, 1), (.44, dense), (.82, 0)], flip=True), "hm/scrim_panel.png")
     save(ramp(96, [(0, dense), (1, 0)], True, True), "hm/scrim_card.png")
+    # under the name of a genre card, over all of the card: light enough to keep the picture down to its edge
+    save(ramp(297, [(0, 0), (.25, 0), (.70, .62), (1, .68)], True), "hm/scrim_genre.png")
     save(ramp(56, [(0, 1), (1, 0)], True), "hm/scrim_top.png")
     # bottom of the screen during playback: clear at the top
     save(ramp(512, [(0, 0), (.22, .45), (.45, .8), (1, .96)], True), "hm/scrim_osd.png")
@@ -278,5 +331,6 @@ def addon_art():
 
 if __name__ == "__main__":
     hm_parts()
+    action_parts()
     estuary_parts()
     addon_art()

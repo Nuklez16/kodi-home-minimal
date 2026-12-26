@@ -7,13 +7,23 @@
 			50  posters, six per row   movies, TV shows, movie sets, search results
 			51  row of season posters  below the show
 			52  row of episode stills  below the focused episode
-			53  plain list             folders, genres, actors, playlists, add-ons, music videos ...
+			53  plain list             folders, actors, playlists, add-ons, music videos ...
+			54  genre cards, three per row. The sort option "Genre" opens them in place of the titles: they are Kodi's own
+			    folder videodb://movies/genres/ or videodb://tvshows/genres/. A card opens the titles of the genre in 50
 		Other ids:
 			5000       group of the views and the empty state, where the menu returns to
 			5001       sort button
-			5100       sort panel: 5101-5105 movies, 5111-5115 TV shows, 5121-5122 any other list, 5130 watched filter
+			5100       sort panel: 5101-5106 movies, 5111-5116 TV shows, 5121-5122 any other list, 5130 watched filter
 			5190-5192  invisible, take the focus for a moment after a change of sort method: 5190 makes the order
 			           descending, 5191 ascending, 5192 selects the first card and returns to the current option
+			5193 5194  invisible, give a list that was just opened a sort order (5193) and direction (5194), from hm.sort and
+			           hm.order. Used between the genre cards and the titles
+			5195       invisible, first card of the genres, once they are open
+			5400       letters at the left edge of Movies and TV Shows, see HM_AzStrip. 5401 letter of the focused title,
+			           5402 5404 invisible, first step after a change to the title order. 5403 "ask": the timer
+			           hm_az_letters asks the helper which letters the list has
+			5009       invisible, where the menu returns to when it closes: the letters if it was opened there, or 5000
+			5301       "Cast and details" above the seasons: the show's information, like the Info key
 			5300       button of an empty list. Timers.xml (hm_videos_empty) gives it the focus
 			5900 5901  invisible lists: the show of the open seasons, and the started episodes with their time left
 			5920-5959  the time left (5920+) and the ids (5940+) of the items of 5901, because a card cannot read the
@@ -26,21 +36,46 @@
 	<!-- ==================== Conditions ==================== -->
 
 	<expression name="hm_view_posters">Container.Content(movies) | Container.Content(tvshows) | Container.Content(sets) | $EXP[hm_is_search]</expression>
-	<expression name="hm_view_list">!Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_view_posters]]</expression>
+	<expression name="hm_view_list">!Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_view_posters]] + ![$EXP[hm_is_genres]]</expression>
 	<expression name="hm_is_search">String.StartsWith(Container.FolderPath,plugin://plugin.video.homeminimal/?action=search)</expression>
-	<!-- The two lists the menu leads to. Back opens the menu there. -->
-	<expression name="hm_is_movies">String.IsEqual(Container.FolderPath,videodb://movies/titles/)</expression>
-	<expression name="hm_is_tvshows">String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)</expression>
+	<!-- The cards with the genres of the films or of the shows -->
+	<expression name="hm_is_genres">String.IsEqual(Container.FolderPath,videodb://movies/genres/) | String.IsEqual(Container.FolderPath,videodb://tvshows/genres/)</expression>
+	<!-- The two lists the menu leads to and their genre cards. Back opens the menu there, from one genre it goes to the cards. -->
+	<expression name="hm_back_is_menu">String.IsEqual(Container.FolderPath,videodb://movies/titles/) | String.IsEqual(Container.FolderPath,videodb://tvshows/titles/) | $EXP[hm_is_genres]</expression>
+	<!-- All titles or those of one genre -->
+	<expression name="hm_is_movies">String.IsEqual(Container.FolderPath,videodb://movies/titles/) | [$EXP[hm_genre_chosen] + Container.Content(movies)]</expression>
+	<expression name="hm_is_tvshows">String.IsEqual(Container.FolderPath,videodb://tvshows/titles/) | [$EXP[hm_genre_chosen] + Container.Content(tvshows)]</expression>
+	<expression name="hm_genre_chosen">String.StartsWith(Container.FolderPath,videodb://movies/genres/) | String.StartsWith(Container.FolderPath,videodb://tvshows/genres/)</expression>
+	<!-- The titles of a genre came up from its card (hm.cards: the cards had the focus last), in another order than A to Z -->
+	<expression name="hm_genre_opened">!String.IsEmpty(Window(Home).Property(hm.cards)) + $EXP[hm_genre_chosen] + ![Container.SortMethod(29) + Container.SortDirection(ascending)]</expression>
+	<!-- These have the letters at the left edge, where the icons of the menu are in other lists -->
+	<expression name="hm_has_az">[$EXP[hm_is_movies] | $EXP[hm_is_tvshows]] + ![$EXP[hm_videos_empty]]</expression>
+	<expression name="hm_sort_is_title">Container.SortMethod(29)</expression>
+	<!-- The helper has told which letters this list has, see HM_AzLetter -->
+	<expression name="hm_az_known">$EXP[hm_sort_is_title] + String.IsEqual(Window(Home).Property(hm.az.path),Container.FolderPath) + String.IsEqual(Window(Home).Property(hm.az.count),Container.NumItems)</expression>
+	<!-- The focused title is not the first one of its letter -->
+	<expression name="hm_az_inside">String.IsEqual(Container(50).ListItemNoWrap(-1).SortLetter,Container(50).ListItem.SortLetter)</expression>
+	<!-- The first of A to Z in this list is on this key of a phone: Kodi has an action to jump to the letters of a key -->
+	<expression name="hm_az_first_on_2">$EXP[hm_az_known] + [String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C)]</expression>
+	<expression name="hm_az_first_on_3">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C)] + [String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F)]</expression>
+	<expression name="hm_az_first_on_4">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C) | String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F)] + [String.Contains(Window(Home).Property(hm.az.letters),G) | String.Contains(Window(Home).Property(hm.az.letters),H) | String.Contains(Window(Home).Property(hm.az.letters),I)]</expression>
+	<expression name="hm_az_first_on_5">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C) | String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F) | String.Contains(Window(Home).Property(hm.az.letters),G) | String.Contains(Window(Home).Property(hm.az.letters),H) | String.Contains(Window(Home).Property(hm.az.letters),I)] + [String.Contains(Window(Home).Property(hm.az.letters),J) | String.Contains(Window(Home).Property(hm.az.letters),K) | String.Contains(Window(Home).Property(hm.az.letters),L)]</expression>
+	<expression name="hm_az_first_on_6">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C) | String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F) | String.Contains(Window(Home).Property(hm.az.letters),G) | String.Contains(Window(Home).Property(hm.az.letters),H) | String.Contains(Window(Home).Property(hm.az.letters),I) | String.Contains(Window(Home).Property(hm.az.letters),J) | String.Contains(Window(Home).Property(hm.az.letters),K) | String.Contains(Window(Home).Property(hm.az.letters),L)] + [String.Contains(Window(Home).Property(hm.az.letters),M) | String.Contains(Window(Home).Property(hm.az.letters),N) | String.Contains(Window(Home).Property(hm.az.letters),O)]</expression>
+	<expression name="hm_az_first_on_7">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C) | String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F) | String.Contains(Window(Home).Property(hm.az.letters),G) | String.Contains(Window(Home).Property(hm.az.letters),H) | String.Contains(Window(Home).Property(hm.az.letters),I) | String.Contains(Window(Home).Property(hm.az.letters),J) | String.Contains(Window(Home).Property(hm.az.letters),K) | String.Contains(Window(Home).Property(hm.az.letters),L) | String.Contains(Window(Home).Property(hm.az.letters),M) | String.Contains(Window(Home).Property(hm.az.letters),N) | String.Contains(Window(Home).Property(hm.az.letters),O)] + [String.Contains(Window(Home).Property(hm.az.letters),P) | String.Contains(Window(Home).Property(hm.az.letters),Q) | String.Contains(Window(Home).Property(hm.az.letters),R) | String.Contains(Window(Home).Property(hm.az.letters),S)]</expression>
+	<expression name="hm_az_first_on_8">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C) | String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F) | String.Contains(Window(Home).Property(hm.az.letters),G) | String.Contains(Window(Home).Property(hm.az.letters),H) | String.Contains(Window(Home).Property(hm.az.letters),I) | String.Contains(Window(Home).Property(hm.az.letters),J) | String.Contains(Window(Home).Property(hm.az.letters),K) | String.Contains(Window(Home).Property(hm.az.letters),L) | String.Contains(Window(Home).Property(hm.az.letters),M) | String.Contains(Window(Home).Property(hm.az.letters),N) | String.Contains(Window(Home).Property(hm.az.letters),O) | String.Contains(Window(Home).Property(hm.az.letters),P) | String.Contains(Window(Home).Property(hm.az.letters),Q) | String.Contains(Window(Home).Property(hm.az.letters),R) | String.Contains(Window(Home).Property(hm.az.letters),S)] + [String.Contains(Window(Home).Property(hm.az.letters),T) | String.Contains(Window(Home).Property(hm.az.letters),U) | String.Contains(Window(Home).Property(hm.az.letters),V)]</expression>
+	<expression name="hm_az_first_on_9">$EXP[hm_az_known] + ![String.Contains(Window(Home).Property(hm.az.letters),A) | String.Contains(Window(Home).Property(hm.az.letters),B) | String.Contains(Window(Home).Property(hm.az.letters),C) | String.Contains(Window(Home).Property(hm.az.letters),D) | String.Contains(Window(Home).Property(hm.az.letters),E) | String.Contains(Window(Home).Property(hm.az.letters),F) | String.Contains(Window(Home).Property(hm.az.letters),G) | String.Contains(Window(Home).Property(hm.az.letters),H) | String.Contains(Window(Home).Property(hm.az.letters),I) | String.Contains(Window(Home).Property(hm.az.letters),J) | String.Contains(Window(Home).Property(hm.az.letters),K) | String.Contains(Window(Home).Property(hm.az.letters),L) | String.Contains(Window(Home).Property(hm.az.letters),M) | String.Contains(Window(Home).Property(hm.az.letters),N) | String.Contains(Window(Home).Property(hm.az.letters),O) | String.Contains(Window(Home).Property(hm.az.letters),P) | String.Contains(Window(Home).Property(hm.az.letters),Q) | String.Contains(Window(Home).Property(hm.az.letters),R) | String.Contains(Window(Home).Property(hm.az.letters),S) | String.Contains(Window(Home).Property(hm.az.letters),T) | String.Contains(Window(Home).Property(hm.az.letters),U) | String.Contains(Window(Home).Property(hm.az.letters),V)] + [String.Contains(Window(Home).Property(hm.az.letters),W) | String.Contains(Window(Home).Property(hm.az.letters),X) | String.Contains(Window(Home).Property(hm.az.letters),Y) | String.Contains(Window(Home).Property(hm.az.letters),Z)]</expression>
 	<!-- Kodi puts ".." into an empty list; without it the list is still loading -->
 	<expression name="hm_videos_empty">Integer.IsEqual(Container.NumItems,0) + Integer.IsGreater(Container.NumAllItems,0)</expression>
 	<!-- Kodi hides watched or unwatched videos (setting kept from another skin). Control 10 holds the current choice. -->
 	<expression name="hm_watched_filter">!String.IsEmpty(Control.GetLabel(10)) + !String.IsEqual(Control.GetLabel(10),$LOCALIZE[16100]) + [Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos)]</expression>
+	<!-- The invisible list 5900 has found the show of the open seasons -->
+	<expression name="hm_show_known">String.IsEqual(Container(5900).ListItem.Title,Container.ShowTitle) + !String.IsEmpty(Container.ShowTitle)</expression>
 	<!-- Which options the sort panel has -->
-	<expression name="hm_sort_movies">Container.Content(movies) + String.StartsWith(Container.FolderPath,videodb://movies/)</expression>
-	<expression name="hm_sort_tvshows">Container.Content(tvshows) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)]</expression>
+	<expression name="hm_sort_movies">[Container.Content(movies) + String.StartsWith(Container.FolderPath,videodb://movies/)] | String.IsEqual(Container.FolderPath,videodb://movies/genres/)</expression>
+	<expression name="hm_sort_tvshows">Container.Content(tvshows) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)] | String.IsEqual(Container.FolderPath,videodb://tvshows/genres/)</expression>
 	<expression name="hm_sort_other">![$EXP[hm_sort_movies]] + ![$EXP[hm_sort_tvshows]]</expression>
 	<!-- Kodi disables its sort button (3) when a list has only one order -->
-	<expression name="hm_can_sort">[Control.IsEnabled(3) | $EXP[hm_watched_filter]] + !Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_videos_empty]]</expression>
+	<expression name="hm_can_sort">[Control.IsEnabled(3) | $EXP[hm_watched_filter] | $EXP[hm_is_genres]] + !Container.Content(seasons) + !Container.Content(episodes) + ![$EXP[hm_videos_empty]]</expression>
 
 	<!-- ==================== Labels ==================== -->
 
@@ -53,8 +88,8 @@
 	<!-- Header of the lists -->
 	<variable name="HM_VideosTitleVar">
 		<value condition="$EXP[hm_is_search]">$LOCALIZE[137]</value>
-		<value condition="$EXP[hm_is_movies]">$LOCALIZE[342]</value>
-		<value condition="$EXP[hm_is_tvshows]">$LOCALIZE[31206]</value>
+		<value condition="String.IsEqual(Container.FolderPath,videodb://movies/titles/) | String.IsEqual(Container.FolderPath,videodb://movies/genres/)">$LOCALIZE[342]</value>
+		<value condition="String.IsEqual(Container.FolderPath,videodb://tvshows/titles/) | String.IsEqual(Container.FolderPath,videodb://tvshows/genres/)">$LOCALIZE[31206]</value>
 		<value condition="!String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
 		<value condition="!String.IsEmpty(Container.FolderName)">$INFO[Container.FolderName]</value>
 		<value>$LOCALIZE[3]</value>
@@ -67,15 +102,19 @@
 		<value condition="Container.Content(movies)">$INFO[Container.NumItems,, $LOCALIZE[31221]]</value>
 		<value condition="Container.Content(tvshows) + Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31222]]</value>
 		<value condition="Container.Content(tvshows)">$INFO[Container.NumItems,, $LOCALIZE[31223]]</value>
+		<value condition="$EXP[hm_is_genres] + Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31401]]</value>
+		<value condition="$EXP[hm_is_genres]">$INFO[Container.NumItems,, $LOCALIZE[31402]]</value>
 		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31226]]</value>
 		<value>$INFO[Container.NumItems,, $LOCALIZE[31227]]</value>
 	</variable>
 	<variable name="HM_SortNameVar">
+		<value condition="$EXP[hm_is_genres]">$LOCALIZE[515]</value>
 		<value condition="Container.SortMethod(9)">$LOCALIZE[31253]</value>
 		<value>$INFO[Container.SortMethod]</value>
 	</variable>
 	<!-- Sort order in words that fit the method; Kodi's own words for the rare ones -->
 	<variable name="HM_SortDirectionVar">
+		<value condition="$EXP[hm_is_genres]"></value>
 		<value condition="[Container.SortMethod(1) | Container.SortMethod(7) | Container.SortMethod(29)] + Container.SortDirection(ascending)">$LOCALIZE[31239]</value>
 		<value condition="[Container.SortMethod(1) | Container.SortMethod(7) | Container.SortMethod(29)]">$LOCALIZE[31240]</value>
 		<value condition="[Container.SortMethod(2) | Container.SortMethod(16) | Container.SortMethod(40) | Container.SortMethod(41)] + Container.SortDirection(ascending)">$LOCALIZE[31242]</value>
@@ -95,8 +134,72 @@
 		<value>$LOCALIZE[31251]</value>
 	</variable>
 	<variable name="HM_SortFooterVar">
+		<value condition="$EXP[hm_is_genres]"></value>
 		<value condition="$EXP[hm_sort_other]">$LOCALIZE[31258]</value>
 		<value>$LOCALIZE[31252]</value>
+	</variable>
+	<!--
+		Letter of the focused title: A to Z, or # for everything else. In the title order it is the letter Kodi sorts by.
+		In other orders Kodi has none, so it comes from the title without "The", the only article Kodi skips in English.
+	-->
+	<variable name="HM_AzLetterVar">
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,A) | String.IsEqual(Container(50).ListItem.SortLetter,À) | String.IsEqual(Container(50).ListItem.SortLetter,Á) | String.IsEqual(Container(50).ListItem.SortLetter,Â) | String.IsEqual(Container(50).ListItem.SortLetter,Ã) | String.IsEqual(Container(50).ListItem.SortLetter,Ä) | String.IsEqual(Container(50).ListItem.SortLetter,Å) | String.IsEqual(Container(50).ListItem.SortLetter,Æ)]">A</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,B)">B</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,C) | String.IsEqual(Container(50).ListItem.SortLetter,Ç) | String.IsEqual(Container(50).ListItem.SortLetter,Ć) | String.IsEqual(Container(50).ListItem.SortLetter,Č)]">C</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,D) | String.IsEqual(Container(50).ListItem.SortLetter,Đ)]">D</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,E) | String.IsEqual(Container(50).ListItem.SortLetter,È) | String.IsEqual(Container(50).ListItem.SortLetter,É) | String.IsEqual(Container(50).ListItem.SortLetter,Ê) | String.IsEqual(Container(50).ListItem.SortLetter,Ë) | String.IsEqual(Container(50).ListItem.SortLetter,Ę) | String.IsEqual(Container(50).ListItem.SortLetter,Ě)]">E</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,F)">F</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,G)">G</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,H)">H</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,I) | String.IsEqual(Container(50).ListItem.SortLetter,Ì) | String.IsEqual(Container(50).ListItem.SortLetter,Í) | String.IsEqual(Container(50).ListItem.SortLetter,Î) | String.IsEqual(Container(50).ListItem.SortLetter,Ï) | String.IsEqual(Container(50).ListItem.SortLetter,İ)]">I</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,J)">J</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,K)">K</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,L) | String.IsEqual(Container(50).ListItem.SortLetter,Ł)]">L</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,M)">M</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,N) | String.IsEqual(Container(50).ListItem.SortLetter,Ñ) | String.IsEqual(Container(50).ListItem.SortLetter,Ń)]">N</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,O) | String.IsEqual(Container(50).ListItem.SortLetter,Ò) | String.IsEqual(Container(50).ListItem.SortLetter,Ó) | String.IsEqual(Container(50).ListItem.SortLetter,Ô) | String.IsEqual(Container(50).ListItem.SortLetter,Õ) | String.IsEqual(Container(50).ListItem.SortLetter,Ö) | String.IsEqual(Container(50).ListItem.SortLetter,Ø) | String.IsEqual(Container(50).ListItem.SortLetter,Œ)]">O</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,P)">P</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,Q)">Q</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,R) | String.IsEqual(Container(50).ListItem.SortLetter,Ř)]">R</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,S) | String.IsEqual(Container(50).ListItem.SortLetter,Ś) | String.IsEqual(Container(50).ListItem.SortLetter,Š) | String.IsEqual(Container(50).ListItem.SortLetter,Ş)]">S</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,T)">T</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,U) | String.IsEqual(Container(50).ListItem.SortLetter,Ù) | String.IsEqual(Container(50).ListItem.SortLetter,Ú) | String.IsEqual(Container(50).ListItem.SortLetter,Û) | String.IsEqual(Container(50).ListItem.SortLetter,Ü) | String.IsEqual(Container(50).ListItem.SortLetter,Ů)]">U</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,V)">V</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,W)">W</value>
+		<value condition="$EXP[hm_sort_is_title] + String.IsEqual(Container(50).ListItem.SortLetter,X)">X</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,Y) | String.IsEqual(Container(50).ListItem.SortLetter,Ý)]">Y</value>
+		<value condition="$EXP[hm_sort_is_title] + [String.IsEqual(Container(50).ListItem.SortLetter,Z) | String.IsEqual(Container(50).ListItem.SortLetter,Ź) | String.IsEqual(Container(50).ListItem.SortLetter,Ż) | String.IsEqual(Container(50).ListItem.SortLetter,Ž)]">Z</value>
+		<value condition="$EXP[hm_sort_is_title]">#</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,A) | String.StartsWith(Container(50).ListItem.Label,The A)">A</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,B) | String.StartsWith(Container(50).ListItem.Label,The B)">B</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,C) | String.StartsWith(Container(50).ListItem.Label,The C)">C</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,D) | String.StartsWith(Container(50).ListItem.Label,The D)">D</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,E) | String.StartsWith(Container(50).ListItem.Label,The E)">E</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,F) | String.StartsWith(Container(50).ListItem.Label,The F)">F</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,G) | String.StartsWith(Container(50).ListItem.Label,The G)">G</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,H) | String.StartsWith(Container(50).ListItem.Label,The H)">H</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,I) | String.StartsWith(Container(50).ListItem.Label,The I)">I</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,J) | String.StartsWith(Container(50).ListItem.Label,The J)">J</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,K) | String.StartsWith(Container(50).ListItem.Label,The K)">K</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,L) | String.StartsWith(Container(50).ListItem.Label,The L)">L</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,M) | String.StartsWith(Container(50).ListItem.Label,The M)">M</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,N) | String.StartsWith(Container(50).ListItem.Label,The N)">N</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,O) | String.StartsWith(Container(50).ListItem.Label,The O)">O</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,P) | String.StartsWith(Container(50).ListItem.Label,The P)">P</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,Q) | String.StartsWith(Container(50).ListItem.Label,The Q)">Q</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,R) | String.StartsWith(Container(50).ListItem.Label,The R)">R</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,S) | String.StartsWith(Container(50).ListItem.Label,The S)">S</value>
+		<value condition="[String.StartsWith(Container(50).ListItem.Label,T) + !String.StartsWith(Container(50).ListItem.Label,The )] | String.StartsWith(Container(50).ListItem.Label,The T)">T</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,U) | String.StartsWith(Container(50).ListItem.Label,The U)">U</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,V) | String.StartsWith(Container(50).ListItem.Label,The V)">V</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,W) | String.StartsWith(Container(50).ListItem.Label,The W)">W</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,X) | String.StartsWith(Container(50).ListItem.Label,The X)">X</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,Y) | String.StartsWith(Container(50).ListItem.Label,The Y)">Y</value>
+		<value condition="String.StartsWith(Container(50).ListItem.Label,Z) | String.StartsWith(Container(50).ListItem.Label,The Z)">Z</value>
+		<value>#</value>
+	</variable>
+	<variable name="HM_AzAskVar">
+		<value condition="[$EXP[hm_has_az]] + $EXP[hm_sort_is_title] + Integer.IsGreater(Container.NumItems,0) + ![$EXP[hm_az_known]]">ask</value>
 	</variable>
 	<!-- Cards of the poster grid -->
 	<variable name="HM_GridTitleVar">
@@ -295,6 +398,113 @@
 		<value condition="!String.IsEmpty(Container.Art(tvshow.fanart))">$INFO[Container.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
+	<!--
+		Picture of a genre card. The helper keeps the folder of every genre and a picture for it on the Home window
+		(genres.py), but a card cannot ask for "the picture of my folder", so it compares the folders one by one.
+		Kodi does that once when it draws the card, not in every frame.
+	-->
+	<variable name="HM_GenreArtVar">
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.0.path))">$INFO[Window(Home).Property(hm.genre.0.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.1.path))">$INFO[Window(Home).Property(hm.genre.1.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.2.path))">$INFO[Window(Home).Property(hm.genre.2.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.3.path))">$INFO[Window(Home).Property(hm.genre.3.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.4.path))">$INFO[Window(Home).Property(hm.genre.4.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.5.path))">$INFO[Window(Home).Property(hm.genre.5.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.6.path))">$INFO[Window(Home).Property(hm.genre.6.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.7.path))">$INFO[Window(Home).Property(hm.genre.7.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.8.path))">$INFO[Window(Home).Property(hm.genre.8.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.9.path))">$INFO[Window(Home).Property(hm.genre.9.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.10.path))">$INFO[Window(Home).Property(hm.genre.10.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.11.path))">$INFO[Window(Home).Property(hm.genre.11.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.12.path))">$INFO[Window(Home).Property(hm.genre.12.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.13.path))">$INFO[Window(Home).Property(hm.genre.13.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.14.path))">$INFO[Window(Home).Property(hm.genre.14.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.15.path))">$INFO[Window(Home).Property(hm.genre.15.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.16.path))">$INFO[Window(Home).Property(hm.genre.16.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.17.path))">$INFO[Window(Home).Property(hm.genre.17.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.18.path))">$INFO[Window(Home).Property(hm.genre.18.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.19.path))">$INFO[Window(Home).Property(hm.genre.19.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.20.path))">$INFO[Window(Home).Property(hm.genre.20.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.21.path))">$INFO[Window(Home).Property(hm.genre.21.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.22.path))">$INFO[Window(Home).Property(hm.genre.22.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.23.path))">$INFO[Window(Home).Property(hm.genre.23.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.24.path))">$INFO[Window(Home).Property(hm.genre.24.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.25.path))">$INFO[Window(Home).Property(hm.genre.25.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.26.path))">$INFO[Window(Home).Property(hm.genre.26.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.27.path))">$INFO[Window(Home).Property(hm.genre.27.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.28.path))">$INFO[Window(Home).Property(hm.genre.28.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.29.path))">$INFO[Window(Home).Property(hm.genre.29.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.30.path))">$INFO[Window(Home).Property(hm.genre.30.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.31.path))">$INFO[Window(Home).Property(hm.genre.31.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.32.path))">$INFO[Window(Home).Property(hm.genre.32.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.33.path))">$INFO[Window(Home).Property(hm.genre.33.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.34.path))">$INFO[Window(Home).Property(hm.genre.34.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.35.path))">$INFO[Window(Home).Property(hm.genre.35.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.36.path))">$INFO[Window(Home).Property(hm.genre.36.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.37.path))">$INFO[Window(Home).Property(hm.genre.37.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.38.path))">$INFO[Window(Home).Property(hm.genre.38.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.39.path))">$INFO[Window(Home).Property(hm.genre.39.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.40.path))">$INFO[Window(Home).Property(hm.genre.40.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.41.path))">$INFO[Window(Home).Property(hm.genre.41.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.42.path))">$INFO[Window(Home).Property(hm.genre.42.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.43.path))">$INFO[Window(Home).Property(hm.genre.43.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.44.path))">$INFO[Window(Home).Property(hm.genre.44.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.45.path))">$INFO[Window(Home).Property(hm.genre.45.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.46.path))">$INFO[Window(Home).Property(hm.genre.46.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.47.path))">$INFO[Window(Home).Property(hm.genre.47.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.48.path))">$INFO[Window(Home).Property(hm.genre.48.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.49.path))">$INFO[Window(Home).Property(hm.genre.49.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.50.path))">$INFO[Window(Home).Property(hm.genre.50.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.51.path))">$INFO[Window(Home).Property(hm.genre.51.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.52.path))">$INFO[Window(Home).Property(hm.genre.52.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.53.path))">$INFO[Window(Home).Property(hm.genre.53.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.54.path))">$INFO[Window(Home).Property(hm.genre.54.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.55.path))">$INFO[Window(Home).Property(hm.genre.55.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.56.path))">$INFO[Window(Home).Property(hm.genre.56.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.57.path))">$INFO[Window(Home).Property(hm.genre.57.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.58.path))">$INFO[Window(Home).Property(hm.genre.58.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.59.path))">$INFO[Window(Home).Property(hm.genre.59.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.60.path))">$INFO[Window(Home).Property(hm.genre.60.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.61.path))">$INFO[Window(Home).Property(hm.genre.61.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.62.path))">$INFO[Window(Home).Property(hm.genre.62.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.63.path))">$INFO[Window(Home).Property(hm.genre.63.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.64.path))">$INFO[Window(Home).Property(hm.genre.64.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.65.path))">$INFO[Window(Home).Property(hm.genre.65.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.66.path))">$INFO[Window(Home).Property(hm.genre.66.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.67.path))">$INFO[Window(Home).Property(hm.genre.67.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.68.path))">$INFO[Window(Home).Property(hm.genre.68.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.69.path))">$INFO[Window(Home).Property(hm.genre.69.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.70.path))">$INFO[Window(Home).Property(hm.genre.70.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.71.path))">$INFO[Window(Home).Property(hm.genre.71.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.72.path))">$INFO[Window(Home).Property(hm.genre.72.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.73.path))">$INFO[Window(Home).Property(hm.genre.73.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.74.path))">$INFO[Window(Home).Property(hm.genre.74.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.75.path))">$INFO[Window(Home).Property(hm.genre.75.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.76.path))">$INFO[Window(Home).Property(hm.genre.76.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.77.path))">$INFO[Window(Home).Property(hm.genre.77.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.78.path))">$INFO[Window(Home).Property(hm.genre.78.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.79.path))">$INFO[Window(Home).Property(hm.genre.79.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.80.path))">$INFO[Window(Home).Property(hm.genre.80.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.81.path))">$INFO[Window(Home).Property(hm.genre.81.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.82.path))">$INFO[Window(Home).Property(hm.genre.82.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.83.path))">$INFO[Window(Home).Property(hm.genre.83.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.84.path))">$INFO[Window(Home).Property(hm.genre.84.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.85.path))">$INFO[Window(Home).Property(hm.genre.85.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.86.path))">$INFO[Window(Home).Property(hm.genre.86.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.87.path))">$INFO[Window(Home).Property(hm.genre.87.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.88.path))">$INFO[Window(Home).Property(hm.genre.88.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.89.path))">$INFO[Window(Home).Property(hm.genre.89.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.90.path))">$INFO[Window(Home).Property(hm.genre.90.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.91.path))">$INFO[Window(Home).Property(hm.genre.91.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.92.path))">$INFO[Window(Home).Property(hm.genre.92.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.93.path))">$INFO[Window(Home).Property(hm.genre.93.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.94.path))">$INFO[Window(Home).Property(hm.genre.94.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.95.path))">$INFO[Window(Home).Property(hm.genre.95.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.96.path))">$INFO[Window(Home).Property(hm.genre.96.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.97.path))">$INFO[Window(Home).Property(hm.genre.97.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.98.path))">$INFO[Window(Home).Property(hm.genre.98.art)]</value>
+		<value condition="String.IsEqual(ListItem.FolderPath,Window(Home).Property(hm.genre.99.path))">$INFO[Window(Home).Property(hm.genre.99.art)]</value>
+	</variable>
 	<!-- Plain list -->
 	<variable name="HM_RowTitleVar">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31256]</value>
@@ -338,7 +548,7 @@
 			<width>1808</width>
 			<height>56</height>
 			<texture colordiffuse="bg">hm/scrim_top.png</texture>
-			<visible>Integer.IsGreater(Container(50).Row,0) | Container(50).HasPrevious | Container(53).HasPrevious</visible>
+			<visible>Integer.IsGreater(Container(50).Row,0) | Container(50).HasPrevious | Container(53).HasPrevious | Container(54).HasPrevious | Container(54).Row(2)</visible>
 			<animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">Visible</animation>
 			<animation effect="fade" start="100" end="0" time="200" tween="cubic" easing="out">Hidden</animation>
 		</control>
@@ -380,11 +590,12 @@
 			<align>right</align>
 			<visible>$EXP[hm_can_sort]</visible>
 			<!-- a grouplist gives its own left and right to the button in it -->
-			<onleft>7103</onleft>
+			<onleft condition="$EXP[hm_has_az]">5400</onleft>
+			<onleft condition="![$EXP[hm_has_az]]">7103</onleft>
 			<onright>noop</onright>
 			<control type="button" id="5001">
 				<description>Sort. Its own label is invisible and only makes it as wide as the words on top of it.</description>
-				<width min="180" max="700">auto</width>
+				<width min="180" max="670">auto</width>
 				<height>86</height>
 				<textoffsetx>54</textoffsetx>
 				<font>hm_label</font>
@@ -395,17 +606,19 @@
 				<label>$VAR[HM_SortNameVar]$VAR[HM_SortDirectionVar, ]</label>
 				<onup>noop</onup>
 				<ondown>50</ondown>
-				<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
+				<onback condition="$EXP[hm_back_is_menu]">7103</onback>
+				<onclick condition="String.IsEqual(Container.FolderPath,videodb://movies/genres/)">SetFocus(5106)</onclick>
+				<onclick condition="String.IsEqual(Container.FolderPath,videodb://tvshows/genres/)">SetFocus(5116)</onclick>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(40)">SetFocus(5102)</onclick>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(16)">SetFocus(5103)</onclick>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(17)">SetFocus(5104)</onclick>
 				<onclick condition="$EXP[hm_sort_movies] + Container.SortMethod(9)">SetFocus(5105)</onclick>
-				<onclick condition="$EXP[hm_sort_movies] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(9)]">SetFocus(5101)</onclick>
+				<onclick condition="$EXP[hm_sort_movies] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(9)] + ![$EXP[hm_is_genres]]">SetFocus(5101)</onclick>
 				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(40)">SetFocus(5112)</onclick>
 				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(16)">SetFocus(5113)</onclick>
 				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(17)">SetFocus(5114)</onclick>
 				<onclick condition="$EXP[hm_sort_tvshows] + Container.SortMethod(25)">SetFocus(5115)</onclick>
-				<onclick condition="$EXP[hm_sort_tvshows] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(25)]">SetFocus(5111)</onclick>
+				<onclick condition="$EXP[hm_sort_tvshows] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(25)] + ![$EXP[hm_is_genres]]">SetFocus(5111)</onclick>
 				<onclick condition="$EXP[hm_sort_other]">SetFocus(5121)</onclick>
 			</control>
 		</control>
@@ -440,8 +653,324 @@
 				<font>hm_meta</font>
 				<textcolor>text_secondary</textcolor>
 				<label>$VAR[HM_SortDirectionVar]</label>
-				<visible>!Container.SortMethod(0)</visible>
+				<visible>!Container.SortMethod(0) + ![$EXP[hm_is_genres]]</visible>
 			</control>
+		</control>
+	</include>
+
+	<!--
+		The letters #, A to Z at the left edge of Movies and TV Shows, 36px each between the safe margins.
+		5400 is one invisible button that has the focus for all of them; the ring is drawn around the letter of the
+		focused title. Up and Down send Kodi's own actions "previous letter" and "next letter" to the grid, so the grid
+		moves along, letters without titles are skipped and the order is always Kodi's. The actions only reach the
+		control with the focus: it goes to the grid and back before the next frame is drawn.
+		"Previous letter" first goes to the start of the current letter, so it is sent twice from any other title of it.
+		Kodi counts every digit as a letter of its own: # is left with a jump to the first of A to Z that the helper has
+		found (without the helper it takes a press for each digit) and entered from A at the first title.
+		In another order the first step changes to the order by title, A to Z (5402, then 5404).
+	-->
+	<include name="HM_AzStrip">
+		<control type="button" id="5400">
+			<include>HM_InvisibleButton</include>
+			<visible>$EXP[hm_has_az]</visible>
+			<onup condition="!$EXP[hm_sort_is_title]">SetProperty(hm.az.way,up,home)</onup>
+			<onup condition="!$EXP[hm_sort_is_title]">Container.SetSortMethod(29)</onup>
+			<onup condition="!$EXP[hm_sort_is_title]">SetFocus(5402)</onup>
+			<onup condition="$EXP[hm_sort_is_title]">SetFocus(50)</onup>
+			<onup condition="$EXP[hm_sort_is_title] + Container.SortDirection(ascending) + [String.IsEqual(Control.GetLabel(5401),#) | String.IsEqual(Control.GetLabel(5401),A)]">Action(FirstPage)</onup>
+			<onup condition="$EXP[hm_sort_is_title] + Container.SortDirection(ascending) + !String.IsEqual(Control.GetLabel(5401),#) + !String.IsEqual(Control.GetLabel(5401),A)">Action(PrevLetter)</onup>
+			<onup condition="$EXP[hm_sort_is_title] + Container.SortDirection(ascending) + !String.IsEqual(Control.GetLabel(5401),#) + !String.IsEqual(Control.GetLabel(5401),A) + $EXP[hm_az_inside]">Action(PrevLetter)</onup>
+			<onup condition="$EXP[hm_sort_is_title] + Container.SortDirection(descending) + !String.IsEqual(Control.GetLabel(5401),#)">Action(NextLetter)</onup>
+			<onup condition="$EXP[hm_sort_is_title]">SetFocus(5400)</onup>
+			<ondown condition="!$EXP[hm_sort_is_title]">SetProperty(hm.az.way,down,home)</ondown>
+			<ondown condition="!$EXP[hm_sort_is_title]">Container.SetSortMethod(29)</ondown>
+			<ondown condition="!$EXP[hm_sort_is_title]">SetFocus(5402)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title]">SetFocus(50)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_2]">Action(JumpSMS2)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_3]">Action(JumpSMS3)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_4]">Action(JumpSMS4)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_5]">Action(JumpSMS5)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_6]">Action(JumpSMS6)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_7]">Action(JumpSMS7)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_8]">Action(JumpSMS8)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_9]">Action(JumpSMS9)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + Container.SortDirection(ascending) + ![String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_known]]">Action(NextLetter)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + Container.SortDirection(descending) + ![String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_known]]">Action(PrevLetter)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title] + Container.SortDirection(descending) + ![String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_known]] + $EXP[hm_az_inside]">Action(PrevLetter)</ondown>
+			<ondown condition="$EXP[hm_sort_is_title]">SetFocus(5400)</ondown>
+			<onright>SetFocus(50)</onright>
+			<onclick>SetFocus(50)</onclick>
+			<onleft>SetProperty(hm.az.menu,1,home)</onleft>
+			<onleft>7103</onleft>
+			<onback>SetProperty(hm.az.menu,1,home)</onback>
+			<onback>7103</onback>
+		</control>
+		<control type="label" id="5401">
+			<left>-100</left>
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_AzLetterVar]</label>
+			<visible>$EXP[hm_has_az]</visible>
+		</control>
+		<control type="label" id="5403">
+			<left>-100</left>
+			<width>1</width>
+			<height>1</height>
+			<label>$VAR[HM_AzAskVar]</label>
+		</control>
+		<control type="button" id="5402">
+			<include>HM_InvisibleButton</include>
+			<onfocus condition="Container.SortDirection(descending)">Container.SetSortDirection</onfocus>
+			<onfocus>SetFocus(5404)</onfocus>
+		</control>
+		<control type="button" id="5404">
+			<include>HM_InvisibleButton</include>
+			<onfocus>SetFocus(50)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),up) + Container.SortDirection(ascending) + [String.IsEqual(Control.GetLabel(5401),#) | String.IsEqual(Control.GetLabel(5401),A)]">Action(FirstPage)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),up) + Container.SortDirection(ascending) + !String.IsEqual(Control.GetLabel(5401),#) + !String.IsEqual(Control.GetLabel(5401),A)">Action(PrevLetter)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),up) + Container.SortDirection(ascending) + !String.IsEqual(Control.GetLabel(5401),#) + !String.IsEqual(Control.GetLabel(5401),A) + $EXP[hm_az_inside]">Action(PrevLetter)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),up) + Container.SortDirection(descending) + !String.IsEqual(Control.GetLabel(5401),#)">Action(NextLetter)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_2]">Action(JumpSMS2)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_3]">Action(JumpSMS3)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_4]">Action(JumpSMS4)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_5]">Action(JumpSMS5)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_6]">Action(JumpSMS6)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_7]">Action(JumpSMS7)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_8]">Action(JumpSMS8)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_first_on_9]">Action(JumpSMS9)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + Container.SortDirection(ascending) + ![String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_known]]">Action(NextLetter)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + Container.SortDirection(descending) + ![String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_known]]">Action(PrevLetter)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.az.way),down) + Container.SortDirection(descending) + ![String.IsEqual(Control.GetLabel(5401),#) + $EXP[hm_az_known]] + $EXP[hm_az_inside]">Action(PrevLetter)</onfocus>
+			<onfocus>SetFocus(5400)</onfocus>
+		</control>
+		<control type="group">
+			<visible>$EXP[hm_has_az]</visible>
+			<include>HM_FadeWithMenu</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="#" />
+				<param name="top" value="54" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="A" />
+				<param name="top" value="90" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="B" />
+				<param name="top" value="126" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="C" />
+				<param name="top" value="162" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="D" />
+				<param name="top" value="198" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="E" />
+				<param name="top" value="234" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="F" />
+				<param name="top" value="270" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="G" />
+				<param name="top" value="306" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="H" />
+				<param name="top" value="342" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="I" />
+				<param name="top" value="378" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="J" />
+				<param name="top" value="414" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="K" />
+				<param name="top" value="450" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="L" />
+				<param name="top" value="486" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="M" />
+				<param name="top" value="522" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="N" />
+				<param name="top" value="558" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="O" />
+				<param name="top" value="594" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="P" />
+				<param name="top" value="630" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="Q" />
+				<param name="top" value="666" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="R" />
+				<param name="top" value="702" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="S" />
+				<param name="top" value="738" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="T" />
+				<param name="top" value="774" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="U" />
+				<param name="top" value="810" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="V" />
+				<param name="top" value="846" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="W" />
+				<param name="top" value="882" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="X" />
+				<param name="top" value="918" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="Y" />
+				<param name="top" value="954" />
+			</include>
+			<include content="HM_AzLetter">
+				<param name="letter" value="Z" />
+				<param name="top" value="990" />
+			</include>
+		</control>
+	</include>
+	<!-- One letter. Letters without titles are dimmed as soon as the helper has looked them up (hm.az.letters). -->
+	<include name="HM_AzLetter">
+		<definition>
+			<control type="group">
+				<left>36</left>
+				<top>$PARAM[top]</top>
+				<width>40</width>
+				<height>36</height>
+				<control type="label">
+					<width>40</width>
+					<height>36</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[letter]</label>
+					<visible>!String.IsEqual(Control.GetLabel(5401),$PARAM[letter])</visible>
+					<animation effect="fade" start="100" end="35" time="0" condition="$EXP[hm_az_known] + !String.Contains(Window(Home).Property(hm.az.letters),$PARAM[letter])">Conditional</animation>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Control.GetLabel(5401),$PARAM[letter])</visible>
+					<control type="image">
+						<left>-20</left>
+						<top>6</top>
+						<width>5</width>
+						<height>24</height>
+						<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+					</control>
+					<control type="image">
+						<left>-7</left>
+						<right>-7</right>
+						<top>-7</top>
+						<bottom>-7</bottom>
+						<texture border="16">hm/ring.png</texture>
+						<visible>Control.HasFocus(5400)</visible>
+					</control>
+					<control type="label">
+						<width>40</width>
+						<height>36</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text</textcolor>
+						<label>$PARAM[letter]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A genre: 528x297, a name on a picture from the helper, or on a plain card without it. The item is 560x329, the card is at 26,24 so its ring and zoom fit. -->
+	<include name="HM_GenreCard">
+		<definition>
+			<control type="group">
+				<left>26</left>
+				<top>24</top>
+				<width>528</width>
+				<height>297</height>
+				<include condition="$PARAM[focused]">HM_FocusZoom</include>
+				<control type="image">
+					<width>528</width>
+					<height>297</height>
+					<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+				</control>
+				<control type="image">
+					<width>528</width>
+					<height>297</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="hm/mask_wide.png">$VAR[HM_GenreArtVar]</texture>
+				</control>
+				<!-- white on this has at least 4.5:1 where the name is, also on a white picture -->
+				<control type="image">
+					<width>528</width>
+					<height>297</height>
+					<aspectratio scalediffuse="false">stretch</aspectratio>
+					<texture colordiffuse="bg" diffuse="hm/mask_wide.png">hm/scrim_genre.png</texture>
+				</control>
+				<control type="label">
+					<left>32</left>
+					<top>217</top>
+					<width>464</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>hm_heading</font>
+					<textcolor>text</textcolor>
+					<selectedcolor>text</selectedcolor>
+					<label>$VAR[HM_RowTitleVar]</label>
+				</control>
+				<include content="HM_FocusRing" condition="$PARAM[focused]">
+					<param name="id" value="54" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- The list that was just opened gets the sort order that was chosen for it, and the focus goes to its first card -->
+	<include name="HM_SortNewList">
+		<control type="button" id="5193">
+			<include>HM_InvisibleButton</include>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.sort),29) + !Container.SortMethod(29)">Container.SetSortMethod(29)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.sort),40) + !Container.SortMethod(40)">Container.SetSortMethod(40)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.sort),16) + !Container.SortMethod(16)">Container.SetSortMethod(16)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.sort),17) + !Container.SortMethod(17)">Container.SetSortMethod(17)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.sort),9) + !Container.SortMethod(9)">Container.SetSortMethod(9)</onfocus>
+			<onfocus condition="String.IsEqual(Window(Home).Property(hm.sort),25) + !Container.SortMethod(25)">Container.SetSortMethod(25)</onfocus>
+			<onfocus>SetFocus(5194)</onfocus>
+		</control>
+		<control type="button" id="5194">
+			<include>HM_InvisibleButton</include>
+			<onfocus condition="!String.IsEmpty(Window(Home).Property(hm.sort)) + String.IsEqual(Window(Home).Property(hm.order),5191) + Container.SortDirection(descending)">Container.SetSortDirection</onfocus>
+			<onfocus condition="!String.IsEmpty(Window(Home).Property(hm.sort)) + String.IsEqual(Window(Home).Property(hm.order),5190) + Container.SortDirection(ascending)">Container.SetSortDirection</onfocus>
+			<onfocus>SetFocus(50,0,absolute)</onfocus>
+		</control>
+		<control type="button" id="5195">
+			<include>HM_InvisibleButton</include>
+			<onfocus>SetFocus(54,0,absolute)</onfocus>
 		</control>
 	</include>
 
@@ -517,6 +1046,7 @@
 		A sort method. Choosing the current one turns the order around, another one starts in its natural order.
 			method  Kodi's number of the sort method
 			order   5190 to start descending, 5191 to start ascending
+			titles  folder of all titles, opened from the genre cards
 	-->
 	<include name="HM_SortOption">
 		<definition>
@@ -526,16 +1056,43 @@
 				<param name="up" value="$PARAM[up]" />
 				<param name="down" value="$PARAM[down]" />
 				<param name="label" value="$PARAM[label]" />
-				<onclick condition="Container.SortMethod($PARAM[method])">Container.SetSortDirection</onclick>
-				<onclick condition="!Container.SortMethod($PARAM[method])">Container.SetSortMethod($PARAM[method])</onclick>
-				<onclick condition="Container.SortMethod($PARAM[method])">SetFocus(5192)</onclick>
-				<onclick condition="!Container.SortMethod($PARAM[method])">SetFocus($PARAM[order])</onclick>
+				<onclick condition="![$EXP[hm_is_genres]] + Container.SortMethod($PARAM[method])">Container.SetSortDirection</onclick>
+				<onclick condition="![$EXP[hm_is_genres]] + !Container.SortMethod($PARAM[method])">Container.SetSortMethod($PARAM[method])</onclick>
+				<onclick condition="![$EXP[hm_is_genres]] + Container.SortMethod($PARAM[method])">SetFocus(5192)</onclick>
+				<onclick condition="![$EXP[hm_is_genres]] + !Container.SortMethod($PARAM[method])">SetFocus($PARAM[order])</onclick>
+				<onclick condition="$EXP[hm_is_genres]">SetProperty(hm.sort,$PARAM[method],home)</onclick>
+				<onclick condition="$EXP[hm_is_genres]">SetProperty(hm.order,$PARAM[order],home)</onclick>
+				<onclick condition="$EXP[hm_is_genres]">Container.Update($PARAM[titles],replace)</onclick>
+				<onclick condition="$EXP[hm_is_genres]">SetFocus(5193)</onclick>
 			</include>
 			<include content="HM_SortCurrent">
 				<param name="top" value="$PARAM[top]" />
 				<param name="label" value="$PARAM[label]" />
 				<param name="order" value="$VAR[HM_SortDirectionVar]" />
-				<param name="visible" value="Container.SortMethod($PARAM[method])" />
+				<param name="visible" value="![$EXP[hm_is_genres]] + Container.SortMethod($PARAM[method])" />
+			</include>
+		</definition>
+	</include>
+	<!-- The option "Genre": from all titles to the genre cards, from one genre back to the cards. genres: their folder -->
+	<include name="HM_SortGenre">
+		<definition>
+			<include content="HM_SortRow">
+				<param name="id" value="$PARAM[id]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="up" value="$PARAM[up]" />
+				<param name="down" value="$PARAM[down]" />
+				<param name="label" value="$LOCALIZE[515]" />
+				<onclick condition="$EXP[hm_is_genres]">SetFocus(54)</onclick>
+				<onclick condition="$EXP[hm_genre_chosen] + ![$EXP[hm_is_genres]]">SetFocus(50)</onclick>
+				<onclick condition="$EXP[hm_genre_chosen] + ![$EXP[hm_is_genres]]">Action(ParentDir)</onclick>
+				<onclick condition="![$EXP[hm_genre_chosen]]">Container.Update($PARAM[genres],replace)</onclick>
+				<onclick condition="![$EXP[hm_genre_chosen]]">SetFocus(5195)</onclick>
+			</include>
+			<include content="HM_SortCurrent">
+				<param name="top" value="$PARAM[top]" />
+				<param name="label" value="$LOCALIZE[515]" />
+				<param name="order" value="" />
+				<param name="visible" value="$EXP[hm_is_genres]" />
 			</include>
 		</definition>
 	</include>
@@ -600,12 +1157,12 @@
 		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(16)">SetFocus(5103)</onfocus>
 		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(17)">SetFocus(5104)</onfocus>
 		<onfocus condition="$EXP[hm_sort_movies] + Container.SortMethod(9)">SetFocus(5105)</onfocus>
-		<onfocus condition="$EXP[hm_sort_movies] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(9)]">SetFocus(5101)</onfocus>
+		<onfocus condition="$EXP[hm_sort_movies] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(9)] + ![$EXP[hm_is_genres]]">SetFocus(5101)</onfocus>
 		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(40)">SetFocus(5112)</onfocus>
 		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(16)">SetFocus(5113)</onfocus>
 		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(17)">SetFocus(5114)</onfocus>
 		<onfocus condition="$EXP[hm_sort_tvshows] + Container.SortMethod(25)">SetFocus(5115)</onfocus>
-		<onfocus condition="$EXP[hm_sort_tvshows] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(25)]">SetFocus(5111)</onfocus>
+		<onfocus condition="$EXP[hm_sort_tvshows] + ![Container.SortMethod(40) | Container.SortMethod(16) | Container.SortMethod(17) | Container.SortMethod(25)] + ![$EXP[hm_is_genres]]">SetFocus(5111)</onfocus>
 		<onfocus condition="$EXP[hm_sort_other]">SetFocus(5121)</onfocus>
 	</include>
 

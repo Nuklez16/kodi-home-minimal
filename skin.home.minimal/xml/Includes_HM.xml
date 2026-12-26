@@ -13,11 +13,17 @@
 		Order in a window: HM_Background, HM_Backdrop, page content, HM_MenuRail.
 
 		Control ids used here, keep them free in any window that includes HM_MenuRail:
-			7100 the rail   7101 menu items   7102 Settings   7103 "open the menu"   7104 current section
+			7100 the rail   7101 menu items   7102 Settings   7103 "open the menu"   7104 current section   7105 Power
 	-->
 
+	<!-- A menu item of the current section. Under a dialog (Power) the label 7104 cannot be read, so 7103 keeps a copy. -->
+	<expression name="hm_menu_current">String.IsEqual(ListItem.Property(section),Control.GetLabel(7104)) | [String.IsEmpty(Control.GetLabel(7104)) + String.IsEqual(ListItem.Property(section),Window(Home).Property(hm.section))]</expression>
 	<!-- True while the menu rail has focus and is wide open -->
 	<expression name="hm_menu_open">ControlGroup(7100).HasFocus</expression>
+
+	<!-- The same for the names in the menu items. Items look at the dialog on top, so the power menu needs a sign (hm.power)
+	     that it was opened from the menu. DialogButtonMenu.xml takes it away. -->
+	<expression name="hm_menu_labels">ControlGroup(7100).HasFocus | [Window.IsActive(shutdownmenu) + !String.IsEmpty(Window(Home).Property(hm.power))]</expression>
 
 	<!-- ==================== Page ==================== -->
 
@@ -500,12 +506,16 @@
 		Include it once, after the page content (it also draws the scrim over the page).
 			section  what the page belongs to: search, home, movies, tvshows, livetv or settings.
 			         Text, $INFO or $VAR, so a window that serves several sections can pass a variable.
-			page     id of the control that takes the focus when the menu closes (Right, Back) or an item is
-			         chosen. Its onfocus must not contain SetFocus: Kodi runs onfocus actions a moment later, by
+			page     id of the control that takes the focus when an item is chosen. Its onfocus must not contain SetFocus: Kodi runs onfocus actions a moment later, by
 			         then in the window the item opened, which loses its focus. A group with a default control works.
+			back     id of the control that takes the focus when the menu closes without a choice (Right, Back).
+			         Usually the same as page. It may pass the focus on in its onfocus.
+			resting  condition: show the icons while the menu is closed. Pages that need the place of the icons for
+			         something else set it to false for as long as they do; the open menu then covers that.
 		Open it with SetFocus(7103) (onleft of the first card, onback): that focuses the current section.
 	-->
 	<include name="HM_MenuRail">
+		<param name="resting">true</param>
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -532,6 +542,7 @@
 				<height>1</height>
 				<texturefocus></texturefocus>
 				<texturenofocus></texturenofocus>
+				<onfocus>SetProperty(hm.section,$INFO[Control.GetLabel(7104)],home)</onfocus>
 				<onfocus condition="String.IsEqual(Control.GetLabel(7104),search)">SetFocus(7101,0,absolute)</onfocus>
 				<onfocus condition="String.IsEqual(Control.GetLabel(7104),home)">SetFocus(7101,1,absolute)</onfocus>
 				<onfocus condition="String.IsEqual(Control.GetLabel(7104),movies)">SetFocus(7101,2,absolute)</onfocus>
@@ -573,6 +584,8 @@
 					<top>300</top>
 					<width>360</width>
 					<height>480</height>
+					<visible allowhiddenfocus="true">$EXP[hm_menu_open] | [$PARAM[resting]]</visible>
+					<include>HM_MenuFade</include>
 					<!-- four items instead of five: keep them centred -->
 					<animation effect="slide" end="0,48" time="0" condition="!System.HasPVRAddon">Conditional</animation>
 					<orientation>vertical</orientation>
@@ -580,8 +593,8 @@
 					<onup>noop</onup>
 					<ondown>7102</ondown>
 					<onleft>noop</onleft>
-					<onright>$PARAM[page]</onright>
-					<onback>$PARAM[page]</onback>
+					<onright>$PARAM[back]</onright>
+					<onback>$PARAM[back]</onback>
 					<include content="HM_MenuItemLayouts">
 						<param name="id" value="7101" />
 					</include>
@@ -633,16 +646,18 @@
 				</control>
 				<control type="list" id="7102">
 					<left>0</left>
-					<top>938</top>
+					<top>842</top>
 					<width>360</width>
 					<height>96</height>
+					<visible allowhiddenfocus="true">$EXP[hm_menu_open] | [$PARAM[resting]]</visible>
+					<include>HM_MenuFade</include>
 					<orientation>vertical</orientation>
 					<scrolltime>0</scrolltime>
 					<onup>SetFocus(7101,99,absolute)</onup>
-					<ondown>noop</ondown>
+					<ondown>7105</ondown>
 					<onleft>noop</onleft>
-					<onright>$PARAM[page]</onright>
-					<onback>$PARAM[page]</onback>
+					<onright>$PARAM[back]</onright>
+					<onback>$PARAM[back]</onback>
 					<include content="HM_MenuItemLayouts">
 						<param name="id" value="7102" />
 					</include>
@@ -653,6 +668,34 @@
 							<property name="section">settings</property>
 							<onclick>SetFocus($PARAM[page])</onclick>
 							<onclick>ActivateWindow(Settings)</onclick>
+						</item>
+					</content>
+				</control>
+				<control type="list" id="7105">
+					<left>0</left>
+					<top>938</top>
+					<width>360</width>
+					<height>96</height>
+					<visible allowhiddenfocus="true">$EXP[hm_menu_open] | [$PARAM[resting]]</visible>
+					<include>HM_MenuFade</include>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<onup>7102</onup>
+					<ondown>noop</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[back]</onright>
+					<onback>$PARAM[back]</onback>
+					<include content="HM_MenuItemLayouts">
+						<param name="id" value="7105" />
+					</include>
+					<content>
+						<item>
+							<label>$LOCALIZE[31400]</label>
+							<icon>hm/icon_power.png</icon>
+							<property name="section">power</property>
+							<!-- a dialog: the menu stays open behind it and has the focus again when it closes -->
+							<onclick>SetProperty(hm.power,1,home)</onclick>
+							<onclick>ActivateWindow(ShutdownMenu)</onclick>
 						</item>
 					</content>
 				</control>
@@ -714,7 +757,7 @@
 			<width>328</width>
 			<height>80</height>
 			<control type="group">
-				<visible>String.IsEqual(ListItem.Property(section),Control.GetLabel(7104))</visible>
+				<visible>$EXP[hm_menu_current]</visible>
 				<control type="image">
 					<left>4</left>
 					<top>22</top>
@@ -738,11 +781,11 @@
 					<font>hm_label</font>
 					<textcolor>text</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[hm_menu_open]">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[hm_menu_labels]">Conditional</animation>
 				</control>
 			</control>
 			<control type="group">
-				<visible>!String.IsEqual(ListItem.Property(section),Control.GetLabel(7104))</visible>
+				<visible>![$EXP[hm_menu_current]]</visible>
 				<control type="image">
 					<left>20</left>
 					<top>20</top>
@@ -759,7 +802,7 @@
 					<font>hm_label</font>
 					<textcolor>text_secondary</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[hm_menu_open]">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[hm_menu_labels]">Conditional</animation>
 				</control>
 			</control>
 		</control>

@@ -6,7 +6,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import entries, listing, log, strings
+from resources.lib import entries, letters, listing, log, strings
 from resources.lib.library import Library
 
 ROOT = (("continue", strings.CONTINUE_WATCHING),
@@ -31,6 +31,8 @@ def run(argv):
         elif action in ROUTES:
             content, builder, category = ROUTES[action]
             _finish(handle, content, builder(Library(), strings.format_strings()), category)
+        elif action == "letters":  # RunPlugin, not a listing
+            letters.publish()
         elif action == "search":
             _search(handle, argv[0] + argv[2], params.get("q"))
         else:

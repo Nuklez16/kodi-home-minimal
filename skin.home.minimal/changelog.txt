@@ -1,3 +1,14 @@
+[B]0.2.0[/B]
+- Power button at the bottom of the menu
+- Letters at the left edge of Movies and TV Shows: go there with Left, then Up and Down jump from letter to letter
+- "Genre" among the sort options of Movies and TV Shows: a card for every genre, which opens its films or shows
+- The menu in Movies and TV Shows opens with Back, or with Left from the letters
+- Pictures on the genre cards
+- OK on a film or episode opens its page: facts, plot, cast and buttons to play or resume, see the trailer, mark as watched and add to the favourites. The Play key still plays at once
+- The page of a show has its studio, first date and number of watched episodes, and "Cast and details" above the seasons
+- Home screen: Right on the last poster goes back to the first, Down on the last row goes to the first
+- Helper: tells the skin which first letters a list has, picks the genre pictures, runs the Watched and Favourite buttons and sets Kodi's "Default select action" to "Show information" once
+
 [B]0.1.0[/B]
 - First version, based on Estuary
 - Home screen with one row at a time: Continue watching, Recently added TV Shows, Recently added Movies

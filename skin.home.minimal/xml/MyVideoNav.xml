@@ -6,7 +6,7 @@
 	-->
 	<defaultcontrol always="true">50</defaultcontrol>
 	<backgroundcolor>bg</backgroundcolor>
-	<views>50,51,52,53</views>
+	<views>50,51,52,53,54</views>
 	<controls>
 		<include>HM_Background</include>
 		<!-- Controls that Kodi fills or that the skin needs to know about. They are never on screen. -->
@@ -32,6 +32,13 @@
 				<onfocus>SetFocus(50,0,absolute)</onfocus>
 				<include>HM_FocusCurrentSort</include>
 			</control>
+			<include>HM_SortNewList</include>
+			<control type="button" id="5009">
+				<include>HM_InvisibleButton</include>
+				<onfocus condition="!String.IsEmpty(Window(Home).Property(hm.az.menu)) + $EXP[hm_has_az]">SetFocus(5400)</onfocus>
+				<onfocus condition="String.IsEmpty(Window(Home).Property(hm.az.menu)) | ![$EXP[hm_has_az]]">SetFocus(5000)</onfocus>
+				<onfocus>ClearProperty(hm.az.menu,home)</onfocus>
+			</control>
 			<control type="list" id="5900">
 				<width>10</width>
 				<height>10</height>
@@ -54,7 +61,7 @@
 			<defaultcontrol always="true">50</defaultcontrol>
 			<!-- ==================== Lists ==================== -->
 			<control type="group">
-				<visible>[$EXP[hm_view_posters] | $EXP[hm_view_list]] + ![$EXP[hm_videos_empty]]</visible>
+				<visible>[$EXP[hm_view_posters] | $EXP[hm_view_list] | $EXP[hm_is_genres]] + ![$EXP[hm_videos_empty]]</visible>
 				<include>HM_WindowFade</include>
 				<!--
 					The panel is two and a half rows high and only scrolls when the focus leaves its second row.
@@ -73,9 +80,16 @@
 					<preloaditems>1</preloaditems>
 					<onup condition="$EXP[hm_can_sort]">SetFocus(5001)</onup>
 					<ondown>noop</ondown>
-					<onleft>7103</onleft>
+					<onleft condition="$EXP[hm_has_az]">5400</onleft>
+					<onleft condition="![$EXP[hm_has_az]]">7103</onleft>
 					<onright>noop</onright>
-					<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
+					<onback condition="$EXP[hm_back_is_menu]">7103</onback>
+					<onfocus>ClearProperty(hm.az.menu,home)</onfocus>
+					<!-- A genre opens by title, A to Z. Kodi would take the direction of the list that was sorted last. -->
+					<onfocus condition="$EXP[hm_genre_opened]">SetProperty(hm.sort,29,home)</onfocus>
+					<onfocus condition="$EXP[hm_genre_opened]">SetProperty(hm.order,5191,home)</onfocus>
+					<onfocus condition="$EXP[hm_genre_opened]">SetFocus(5193)</onfocus>
+					<onfocus>ClearProperty(hm.cards,home)</onfocus>
 					<viewtype label="31220">icon</viewtype>
 					<visible>$EXP[hm_view_posters]</visible>
 					<include content="HM_PosterLayouts">
@@ -129,7 +143,52 @@
 						</control>
 					</focusedlayout>
 				</control>
+				<!--
+					Genres. Two rows fit and the third looks out below them. When the focus gets there the slide brings it to
+					the place of the second or, on the last row, up to the bottom margin; from then on the panel scrolls.
+				-->
+				<control type="panel" id="54">
+					<left>150</left>
+					<top>158</top>
+					<width>1720</width>
+					<height>1300</height>
+					<animation effect="slide" end="0,-329" time="200" tween="sine" easing="inout" condition="Container(54).Row(2) + Container(54).HasNext">Conditional</animation>
+					<animation effect="slide" end="0,-111" time="200" tween="sine" easing="inout" condition="Container(54).Row(2) + !Container(54).HasNext">Conditional</animation>
+					<orientation>vertical</orientation>
+					<scrolltime tween="sine" easing="inout">200</scrolltime>
+					<preloaditems>1</preloaditems>
+					<onup condition="$EXP[hm_can_sort]">SetFocus(5001)</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback>7103</onback>
+					<onfocus>SetProperty(hm.cards,1,home)</onfocus>
+					<viewtype label="135">icon</viewtype>
+					<visible>$EXP[hm_is_genres]</visible>
+					<itemlayout width="560" height="329">
+						<include content="HM_GenreCard">
+							<param name="focused" value="false" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="560" height="329">
+						<include content="HM_GenreCard">
+							<param name="focused" value="true" />
+						</include>
+					</focusedlayout>
+				</control>
+				<!-- The screen ends in the middle of the names in the third row: they fade out instead of being cut -->
+				<control type="image">
+					<left>112</left>
+					<top>960</top>
+					<width>1808</width>
+					<height>120</height>
+					<texture colordiffuse="bg">hm/scrim_card.png</texture>
+					<visible>$EXP[hm_is_genres] + Integer.IsGreater(Container(54).NumItems,6) + ![Container(54).Row(2) + !Container(54).HasNext]</visible>
+					<animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="200" tween="cubic" easing="out">Hidden</animation>
+				</control>
 				<include>HM_VideosHeader</include>
+				<include>HM_AzStrip</include>
 			</control>
 
 			<!-- ==================== Seasons of a show ==================== -->
@@ -139,11 +198,52 @@
 				<include content="HM_Backdrop">
 					<param name="image" value="$VAR[HM_ShowBackdropVar]" />
 				</include>
-				<include content="HM_HeroText">
+				<!-- The page of a show. The facts come from 5900 and are held back until that is about this show. -->
+				<include content="HM_PageText">
+					<param name="left" value="176" />
+					<param name="height" value="395" />
+					<param name="lines_height" value="126" />
 					<param name="title" value="$VAR[HM_ShowTitleVar]" />
-					<param name="facts" value="$VAR[HM_ShowFactsVar]" />
+					<param name="line" value="$VAR[HM_ShowFactsVar]" />
 					<param name="plot" value="$VAR[HM_ShowPlotVar]" />
+					<param name="label1" value="$LOCALIZE[572]" />
+					<param name="value1" value="$INFO[Container(5900).ListItem.Studio]" />
+					<param name="visible1" value="$EXP[hm_show_known] + !String.IsEmpty(Container(5900).ListItem.Studio)" />
+					<param name="label2" value="$LOCALIZE[31407]" />
+					<param name="value2" value="$INFO[Container(5900).ListItem.Premiered]" />
+					<param name="visible2" value="$EXP[hm_show_known] + !String.IsEmpty(Container(5900).ListItem.Premiered)" />
+					<param name="label3" value="$LOCALIZE[16102]" />
+					<param name="value3" value="$INFO[Container(5900).ListItem.Property(WatchedEpisodes)] $LOCALIZE[31235] $INFO[Container(5900).ListItem.Property(TotalEpisodes)]" />
+					<param name="visible3" value="$EXP[hm_show_known] + Integer.IsGreater(Container(5900).ListItem.Property(TotalEpisodes),0)" />
 				</include>
+				<!-- In the place of the Sort button of the lists, reached with Up as there. For remotes without an Info key. -->
+				<control type="grouplist">
+					<left>1131</left>
+					<top>45</top>
+					<width>700</width>
+					<height>86</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<control type="button" id="5301">
+						<width min="180" max="670">auto</width>
+						<height>86</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<textoffsetx>35</textoffsetx>
+						<font>hm_label</font>
+						<textcolor>text</textcolor>
+						<focusedcolor>text</focusedcolor>
+						<texturefocus border="16">hm/button-fo.png</texturefocus>
+						<texturenofocus border="16">hm/button-nofo.png</texturenofocus>
+						<label>$LOCALIZE[31413]</label>
+						<onup>noop</onup>
+						<ondown>51</ondown>
+						<onclick>SetFocus(51)</onclick>
+						<onclick>Action(Info)</onclick>
+					</control>
+				</control>
 				<include content="HM_RowHeading">
 					<param name="heading" value="$LOCALIZE[33054]" />
 					<param name="hint" value="$VAR[HM_ShowHintVar]" />
@@ -156,7 +256,7 @@
 					<orientation>horizontal</orientation>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
-					<onup>noop</onup>
+					<onup>5301</onup>
 					<ondown>noop</ondown>
 					<onleft>7103</onleft>
 					<onright>noop</onright>
@@ -280,7 +380,7 @@
 						<onclick condition="![$EXP[hm_is_movies] | $EXP[hm_is_tvshows] | $EXP[hm_watched_filter]]">Action(Back)</onclick>
 						<onup>noop</onup>
 						<ondown>noop</ondown>
-						<onback condition="$EXP[hm_is_movies] | $EXP[hm_is_tvshows]">7103</onback>
+						<onback condition="$EXP[hm_back_is_menu]">7103</onback>
 					</control>
 				</control>
 			</control>
@@ -316,96 +416,120 @@
 				<visible>$EXP[hm_sort_movies]</visible>
 				<include content="HM_SortOption">
 					<param name="id" value="5101" />
-					<param name="top" value="301" />
+					<param name="top" value="253" />
 					<param name="up" value="noop" />
 					<param name="down" value="5102" />
 					<param name="label" value="$LOCALIZE[556]" />
 					<param name="method" value="29" />
 					<param name="order" value="5191" />
+					<param name="titles" value="videodb://movies/titles/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5102" />
-					<param name="top" value="397" />
+					<param name="top" value="349" />
 					<param name="up" value="5101" />
 					<param name="down" value="5103" />
 					<param name="label" value="$LOCALIZE[570]" />
 					<param name="method" value="40" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://movies/titles/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5103" />
-					<param name="top" value="493" />
+					<param name="top" value="445" />
 					<param name="up" value="5102" />
 					<param name="down" value="5104" />
 					<param name="label" value="$LOCALIZE[562]" />
 					<param name="method" value="16" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://movies/titles/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5104" />
-					<param name="top" value="589" />
+					<param name="top" value="541" />
 					<param name="up" value="5103" />
 					<param name="down" value="5105" />
 					<param name="label" value="$LOCALIZE[563]" />
 					<param name="method" value="17" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://movies/titles/" />
+				</include>
+				<include content="HM_SortGenre">
+					<param name="id" value="5106" />
+					<param name="top" value="733" />
+					<param name="up" value="5105" />
+					<param name="down" value="5130" />
+					<param name="genres" value="videodb://movies/genres/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5105" />
-					<param name="top" value="685" />
+					<param name="top" value="637" />
 					<param name="up" value="5104" />
-					<param name="down" value="5130" />
+					<param name="down" value="5106" />
 					<param name="label" value="$LOCALIZE[31253]" />
 					<param name="method" value="9" />
 					<param name="order" value="5191" />
+					<param name="titles" value="videodb://movies/titles/" />
 				</include>
 			</control>
 			<control type="group">
 				<visible>$EXP[hm_sort_tvshows]</visible>
 				<include content="HM_SortOption">
 					<param name="id" value="5111" />
-					<param name="top" value="301" />
+					<param name="top" value="253" />
 					<param name="up" value="noop" />
 					<param name="down" value="5112" />
 					<param name="label" value="$LOCALIZE[556]" />
 					<param name="method" value="29" />
 					<param name="order" value="5191" />
+					<param name="titles" value="videodb://tvshows/titles/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5112" />
-					<param name="top" value="397" />
+					<param name="top" value="349" />
 					<param name="up" value="5111" />
 					<param name="down" value="5113" />
 					<param name="label" value="$LOCALIZE[570]" />
 					<param name="method" value="40" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://tvshows/titles/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5113" />
-					<param name="top" value="493" />
+					<param name="top" value="445" />
 					<param name="up" value="5112" />
 					<param name="down" value="5114" />
 					<param name="label" value="$LOCALIZE[562]" />
 					<param name="method" value="16" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://tvshows/titles/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5114" />
-					<param name="top" value="589" />
+					<param name="top" value="541" />
 					<param name="up" value="5113" />
 					<param name="down" value="5115" />
 					<param name="label" value="$LOCALIZE[563]" />
 					<param name="method" value="17" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://tvshows/titles/" />
+				</include>
+				<include content="HM_SortGenre">
+					<param name="id" value="5116" />
+					<param name="top" value="733" />
+					<param name="up" value="5115" />
+					<param name="down" value="5130" />
+					<param name="genres" value="videodb://tvshows/genres/" />
 				</include>
 				<include content="HM_SortOption">
 					<param name="id" value="5115" />
-					<param name="top" value="685" />
+					<param name="top" value="637" />
 					<param name="up" value="5114" />
-					<param name="down" value="5130" />
+					<param name="down" value="5116" />
 					<param name="label" value="$LOCALIZE[20360]" />
 					<param name="method" value="25" />
 					<param name="order" value="5190" />
+					<param name="titles" value="videodb://tvshows/titles/" />
 				</include>
 			</control>
 			<control type="group">
@@ -437,12 +561,12 @@
 				<visible>$EXP[hm_watched_filter]</visible>
 				<include content="HM_SortRow">
 					<param name="id" value="5130" />
-					<param name="top" value="813" />
+					<param name="top" value="845" />
 					<param name="up" value="noop" />
 					<param name="down" value="noop" />
 					<param name="label" value="$LOCALIZE[31257]" />
-					<onup condition="$EXP[hm_sort_movies]">SetFocus(5105)</onup>
-					<onup condition="$EXP[hm_sort_tvshows]">SetFocus(5115)</onup>
+					<onup condition="$EXP[hm_sort_movies]">SetFocus(5106)</onup>
+					<onup condition="$EXP[hm_sort_tvshows]">SetFocus(5116)</onup>
 					<onup condition="$EXP[hm_sort_other]">SetFocus(5122)</onup>
 					<onclick>SetFocus(5001)</onclick>
 					<onclick>SendClick(10025,14)</onclick>
@@ -463,6 +587,8 @@
 		<include content="HM_MenuRail">
 			<param name="section" value="$VAR[HM_VideosSectionVar]" />
 			<param name="page" value="5000" />
+			<param name="back" value="5009" />
+			<param name="resting" value="![$EXP[hm_has_az]]" />
 		</include>
 	</controls>
 </window>

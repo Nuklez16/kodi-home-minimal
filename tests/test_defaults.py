@@ -28,7 +28,7 @@ def defaults(monkeypatch, tmp_path):
 
 def test_applied_once_after_a_normal_exit(defaults):
     defaults.apply_once()
-    assert [c["setting"] for c in defaults.calls] == [name for name, _ in defaults.SETTINGS]
+    assert [c["setting"] for c in defaults.calls] == [name for _, name, _ in defaults.SETTINGS]
     defaults.confirm()
     defaults.apply_once()
     assert len(defaults.calls) == len(defaults.SETTINGS)
@@ -44,3 +44,40 @@ def test_profile_that_confirmed_nothing_stays_untouched(defaults):
     defaults.confirm()
     defaults.apply_once()
     assert len(defaults.calls) == len(defaults.SETTINGS)
+
+
+def old_marker(tmp_path, text):
+    (tmp_path / "profile").mkdir()
+    (tmp_path / "profile" / "defaults-applied").write_text(text)
+
+
+def new_ones(defaults):
+    return [name for since, name, _ in defaults.SETTINGS if since == 2]
+
+
+def test_update_sets_only_the_new_ones(defaults, tmp_path):
+    old_marker(tmp_path, "done")
+    defaults.apply_once()
+    assert [c["setting"] for c in defaults.calls] == new_ones(defaults)
+    defaults.confirm()
+    defaults.apply_once()
+    assert len(defaults.calls) == 1
+
+
+def test_update_and_crash_sets_only_the_new_ones_again(defaults, tmp_path):
+    old_marker(tmp_path, "done")
+    for _ in range(4):
+        defaults.apply_once()
+    assert [c["setting"] for c in defaults.calls] == 2 * new_ones(defaults)
+
+
+def test_update_after_an_unconfirmed_first_session(defaults, tmp_path):
+    old_marker(tmp_path, "pending")
+    defaults.apply_once()
+    assert len(defaults.calls) == len(defaults.SETTINGS)
+
+
+def test_an_empty_marker_counts_as_the_first_version(defaults, tmp_path):
+    old_marker(tmp_path, "")
+    defaults.apply_once()
+    assert [c["setting"] for c in defaults.calls] == new_ones(defaults)

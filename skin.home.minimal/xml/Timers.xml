@@ -64,4 +64,12 @@
         <stop>!Control.HasFocus(5300) | !Window.IsActive(videos)</stop>
         <onstart>SetFocus(50)</onstart>
     </timer>
+    <!-- The helper answers in hm.az.path, hm.az.count and hm.az.letters. Asked again after a while if the list has changed since. -->
+    <timer>
+        <name>hm_az_letters</name>
+        <description>Videos: ask the helper which letters the list has</description>
+        <start>Window.IsActive(videos) + !System.HasActiveModalDialog + System.AddonIsEnabled(plugin.video.homeminimal) + String.IsEqual(Control.GetLabel(5403),ask)</start>
+        <stop>Integer.IsGreater(Skin.TimerElapsedSecs(hm_az_letters),4) | !Window.IsActive(videos) | !String.IsEqual(Control.GetLabel(5403),ask)</stop>
+        <onstart>RunPlugin(plugin://plugin.video.homeminimal/?action=letters)</onstart>
+    </timer>
 </timers>

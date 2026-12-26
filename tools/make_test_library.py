@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Generate a deterministic sample video library (NFO + artwork + tiny mp4s) for skin testing.
 
-Usage: make_test_library.py [DEST] [--force]
+Usage: make_test_library.py [DEST] [--force] [--extra N]
+--extra N adds N more films and N // 4 more shows (one episode each) with many first letters, some digits and
+articles, for scrolling and jumping by letter. None start with Q or X. Give it a DEST of its own.
 Also writes DEST/manifest.json, which kodi-test.sh uses to apply watched/resume state.
 Needs: ffmpeg, Pillow.
 """
+import argparse
 import colorsys
 import datetime as dt
 import hashlib
@@ -19,7 +22,7 @@ from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 DEFAULT_DEST = "/tmp/claude-0/s/326009767698/scratchpad/kodi/library"
-VERSION = 2
+VERSION = 3
 
 # title, year, minutes, rating, genre, watched, resume%, plot
 MOVIES = [
@@ -57,6 +60,33 @@ SPECIAL_EPISODE_TITLES = {
     ("Ironbark Lane", 3): ["Bin Night", "The Cat at Number Nine", "A Wet Weekend", "For Sale",
                            "Blackout", "Street Party", "The Long Way Round", "Eleven Houses"],
 }
+
+
+# --extra: first and second words of titles. Not a title starts with Q or X.
+EXTRA_FIRST = ["Amber", "The Brass", "10", "Copper", "Distant", "Élan", "Fallen", "A Gentle", "Hidden", "Iron", "Jade",
+               "The Keen", "Lost", "Moonlit", "2001", "Northern", "Open", "Painted", "Restless", "Silver", "The Tall",
+               "Upper", "Velvet", "Wandering", "Young", "Zero", "300", "Silent", "Marble", "Crimson"]
+EXTRA_SECOND = ["Harbour", "Orchard", "Signals", "Valley", "Passage", "Winters", "Machine", "Letters", "Garden", "Tides"]
+EXTRA_GENRES = ["Action", "Adventure", "Biography", "Comedy", "Crime", "Disaster", "Documentary", "Drama", "Family", "Fantasy",
+                "Film noir", "Heist", "History", "Horror", "Martial arts", "Music", "Musical", "Mystery", "Romance",
+                "Science fiction", "Silent film", "Sport", "Superhero", "Talk show and news magazine", "War", "Western"]
+
+
+def extra_title(i):
+    return "%s %s" % (EXTRA_FIRST[i % len(EXTRA_FIRST)],
+                      EXTRA_SECOND[(i + i // len(EXTRA_FIRST)) % len(EXTRA_SECOND)])
+
+
+def extra_movies(count):
+    return [(extra_title(i), 1960 + i * 7 % 66, 80 + i * 13 % 70, round(5 + i * 17 % 45 / 10, 1),
+             EXTRA_GENRES[i * 5 % len(EXTRA_GENRES)], i % 6 == 0, 0, "Extra film %d for testing long lists." % (i + 1))
+            for i in range(count)]
+
+
+def extra_shows(count):
+    return [(extra_title(i) + " Stories", 1990 + i * 7 % 36, EXTRA_GENRES[i * 5 % len(EXTRA_GENRES)],
+             round(5 + i * 17 % 45 / 10, 1), 30, [[1, i % 2]], 0, "Extra show %d for testing long lists." % (i + 1))
+            for i in range(count)]
 
 
 CAST = [("Imogen Vale", "The captain"), ("Tobias Renn", "Wes"), ("Ada Okonjo-Hartley", "The night porter"),
@@ -139,7 +169,12 @@ def common(title, rating, plot, genre=None):
     return out
 
 
-def playback(minutes, dateadded, watched, resume_pct, lastplayed):
+def actors(names):
+    return "".join("  <actor><name>%s</name><role>%s</role></actor>\n" % who for who in names)
+
+
+def playback(minutes, dateadded, watched, resume_pct, lastplayed, rich=False):
+    """rich: a 4K HDR file with 7.1 sound and subtitles instead of a plain HD one."""
     seconds = minutes * 60
     out = tag("runtime", minutes) + tag("dateadded", stamp(dateadded))
     out += tag("playcount", 1 if watched else 0)
@@ -147,6 +182,14 @@ def playback(minutes, dateadded, watched, resume_pct, lastplayed):
         out += tag("lastplayed", stamp(lastplayed))
     if resume_pct:
         out += "  <resume><position>%d</position><total>%d</total></resume>\n" % (seconds * resume_pct // 100, seconds)
+    if rich:
+        out += ("  <fileinfo><streamdetails>"
+                "<video><codec>hevc</codec><aspect>1.78</aspect><width>3840</width><height>2160</height>"
+                "<hdrtype>hdr10</hdrtype><durationinseconds>%d</durationinseconds></video>"
+                "<audio><codec>truehd</codec><language>eng</language><channels>8</channels></audio>"
+                "<subtitle><language>eng</language></subtitle>"
+                "</streamdetails></fileinfo>\n" % seconds)
+        return out
     out += ("  <fileinfo><streamdetails>"
             "<video><codec>h264</codec><aspect>1.78</aspect><width>1920</width><height>1080</height>"
             "<durationinseconds>%d</durationinseconds></video>"
@@ -163,14 +206,15 @@ def make_video(path):
                     "-c:a", "aac", "-b:a", "24k", "-fflags", "+bitexact", path], check=True)
 
 
-def generate(dest):
+def generate(dest, extra=0):
+    movies, shows = MOVIES + extra_movies(extra), SHOWS + extra_shows(extra // 4)
     os.makedirs(dest, exist_ok=True)
     video = os.path.join(dest, ".sample.mp4")
     make_video(video)
-    manifest = {"version": VERSION, "movies": [], "shows": []}
+    manifest = {"version": VERSION, "extra": extra, "movies": [], "shows": []}
     newest = dt.datetime(2026, 12, 20, 20, 0, 0)
 
-    for i, (title, year, mins, rating, genre, watched, resume, plot) in enumerate(MOVIES):
+    for i, (title, year, mins, rating, genre, watched, resume, plot) in enumerate(movies):
         base = "%s (%d)" % (title, year)
         folder = os.path.join(dest, "Movies", base)
         os.makedirs(folder, exist_ok=True)
@@ -182,9 +226,10 @@ def generate(dest):
         nfo(os.path.join(folder, base + ".nfo"), "movie",
             common(title, rating, plot, genre) + tag("year", year) + tag("premiered", "%d-03-01" % year)
             + tag("director", "Mara Quill") + tag("studio", "Lantern Pictures")
-            + "".join("  <actor><name>%s</name><role>%s</role></actor>\n" % who for who in CAST[i % 2:])
-            + playback(mins, added, watched, resume, lastplayed))
-        hue = i / len(MOVIES)
+            + (tag("trailer", os.path.join(folder, base + ".mp4")) if i % 3 == 0 else "")
+            + actors(CAST[i % 2:])
+            + playback(mins, added, watched, resume, lastplayed, rich=i % 4 == 2))
+        hue = i / len(movies)
         artwork(os.path.join(folder, "poster.jpg"), (500, 750), hue, base + "poster", title)
         artwork(os.path.join(folder, "fanart.jpg"), (1920, 1080), hue, base + "fanart")
         manifest["movies"].append({"title": title, "year": year, "runtime": mins * 60, "watched": watched,
@@ -194,12 +239,13 @@ def generate(dest):
     # most recently watched shows first
     recency = ["Ironbark Lane", "Night Freight", "Quiet Harbour", "Red Gum Country", "Signal Hill",
                "Low Orbit Diner", "Understudies", "Clockmakers", "Route 44", "The Beekeepers"]
-    for j, (title, year, genre, rating, mins, seasons, resume, plot) in enumerate(SHOWS):
+    for j, (title, year, genre, rating, mins, seasons, resume, plot) in enumerate(shows):
         folder = os.path.join(dest, "TV", title)
         os.makedirs(folder, exist_ok=True)
         nfo(os.path.join(folder, "tvshow.nfo"), "tvshow",
-            common(title, rating, plot, genre) + tag("year", year) + tag("premiered", "%d-02-01" % year))
-        hue = (j + 0.5) / len(SHOWS)
+            common(title, rating, plot, genre) + tag("year", year) + tag("premiered", "%d-02-01" % year)
+            + tag("studio", "Lantern Television") + actors(CAST[1:]))
+        hue = (j + 0.5) / len(shows)
         artwork(os.path.join(folder, "poster.jpg"), (500, 750), hue, title + "poster", title)
         artwork(os.path.join(folder, "fanart.jpg"), (1920, 1080), hue, title + "fanart")
         show = {"title": title, "episodes": []}
@@ -233,6 +279,7 @@ def generate(dest):
                         "season %d" % s, "episode %d" % e, title))
                     + tag("showtitle", title) + tag("season", s) + tag("episode", e)
                     + tag("aired", "%d-%02d-%02d" % (year + s - 1, 2 + (e - 1) // 4, 1 + 7 * ((e - 1) % 4)))
+                    + tag("director", "Mara Quill") + actors(CAST[:3])
                     + playback(mins, added, watched, pct, lastplayed))
                 artwork(base + "-thumb.jpg", (640, 360), hue + 0.01 * e, "%s %d %d" % (title, s, e))
                 show["episodes"].append({"season": s, "episode": e, "runtime": mins * 60, "watched": watched,
@@ -246,15 +293,23 @@ def generate(dest):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--force"]
-    dest = os.path.abspath(args[0] if args else DEFAULT_DEST)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("dest", nargs="?", default=DEFAULT_DEST)
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--extra", type=int, metavar="N", help="default: as in DEST, 0 for a new library")
+    args = parser.parse_args()
+    dest = os.path.abspath(args.dest)
+    extra = args.extra or 0
     marker = os.path.join(dest, "manifest.json")
-    if "--force" not in sys.argv and os.path.exists(marker):
+    if os.path.exists(marker):
         with open(marker) as f:
-            if json.load(f).get("version") == VERSION:
-                print("library already present: %s" % dest)
-                return
-    generate(dest)
+            present = json.load(f)
+        if args.extra is None:
+            extra = present.get("extra", 0)
+        if not args.force and present.get("version") == VERSION and present.get("extra", 0) == extra:
+            print("library already present: %s" % dest)
+            return
+    generate(dest, extra)
     print("library generated: %s" % dest)
 
 

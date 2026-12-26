@@ -6,6 +6,8 @@
 			501, 502, 503  Continue watching, Recently added TV Shows, Recently added Movies
 			               Window(Home).Property(hm.row) holds the id of the row on screen. Hidden rows stay
 			               loaded (allowhiddenfocus), so the others know whether they are empty.
+			               Down goes on to the next row and from the last to the first, Up the other way round. Right on
+			               the last card goes back to the first one; Left on the first opens the menu.
 			100            takes the focus while nothing else can. Timers.xml (hm_home_*) moves it on to the
 			               first row with items, or to 9100 when the library is empty.
 			9100           "Open Settings" in the empty library
@@ -49,7 +51,7 @@
 				<include content="HM_RowHeading">
 					<param name="heading" value="$VAR[HM_HomeHeadingVar]" />
 					<param name="hint" value="$VAR[HM_HomeOtherRowVar]" />
-					<param name="icon" value="$VAR[HM_HomeOtherRowIconVar]" />
+					<param name="icon" value="hm/icon_chevron_down.png" />
 					<param name="icon_visible" value="[Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)] | [Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)] | [Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)]" />
 				</include>
 				<control type="list" id="501">
@@ -62,11 +64,14 @@
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
 					<onfocus>SetProperty(hm.row,501,home)</onfocus>
-					<onup>noop</onup>
+					<onup condition="Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</onup>
+					<onup condition="!Integer.IsGreater(Container(503).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</onup>
 					<ondown condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</ondown>
-					<ondown condition="Integer.IsGreater(Container(503).NumItems,0) + !Integer.IsGreater(Container(502).NumItems,0)">SetFocus(503)</ondown>
+					<ondown condition="!Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</ondown>
+					<onright>SetFocus(501,0,absolute)</onright>
 					<onleft>7103</onleft>
-					<onright>noop</onright>
+					<onclick condition="Container(501).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container(501).ListItem.FolderPath]",return)</onclick>
+					<onclick condition="!Container(501).ListItem.IsFolder">Action(Info)</onclick>
 					<onback>SetFocus(7103)</onback>
 					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),501)</visible>
 					<include>HM_HomeRowSwitch</include>
@@ -86,9 +91,13 @@
 					<preloaditems>2</preloaditems>
 					<onfocus>SetProperty(hm.row,502,home)</onfocus>
 					<onup condition="Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</onup>
+					<onup condition="!Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</onup>
 					<ondown condition="Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</ondown>
+					<ondown condition="!Integer.IsGreater(Container(503).NumItems,0) + Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</ondown>
+					<onright>SetFocus(502,0,absolute)</onright>
 					<onleft>7103</onleft>
-					<onright>noop</onright>
+					<onclick condition="Container(502).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container(502).ListItem.FolderPath]",return)</onclick>
+					<onclick condition="!Container(502).ListItem.IsFolder">Action(Info)</onclick>
 					<onback>SetFocus(7103)</onback>
 					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),502)</visible>
 					<include>HM_HomeRowSwitch</include>
@@ -108,10 +117,13 @@
 					<preloaditems>2</preloaditems>
 					<onfocus>SetProperty(hm.row,503,home)</onfocus>
 					<onup condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</onup>
-					<onup condition="Integer.IsGreater(Container(501).NumItems,0) + !Integer.IsGreater(Container(502).NumItems,0)">SetFocus(501)</onup>
-					<ondown>noop</ondown>
+					<onup condition="!Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</onup>
+					<ondown condition="Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</ondown>
+					<ondown condition="!Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</ondown>
+					<onright>SetFocus(503,0,absolute)</onright>
 					<onleft>7103</onleft>
-					<onright>noop</onright>
+					<onclick condition="Container(503).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container(503).ListItem.FolderPath]",return)</onclick>
+					<onclick condition="!Container(503).ListItem.IsFolder">Action(Info)</onclick>
 					<onback>SetFocus(7103)</onback>
 					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),503)</visible>
 					<include>HM_HomeRowSwitch</include>
@@ -173,6 +185,7 @@
 		<include content="HM_MenuRail">
 			<param name="section" value="home" />
 			<param name="page" value="500" />
+			<param name="back" value="500" />
 		</include>
 	</controls>
 </window>

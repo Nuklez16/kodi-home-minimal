@@ -82,22 +82,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$LOCALIZE[31201]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$LOCALIZE[31202]</value>
 	</variable>
-	<!-- The row that Down leads to, or Up on the last one. Empty rows do not count. -->
+	<!-- The row that Down leads to; after the last row comes the first. Empty rows do not count. -->
 	<variable name="HM_HomeOtherRowVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(502).NumItems,0)">$LOCALIZE[31201]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(503).NumItems,0)">$LOCALIZE[31202]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(503).NumItems,0)">$LOCALIZE[31202]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(501).NumItems,0)">$LOCALIZE[31200]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(502).NumItems,0)">$LOCALIZE[31201]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(501).NumItems,0)">$LOCALIZE[31200]</value>
-	</variable>
-	<variable name="HM_HomeOtherRowIconVar">
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(502).NumItems,0)">hm/icon_chevron_down.png</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(503).NumItems,0)">hm/icon_chevron_down.png</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(503).NumItems,0)">hm/icon_chevron_down.png</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(501).NumItems,0)">hm/icon_chevron_up.png</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(502).NumItems,0)">hm/icon_chevron_up.png</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(501).NumItems,0)">hm/icon_chevron_up.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(502).NumItems,0)">$LOCALIZE[31201]</value>
 	</variable>
 
 	<!-- ==================== Estuary ==================== -->

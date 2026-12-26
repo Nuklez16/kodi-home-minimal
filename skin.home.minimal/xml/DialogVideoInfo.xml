@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<defaultcontrol always="true">8</defaultcontrol>
+	<!--
+		The page of a film, episode, show or set. Select opens it everywhere, its first button plays.
+		Kodi fills it from the library; the helper adds what Kodi does not tell a skin (hm.page.*, see page.py).
+	-->
+	<defaultcontrol always="true">5200</defaultcontrol>
 	<onload>SetProperty(infobackground,$ESCINFO[ListItem.Art(fanart)],home)</onload>
+	<onload>ClearProperty(hm.page.watched,home)</onload>
+	<onload>ClearProperty(hm.page.favourite,home)</onload>
+	<onload>ClearProperty(hm.page.resume,home)</onload>
+	<onload>ClearProperty(hm.page.more,home)</onload>
+	<onload condition="$EXP[hm_page_in_library]">NotifyAll(plugin.video.homeminimal,page.open.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onload>
 	<onunload>ClearProperty(infobackground,home)</onunload>
+	<!-- Kodi reads a list again after changes of its own, but does not know of the one made with "Watched" -->
+	<onunload condition="!String.IsEmpty(Window(Home).Property(hm.page.watched)) + Window.IsVisible(videos)">Container.Refresh</onunload>
 	<controls>
 		<control type="group">
 			<include>HM_WindowFade</include>
@@ -11,116 +22,208 @@
 			<include content="HM_Backdrop">
 				<param name="image" value="$VAR[HM_InfoBackdropVar]"/>
 			</include>
-			<include content="HM_InfoText">
+			<include content="HM_PageText">
 				<param name="title" value="$VAR[HM_InfoTitleVar]"/>
-				<param name="facts" value="$VAR[HM_InfoFactsVar]"/>
-				<param name="extra" value="$VAR[HM_InfoCrewVar]"/>
+				<param name="line" value="$VAR[HM_PageLineVar]"/>
 				<param name="plot" value="$INFO[ListItem.Plot]"/>
+				<param name="badges" value="true"/>
+				<param name="label1" value="$VAR[HM_PageMakerLabelVar]"/>
+				<param name="value1" value="$VAR[HM_PageMakerVar]"/>
+				<param name="visible1" value="!String.IsEmpty(ListItem.Artist) | !String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio)"/>
+				<param name="label2" value="$VAR[HM_PageDateLabelVar]"/>
+				<param name="value2" value="$VAR[HM_PageDateVar]"/>
+				<param name="visible2" value="!String.IsEmpty(ListItem.Premiered) | !String.IsEmpty(ListItem.Year)"/>
+				<param name="label3" value="$LOCALIZE[31408]"/>
+				<param name="value3" value="$VAR[HM_PageEndsVar]"/>
+				<param name="visible3" value="$EXP[hm_page_plays] + !String.IsEmpty(ListItem.Duration)"/>
+				<param name="label4" value="$LOCALIZE[31409]"/>
+				<param name="value4" value="$INFO[ListItem.LastPlayed]"/>
+				<param name="visible4" value="!String.IsEmpty(ListItem.LastPlayed)"/>
 			</include>
+			<!--
+				Kodi knows most buttons by their id: 6 refresh, 7 your rating, 8 play, 9 resume, 10 choose art, 11 trailer,
+				13 director, 14 versions, 15 extras. With a button 9 there, 8 always plays from the start (Kodi 21).
+				The helper answers the notifications (page.py). "More" shows the rest of the row.
+			-->
+			<!-- The row of buttons keeps the last one that had the focus, also from the page before. This starts at the first. -->
+			<control type="button" id="5200">
+				<left>-100</left>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus></texturefocus>
+				<texturenofocus></texturenofocus>
+				<onfocus condition="$EXP[hm_page_resumes]">SetFocus(9)</onfocus>
+				<onfocus condition="![$EXP[hm_page_resumes]]">SetFocus(8)</onfocus>
+			</control>
 			<control type="grouplist" id="5000">
 				<left>89</left>
-				<top>561</top>
+				<top>526</top>
 				<width>1742</width>
-				<height>94</height>
+				<height>134</height>
 				<orientation>horizontal</orientation>
-				<itemgap>2</itemgap>
+				<itemgap>0</itemgap>
 				<scrolltime>200</scrolltime>
-				<usecontrolcoords>true</usecontrolcoords>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
 				<ondown>50</ondown>
 				<onup>noop</onup>
-				<control type="button" id="8">
-					<include content="HM_Button">
-						<param name="style" value="button-accent"/>
+				<control type="button" id="9">
+					<include content="HM_PageButton">
+						<param name="icon" value="play"/>
 					</include>
-					<width min="220" max="520">auto</width>
-					<textoffsetx>47</textoffsetx>
-					<label>$VAR[HM_InfoPlayLabelVar]</label>
+					<label>$VAR[HM_PageResumeVar]</label>
+					<visible>$EXP[hm_page_resumes]</visible>
+				</control>
+				<control type="togglebutton" id="8">
+					<include content="HM_PageButton">
+						<param name="icon" value="play"/>
+						<param name="alt" value="restart"/>
+					</include>
+					<label>$VAR[HM_PagePlayVar]</label>
+					<altlabel>$LOCALIZE[31410]</altlabel>
+					<usealttexture>$EXP[hm_page_resumes]</usealttexture>
 				</control>
 				<control type="button" id="11">
-					<include>HM_InfoButtonLook</include>
+					<include content="HM_PageButton">
+						<param name="icon" value="trailer"/>
+					</include>
 					<label>$LOCALIZE[20410]</label>
 					<visible>!String.IsEmpty(ListItem.Trailer) + ![String.StartsWith(Container.FolderPath,plugin://) + String.Contains(Container.FolderPath,trailer)]</visible>
 				</control>
-				<control type="button" id="441">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[31003]</label>
-					<onclick>Dialog.Close(MovieInformation)</onclick>
-					<onclick>RunScript(script.cinemavision,experience)</onclick>
-					<visible>System.AddonIsEnabled(script.cinemavision) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</visible>
+				<control type="togglebutton" id="5201">
+					<include content="HM_PageButton">
+						<param name="icon" value="watched"/>
+						<param name="alt" value="watched-on"/>
+					</include>
+					<label>$LOCALIZE[16102]</label>
+					<altlabel>$LOCALIZE[16102]</altlabel>
+					<usealttexture>$EXP[hm_page_watched]</usealttexture>
+					<onclick>NotifyAll(plugin.video.homeminimal,page.watched.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onclick>
+					<visible>$EXP[hm_page_in_library] + !String.IsEqual(ListItem.DBType,tvshow)</visible>
+				</control>
+				<control type="togglebutton" id="5202">
+					<include content="HM_PageButton">
+						<param name="icon" value="favourite"/>
+						<param name="alt" value="favourite-on"/>
+					</include>
+					<label>$LOCALIZE[31411]</label>
+					<altlabel>$LOCALIZE[31411]</altlabel>
+					<usealttexture>String.IsEqual(Window(Home).Property(hm.page.favourite),1)</usealttexture>
+					<onclick>NotifyAll(plugin.video.homeminimal,page.favourite.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onclick>
+					<visible>$EXP[hm_page_in_library]</visible>
 				</control>
 				<control type="button" id="138">
-					<include>HM_InfoButtonLook</include>
+					<include content="HM_PageButton">
+						<param name="icon" value="plot"/>
+					</include>
 					<label>$LOCALIZE[207]</label>
 					<onclick>SetProperty(TextViewer_Header,$LOCALIZE[207],home)</onclick>
 					<onclick>SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)</onclick>
 					<onclick>ActivateWindow(1102)</onclick>
 					<visible>!String.IsEmpty(ListItem.Plot)</visible>
 				</control>
+				<control type="button" id="5203">
+					<include content="HM_PageButton">
+						<param name="icon" value="more"/>
+					</include>
+					<label>$LOCALIZE[31412]</label>
+					<onclick condition="!String.IsEmpty(Window(Home).Property(hm.page.more))">ClearProperty(hm.page.more,home)</onclick>
+					<onclick condition="String.IsEmpty(Window(Home).Property(hm.page.more))">SetProperty(hm.page.more,1,home)</onclick>
+				</control>
 				<control type="button" id="7">
-					<include>HM_InfoButtonLook</include>
+					<include content="HM_PageButton">
+						<param name="icon" value="rating"/>
+					</include>
 					<label>$LOCALIZE[31033]$INFO[ListItem.UserRating,: ]</label>
-					<visible>Control.IsEnabled(7) | !String.IsEmpty(ListItem.UserRating)</visible>
+					<visible>[Control.IsEnabled(7) | !String.IsEmpty(ListItem.UserRating)] + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 					<enable>String.IsEmpty(Container.PluginName) + !Container.Content(Sets)</enable>
 				</control>
+				<control type="button" id="13">
+					<include content="HM_PageButton">
+						<param name="icon" value="director"/>
+					</include>
+					<label>$LOCALIZE[31123]</label>
+					<visible>!String.IsEmpty(ListItem.Director) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="443">
+					<include content="HM_PageButton">
+						<param name="icon" value="set"/>
+					</include>
+					<label>$LOCALIZE[20457]</label>
+					<onclick>Dialog.Close(all,true)</onclick>
+					<onclick>ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId])</onclick>
+					<visible>!String.IsEmpty(ListItem.SetID) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="999">
+					<include content="HM_PageButton">
+						<param name="icon" value="set"/>
+					</include>
+					<label>$LOCALIZE[132]</label>
+					<onclick>Dialog.Close(all,true)</onclick>
+					<onclick>ActivateWindow(Music,musicdb://albums/?artist=$INFO[ListItem.Artist]&amp;albumartistonly=true&amp;compilation=false)</onclick>
+					<visible>String.IsEqual(ListItem.DBType,musicvideo) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="14">
+					<include content="HM_PageButton">
+						<param name="icon" value="versions"/>
+					</include>
+					<label>$LOCALIZE[40000]</label>
+					<!-- Kodi 20 has no video versions and no word for them -->
+					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(14)) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="15">
+					<include content="HM_PageButton">
+						<param name="icon" value="extras"/>
+					</include>
+					<label>$LOCALIZE[40211]</label>
+					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(15)) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="102">
+					<include content="HM_PageButton">
+						<param name="icon" value="expand"/>
+					</include>
+					<label>$LOCALIZE[31028]</label>
+					<onclick>SetProperty(fanart,$ESCINFO[ListItem.Art(fanart)],home)</onclick>
+					<onclick>ActivateWindow(1104)</onclick>
+					<visible>!String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="10">
+					<include content="HM_PageButton">
+						<param name="icon" value="art"/>
+					</include>
+					<label>$LOCALIZE[13511]</label>
+					<visible>Control.IsEnabled(10) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
+				<control type="button" id="6">
+					<include content="HM_PageButton">
+						<param name="icon" value="refresh"/>
+					</include>
+					<label>$LOCALIZE[184]</label>
+					<visible>Control.IsEnabled(6) + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
+				</control>
 				<control type="button" id="101">
-					<include>HM_InfoButtonLook</include>
+					<include content="HM_PageButton">
+						<param name="icon" value="info"/>
+					</include>
 					<label>$LOCALIZE[31034]</label>
 					<onclick condition="String.IsEqual(ListItem.DBType,movie)">RunScript(script.embuary.info,call=movie,dbid=$INFO[ListItem.DBID])</onclick>
 					<onclick condition="String.IsEqual(ListItem.DBType,tvshow)">RunScript(script.embuary.info,call=tv,dbid=$INFO[ListItem.DBID])</onclick>
 					<onclick condition="String.IsEqual(ListItem.DBType,episode)">RunScript(script.embuary.info,call=tv,query='$ESCINFO[ListItem.TVShowTitle]',year=$INFO[ListItem.Year])</onclick>
-					<visible>System.AddonIsEnabled(script.embuary.info) + !String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DbType,movie) | String.IsEqual(ListItem.DbType,tvshow) | String.IsEqual(ListItem.DbType,episode)]</visible>
+					<visible>System.AddonIsEnabled(script.embuary.info) + !String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DbType,movie) | String.IsEqual(ListItem.DbType,tvshow) | String.IsEqual(ListItem.DbType,episode)] + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
-				<control type="button" id="102">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[31028]</label>
-					<onclick>SetProperty(fanart,$ESCINFO[ListItem.Art(fanart)],home)</onclick>
-					<onclick>ActivateWindow(1104)</onclick>
-					<visible>!String.IsEmpty(ListItem.Art(fanart))</visible>
-				</control>
-				<control type="button" id="13">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[31123]</label>
-					<visible>!String.IsEmpty(ListItem.Director)</visible>
-				</control>
-				<control type="button" id="999">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[132]</label>
-					<onclick>Dialog.Close(all,true)</onclick>
-					<onclick>ActivateWindow(Music,musicdb://albums/?artist=$INFO[ListItem.Artist]&amp;albumartistonly=true&amp;compilation=false)</onclick>
-					<visible>String.IsEqual(ListItem.DBType,musicvideo)</visible>
-				</control>
-				<control type="button" id="14">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[40000]</label>
-					<!-- Kodi 20 has no video versions and no word for them -->
-					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(14))</visible>
-				</control>
-				<control type="button" id="15">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[40211]</label>
-					<visible>String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.DBID) + !String.IsEmpty(Control.GetLabel(15))</visible>
-				</control>
-				<control type="button" id="443">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[20457]</label>
-					<onclick>Dialog.Close(all,true)</onclick>
-					<onclick>ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId])</onclick>
-					<visible>!String.IsEmpty(ListItem.SetID)</visible>
-				</control>
-				<control type="button" id="10">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[13511]</label>
-					<visible>Control.IsEnabled(10)</visible>
-				</control>
-				<control type="button" id="6">
-					<include>HM_InfoButtonLook</include>
-					<label>$LOCALIZE[184]</label>
-					<visible>Control.IsEnabled(6)</visible>
+				<control type="button" id="441">
+					<include content="HM_PageButton">
+						<param name="icon" value="trailer"/>
+					</include>
+					<label>$LOCALIZE[31003]</label>
+					<onclick>Dialog.Close(MovieInformation)</onclick>
+					<onclick>RunScript(script.cinemavision,experience)</onclick>
+					<visible>System.AddonIsEnabled(script.cinemavision) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !String.IsEmpty(Window(Home).Property(hm.page.more))</visible>
 				</control>
 			</control>
 			<control type="label">
 				<left>96</left>
-				<top>668</top>
+				<top>680</top>
 				<width>960</width>
 				<height>44</height>
 				<aligny>center</aligny>

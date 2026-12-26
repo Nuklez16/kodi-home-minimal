@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addons>
-<addon id="skin.home.minimal" version="0.1.0" name="Home Minimal" provider-name="Nuklez16">
+<addon id="skin.home.minimal" version="0.2.0" name="Home Minimal" provider-name="Nuklez16">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
-		<import addon="plugin.video.homeminimal" version="0.1.0"/>
+		<import addon="plugin.video.homeminimal" version="0.2.0"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
@@ -22,13 +22,15 @@
 			<screenshot>resources/screenshot-04.jpg</screenshot>
 			<screenshot>resources/screenshot-05.jpg</screenshot>
 			<screenshot>resources/screenshot-06.jpg</screenshot>
+			<screenshot>resources/screenshot-07.jpg</screenshot>
+			<screenshot>resources/screenshot-08.jpg</screenshot>
 		</assets>
 		<summary lang="en_GB">Calm, readable, remote-first skin for films and shows</summary>
 		<description lang="en_GB">Home Minimal shows one row of posters at a time, says what the focused film or show is about, and keeps everything else out of the way. Set in Atkinson Hyperlegible Next for reading from the sofa. Based on Estuary by phil65 / Team Kodi.</description>
 		<disclaimer lang="en_GB">Based on Estuary by phil65 / Team Kodi. Not affiliated with or endorsed by Team Kodi.</disclaimer>
 	</extension>
 </addon>
-<addon id="plugin.video.homeminimal" name="Home Minimal Helper" version="0.1.0" provider-name="Nuklez16">
+<addon id="plugin.video.homeminimal" name="Home Minimal Helper" version="0.2.0" provider-name="Nuklez16">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
