@@ -35,34 +35,175 @@
 	</variable>
 
 	<!--
-		Home. Its three rows are the containers 501, 502 and 503; hm.row holds the id of the one on screen.
-		The helper fills them one after the other by setting hm.reload.<id>. Until then a row has a playlist
-		without films: Kodi logs an error for an empty path.
+		Home. Its rows are the containers 501 to 508; hm.row holds the id of the one on screen. What is in them and in
+		which order is up to the helper: hm.path.<id> is the address, empty for a row with nothing to show, and hm.title.<id>
+		the name. It gives the addresses one after the other, see rows.py. Until then a row has a playlist without films:
+		Kodi logs an error for an empty path. Without the helper the first three rows are what Kodi has itself; the text
+		HomeRows of the skin has a "-" before the rows that are off.
 	-->
-	<variable name="HM_ContinuePathVar">
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.501))">plugin://plugin.video.homeminimal/?action=continue&amp;loop=6&amp;reload=$INFO[Window(Home).Property(hm.reload.501)]</value>
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">special://skin/playlists/none.xsp</value>
-		<value>special://skin/playlists/inprogress_movies.xsp</value>
+	<variable name="HM_HomePath501Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.501))">$INFO[Window(Home).Property(hm.path.501)]</value>
+		<value condition="!System.AddonIsEnabled(plugin.video.homeminimal) + !String.Contains(Skin.String(HomeRows),-continue)">special://skin/playlists/inprogress_movies.xsp</value>
+		<value>special://skin/playlists/none.xsp</value>
 	</variable>
-	<variable name="HM_RecentShowsPathVar">
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.502))">plugin://plugin.video.homeminimal/?action=recent_shows&amp;loop=6&amp;reload=$INFO[Window(Home).Property(hm.reload.502)]</value>
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">special://skin/playlists/none.xsp</value>
-		<value>special://skin/playlists/recent_tvshows.xsp</value>
+	<variable name="HM_HomePath502Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.502))">$INFO[Window(Home).Property(hm.path.502)]</value>
+		<value condition="!System.AddonIsEnabled(plugin.video.homeminimal) + !String.Contains(Skin.String(HomeRows),-recent_shows)">special://skin/playlists/recent_tvshows.xsp</value>
+		<value>special://skin/playlists/none.xsp</value>
 	</variable>
-	<variable name="HM_RecentMoviesPathVar">
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.503))">plugin://plugin.video.homeminimal/?action=recent_movies&amp;loop=6&amp;reload=$INFO[Window(Home).Property(hm.reload.503)]</value>
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">special://skin/playlists/none.xsp</value>
-		<value>videodb://recentlyaddedmovies/</value>
+	<variable name="HM_HomePath503Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.503))">$INFO[Window(Home).Property(hm.path.503)]</value>
+		<value condition="!System.AddonIsEnabled(plugin.video.homeminimal) + !String.Contains(Skin.String(HomeRows),-recent_movies)">videodb://recentlyaddedmovies/</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<variable name="HM_HomePath504Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.504))">$INFO[Window(Home).Property(hm.path.504)]</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<variable name="HM_HomePath505Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.505))">$INFO[Window(Home).Property(hm.path.505)]</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<variable name="HM_HomePath506Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.506))">$INFO[Window(Home).Property(hm.path.506)]</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<variable name="HM_HomePath507Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.507))">$INFO[Window(Home).Property(hm.path.507)]</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<variable name="HM_HomePath508Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.path.508))">$INFO[Window(Home).Property(hm.path.508)]</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<variable name="HM_HomeName501Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.title.501))">$INFO[Window(Home).Property(hm.title.501)]</value>
+		<value>$LOCALIZE[31200]</value>
+	</variable>
+	<variable name="HM_HomeName502Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.title.502))">$INFO[Window(Home).Property(hm.title.502)]</value>
+		<value>$LOCALIZE[31201]</value>
+	</variable>
+	<variable name="HM_HomeName503Var">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.title.503))">$INFO[Window(Home).Property(hm.title.503)]</value>
+		<value>$LOCALIZE[31202]</value>
+	</variable>
+	<!-- The row that gets the focus: the one that was on screen, or the first with something in it. 0: not yet -->
+	<variable name="HM_HomeFocusVar">
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(501).NumItems,0)">501</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(502).NumItems,0)">502</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).NumItems,0)">503</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504) + Integer.IsGreater(Container(504).NumItems,0)">504</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505) + Integer.IsGreater(Container(505).NumItems,0)">505</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506) + Integer.IsGreater(Container(506).NumItems,0)">506</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507) + Integer.IsGreater(Container(507).NumItems,0)">507</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508) + Integer.IsGreater(Container(508).NumItems,0)">508</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.wait))">0</value>
+		<value condition="Container(501).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(501).NumItems,0)">501</value>
+		<value condition="Container(502).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(502).NumItems,0)">502</value>
+		<value condition="Container(503).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(503).NumItems,0)">503</value>
+		<value condition="Container(504).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(504).NumItems,0)">504</value>
+		<value condition="Container(505).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(505).NumItems,0)">505</value>
+		<value condition="Container(506).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(506).NumItems,0)">506</value>
+		<value condition="Container(507).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(507).NumItems,0)">507</value>
+		<value condition="Container(508).IsUpdating">0</value>
+		<value condition="Integer.IsGreater(Container(508).NumItems,0)">508</value>
+		<value>0</value>
+	</variable>
+	<!-- How many cards the row on screen has, "0" when it ran empty -->
+	<variable name="HM_HomeCountVar">
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Container(501).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Container(502).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Container(503).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504) + Container(504).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Container(504).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505) + Container(505).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Container(505).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506) + Container(506).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Container(506).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507) + Container(507).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Container(507).NumItems]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508) + Container(508).IsUpdating">...</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).NumItems]</value>
+	</variable>
+	<variable name="HM_HomeCurrentVar">
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Container(504).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Container(505).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Container(506).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Container(507).CurrentItem]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).CurrentItem]</value>
+	</variable>
+	<!-- The rows that Down and Up lead to; empty ones do not count. 0: none, at an end when the rows do not go round -->
+	<variable name="HM_HomeDownVar">
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(501).NumItems,0)">501</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(502).NumItems,0)">502</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).NumItems,0)">503</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),504) + Integer.IsGreater(Container(504).NumItems,0)">504</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),505) + Integer.IsGreater(Container(505).NumItems,0)">505</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),506) + Integer.IsGreater(Container(506).NumItems,0)">506</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),507) + Integer.IsGreater(Container(507).NumItems,0)">507</value>
+		<value condition="Integer.IsLess(Window(Home).Property(hm.row),508) + Integer.IsGreater(Container(508).NumItems,0)">508</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(501).NumItems,0)">501</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(502).NumItems,0)">502</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(503).NumItems,0)">503</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(504).NumItems,0)">504</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(505).NumItems,0)">505</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(506).NumItems,0)">506</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(507).NumItems,0)">507</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(508).NumItems,0)">508</value>
+		<value>0</value>
+	</variable>
+	<variable name="HM_HomeUpVar">
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),508) + Integer.IsGreater(Container(508).NumItems,0)">508</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),507) + Integer.IsGreater(Container(507).NumItems,0)">507</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),506) + Integer.IsGreater(Container(506).NumItems,0)">506</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),505) + Integer.IsGreater(Container(505).NumItems,0)">505</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),504) + Integer.IsGreater(Container(504).NumItems,0)">504</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).NumItems,0)">503</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(502).NumItems,0)">502</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(501).NumItems,0)">501</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(508).NumItems,0)">508</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(507).NumItems,0)">507</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(506).NumItems,0)">506</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(505).NumItems,0)">505</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(504).NumItems,0)">504</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(503).NumItems,0)">503</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(502).NumItems,0)">502</value>
+		<value condition="!Skin.HasSetting(HomeNoWrap) + Integer.IsGreater(Container(501).NumItems,0)">501</value>
+		<value>0</value>
 	</variable>
 	<variable name="HM_HomeLoopVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).ListItem.Property(hm.loop)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).ListItem.Property(hm.loop)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Container(504).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Container(505).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Container(506).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Container(507).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).ListItem.Property(hm.loop)]</value>
 	</variable>
 	<variable name="HM_HomeTitleVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).ListItem.Label]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).ListItem.Label]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Container(504).ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Container(505).ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Container(506).ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Container(507).ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).ListItem.Label]</value>
 	</variable>
 	<variable name="HM_HomeFactsVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + !String.IsEmpty(Container(501).ListItem.Property(hm.facts))">$INFO[Container(501).ListItem.Property(hm.facts)]</value>
@@ -75,11 +216,21 @@
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).ListItem.Duration(h),0)">$INFO[Container(503).ListItem.Year,, · ]$INFO[Container(503).ListItem.Duration(h),, $LOCALIZE[31208]]$INFO[Container(503).ListItem.Duration(m), , $LOCALIZE[31209]]$INFO[Container(503).ListItem.Genre, · ]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).ListItem.Duration(m),0)">$INFO[Container(503).ListItem.Year,, · ]$INFO[Container(503).ListItem.Duration(m),, $LOCALIZE[31209]]$INFO[Container(503).ListItem.Genre, · ]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).ListItem.Year]$INFO[Container(503).ListItem.Genre, · ]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504) + !String.IsEmpty(Container(504).ListItem.Property(hm.facts))">$INFO[Container(504).ListItem.Property(hm.facts)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505) + !String.IsEmpty(Container(505).ListItem.Property(hm.facts))">$INFO[Container(505).ListItem.Property(hm.facts)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506) + !String.IsEmpty(Container(506).ListItem.Property(hm.facts))">$INFO[Container(506).ListItem.Property(hm.facts)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507) + !String.IsEmpty(Container(507).ListItem.Property(hm.facts))">$INFO[Container(507).ListItem.Property(hm.facts)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508) + !String.IsEmpty(Container(508).ListItem.Property(hm.facts))">$INFO[Container(508).ListItem.Property(hm.facts)]</value>
 	</variable>
 	<variable name="HM_HomePlotVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).ListItem.Plot]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).ListItem.Plot]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).ListItem.Plot]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Container(504).ListItem.Plot]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Container(505).ListItem.Plot]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Container(506).ListItem.Plot]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Container(507).ListItem.Plot]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).ListItem.Plot]</value>
 	</variable>
 	<variable name="HM_HomeBackdropVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + !String.IsEmpty(Container(501).ListItem.Art(fanart))">$INFO[Container(501).ListItem.Art(fanart)]</value>
@@ -88,20 +239,51 @@
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).ListItem.Art(tvshow.fanart)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + !String.IsEmpty(Container(503).ListItem.Art(fanart))">$INFO[Container(503).ListItem.Art(fanart)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504) + !String.IsEmpty(Container(504).ListItem.Art(fanart))">$INFO[Container(504).ListItem.Art(fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Container(504).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505) + !String.IsEmpty(Container(505).ListItem.Art(fanart))">$INFO[Container(505).ListItem.Art(fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Container(505).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506) + !String.IsEmpty(Container(506).ListItem.Art(fanart))">$INFO[Container(506).ListItem.Art(fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Container(506).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507) + !String.IsEmpty(Container(507).ListItem.Art(fanart))">$INFO[Container(507).ListItem.Art(fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Container(507).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508) + !String.IsEmpty(Container(508).ListItem.Art(fanart))">$INFO[Container(508).ListItem.Art(fanart)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Container(508).ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<variable name="HM_HomeHeadingVar">
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$LOCALIZE[31200]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$LOCALIZE[31201]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$LOCALIZE[31202]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$VAR[HM_HomeName501Var]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$VAR[HM_HomeName502Var]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$VAR[HM_HomeName503Var]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),504)">$INFO[Window(Home).Property(hm.title.504)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),505)">$INFO[Window(Home).Property(hm.title.505)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),506)">$INFO[Window(Home).Property(hm.title.506)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),507)">$INFO[Window(Home).Property(hm.title.507)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),508)">$INFO[Window(Home).Property(hm.title.508)]</value>
 	</variable>
-	<!-- The row that Down leads to; after the last row comes the first. Empty rows do not count. -->
+	<!-- The name of the row that Down leads to (label 117), at the end that of the one above (116) -->
 	<variable name="HM_HomeOtherRowVar">
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(502).NumItems,0)">$LOCALIZE[31201]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),501) + Integer.IsGreater(Container(503).NumItems,0)">$LOCALIZE[31202]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(503).NumItems,0)">$LOCALIZE[31202]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(501).NumItems,0)">$LOCALIZE[31200]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(501).NumItems,0)">$LOCALIZE[31200]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(502).NumItems,0)">$LOCALIZE[31201]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),Window(Home).Property(hm.row))"></value>
+		<value condition="String.IsEqual(Control.GetLabel(117),501)">$VAR[HM_HomeName501Var]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),502)">$VAR[HM_HomeName502Var]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),503)">$VAR[HM_HomeName503Var]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),504)">$INFO[Window(Home).Property(hm.title.504)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),505)">$INFO[Window(Home).Property(hm.title.505)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),506)">$INFO[Window(Home).Property(hm.title.506)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),507)">$INFO[Window(Home).Property(hm.title.507)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(117),508)">$INFO[Window(Home).Property(hm.title.508)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),501)">$VAR[HM_HomeName501Var]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),502)">$VAR[HM_HomeName502Var]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),503)">$VAR[HM_HomeName503Var]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),504)">$INFO[Window(Home).Property(hm.title.504)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),505)">$INFO[Window(Home).Property(hm.title.505)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),506)">$INFO[Window(Home).Property(hm.title.506)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),507)">$INFO[Window(Home).Property(hm.title.507)]</value>
+		<value condition="String.IsEqual(Control.GetLabel(116),508)">$INFO[Window(Home).Property(hm.title.508)]</value>
+	</variable>
+	<variable name="HM_HomeOtherRowIconVar">
+		<value condition="String.IsEqual(Control.GetLabel(117),Window(Home).Property(hm.row)) | [String.IsEqual(Control.GetLabel(117),0) + String.IsEqual(Control.GetLabel(116),0)]"></value>
+		<value condition="Integer.IsGreater(Control.GetLabel(117),0)">hm/icon_chevron_down.png</value>
+		<value>hm/icon_chevron_up.png</value>
 	</variable>
 
 	<!-- ==================== Estuary ==================== -->
@@ -197,8 +379,8 @@
 		<value condition="Control.HasFocus(70045)">$LOCALIZE[19321]</value>
 	</variable>
 	<variable name="OSDHelpTextVar">
-		<value condition="Control.HasFocus(87) + !Player.Paused">$LOCALIZE[31054]</value>
-		<value condition="Control.HasFocus(87) + [Player.Paused + Window.IsVisible(videoosd)]">$LOCALIZE[31055]</value>
+		<value condition="Control.HasFocus(87) + !Player.Paused">$LOCALIZE[31560]</value>
+		<value condition="Control.HasFocus(87) + [Player.Paused + Window.IsVisible(videoosd)]">$LOCALIZE[31561]</value>
 		<value condition="Control.HasFocus(608)+ PVR.IsRecordingPlayingChannel">$LOCALIZE[19059]</value>
 		<value condition="Control.HasFocus(608)">$LOCALIZE[264]</value>
 		<value condition="Control.HasFocus(804)">$LOCALIZE[33061]</value>
@@ -208,6 +390,7 @@
 		<value condition="Control.HasFocus(70043)">$LOCALIZE[19033]</value>
 		<value condition="Control.HasFocus(70044)">$LOCALIZE[298]</value>
 		<value condition="Control.HasFocus(70045)">$LOCALIZE[31106]</value>
+		<value condition="Control.HasFocus(70046) + System.AddonIsEnabled(plugin.video.homeminimal)">$LOCALIZE[31555]</value>
 		<value condition="Control.HasFocus(70046)">$LOCALIZE[24012]</value>
 		<value condition="Control.HasFocus(70047)">$LOCALIZE[36501]</value>
 		<value condition="Control.HasFocus(70048)">$LOCALIZE[5]</value>
@@ -221,8 +404,16 @@
 		<value condition="Control.HasFocus(70055)">$LOCALIZE[24013]</value>
 	</variable>
 	<variable name="SkinSettingsHelpTextVar">
-		<value condition="Container(9000).HasFocus(1)">$LOCALIZE[31129]</value>
-		<value condition="Container(9000).HasFocus(2)">$LOCALIZE[31171]</value>
+		<value condition="Container(9000).HasFocus(1) + System.AddonIsEnabled(plugin.video.homeminimal)">$LOCALIZE[31520]</value>
+		<value condition="Container(9000).HasFocus(2) + Control.HasFocus(704)">$LOCALIZE[31521]</value>
+		<value condition="Container(9000).HasFocus(2) + Control.HasFocus(705)">$LOCALIZE[31522]</value>
+		<value condition="Container(9000).HasFocus(2)">$LOCALIZE[31129]</value>
+		<value condition="Container(9000).HasFocus(3) + System.AddonIsEnabled(plugin.video.homeminimal)">$LOCALIZE[31523]</value>
+		<value condition="Container(9000).HasFocus(5)">$LOCALIZE[31171]</value>
+	</variable>
+	<variable name="HM_HelperVersionVar">
+		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">$LOCALIZE[31524] $INFO[System.AddonVersion(plugin.video.homeminimal)]</value>
+		<value>$LOCALIZE[31525]</value>
 	</variable>
 	<variable name="SkinSettingOSDAutoCloseTime">
 		<value condition="!String.IsEmpty(Skin.String(OSDAutoCloseTime))">$INFO[Skin.String(OSDAutoCloseTime)]</value>
@@ -534,5 +725,27 @@
 	<variable name="MediaInfoListLabel2Var">
 		<value condition="ListItem.IsStereoscopic">$INFO[ListItem.Duration,$LOCALIZE[180]: ][CR]$VAR[VideoCodecVar,, ]$INFO[ListItem.VideoResolution,| , ]$VAR[VideoResolutionTypeVar,, ]$VAR[VideoHDRVar,| , ]| 3D $INFO[ListItem.VideoAspect,| ,:1 ]$VAR[AudioCodecVar,| , ]$VAR[AudioChannelsVar]</value>
 		<value>$INFO[ListItem.Duration,$LOCALIZE[180]: ][CR]$VAR[VideoCodecVar,, ]$INFO[ListItem.VideoResolution,| , ]$VAR[VideoResolutionTypeVar,, ]$VAR[VideoHDRVar,| , ]$INFO[ListItem.VideoAspect,| ,:1 ]$VAR[AudioCodecVar,| , ]$VAR[AudioChannelsVar]</value>
+	</variable>
+	<!-- Search page: the list with only the title to open. A playlist without films when there is none: Kodi logs an error for an empty path -->
+	<variable name="HM_SearchPageVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.search.page))">$INFO[Window(Home).Property(hm.search.page)]</value>
+		<value>special://skin/playlists/none.xsp</value>
+	</variable>
+	<!-- Search page: headings of rows that hold only the first matches -->
+	<variable name="HM_SearchMore_movies">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.search.more.movies))">[COLOR text_secondary] · $LOCALIZE[31632][/COLOR]</value>
+		<value></value>
+	</variable>
+	<variable name="HM_SearchMore_tvshows">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.search.more.tvshows))">[COLOR text_secondary] · $LOCALIZE[31632][/COLOR]</value>
+		<value></value>
+	</variable>
+	<variable name="HM_SearchMore_episodes">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.search.more.episodes))">[COLOR text_secondary] · $LOCALIZE[31632][/COLOR]</value>
+		<value></value>
+	</variable>
+	<variable name="HM_SearchMore_people">
+		<value condition="!String.IsEmpty(Window(Home).Property(hm.search.more.people))">[COLOR text_secondary] · $LOCALIZE[31632][/COLOR]</value>
+		<value></value>
 	</variable>
 </includes>

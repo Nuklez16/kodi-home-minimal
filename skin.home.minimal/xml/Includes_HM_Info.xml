@@ -303,10 +303,12 @@
 		HM_PageTileEnd, so the ring of the last tile fits in a row that scrolls. The icon is part of the texture,
 		see ACTIONS in tools/make_textures.py.
 			icon  name of the texture; alt  that of the other state of a togglebutton
+			accent  true for the icons that are drawn in the accent colour, see Includes_HM_Accent.xml
 			HM_PageTileTall: for a label of two lines with [CR] between them (Kodi 20 does not wrap it), only for icons in TWO_LINES of make_textures.py
 	-->
 	<include name="HM_PageTile">
 		<param name="alt"></param>
+		<param name="accent">false</param>
 		<param name="lines"></param>
 		<param name="text_top">83</param>
 		<definition>
@@ -321,6 +323,9 @@
 			<font>hm_label</font>
 			<textcolor>text</textcolor>
 			<focusedcolor>text</focusedcolor>
+			<include content="HM_AccentTile" condition="$PARAM[accent]">
+				<param name="icon" value="$PARAM[icon]$PARAM[lines]"/>
+			</include>
 			<texturefocus>hm/action_$PARAM[icon]$PARAM[lines]-fo.png</texturefocus>
 			<texturenofocus>hm/action_$PARAM[icon]$PARAM[lines]-nofo.png</texturenofocus>
 			<alttexturefocus>hm/action_$PARAM[alt]-fo.png</alttexturefocus>
@@ -329,9 +334,11 @@
 		</definition>
 	</include>
 	<include name="HM_PageTileTall">
+		<param name="accent">false</param>
 		<definition>
 			<include content="HM_PageTile">
 				<param name="icon" value="$PARAM[icon]"/>
+				<param name="accent" value="$PARAM[accent]"/>
 				<param name="lines" value="-2"/>
 				<param name="text_top" value="62"/>
 			</include>
@@ -350,6 +357,8 @@
 	<!-- Something that plays, not a folder with more in it -->
 	<expression name="hm_page_plays">!String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="hm_page_resumes">$EXP[hm_page_plays] + ListItem.IsResumable + !String.IsEqual(Window(Home).Property(hm.page.watched),1)</expression>
+	<!-- On Kodi 20 button 8 asks whether to resume, even next to a button that does. The helper starts the video then (player.py) -->
+	<expression name="hm_page_restarts">$EXP[hm_page_resumes] + $EXP[hm_page_in_library] + String.StartsWith(System.BuildVersion,20)</expression>
 	<!-- The helper can look the title up in the library -->
 	<expression name="hm_page_in_library">System.AddonIsEnabled(plugin.video.homeminimal) + Integer.IsGreater(ListItem.DBID,0) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,tvshow)]</expression>
 

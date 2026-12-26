@@ -482,6 +482,117 @@
 		</definition>
 	</include>
 
+	<!--
+		A row of Home.
+			id    501 to 508
+			path  where its cards come from
+		Reads the labels 116 and 117 of Home.xml: the rows above and below, 0 for none.
+	-->
+	<include name="HM_HomeRow">
+		<definition>
+			<control type="fixedlist" id="$PARAM[id]">
+				<left>160</left>
+				<top>526</top>
+				<width>1680</width>
+				<height>516</height>
+				<orientation>horizontal</orientation>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<preloaditems>2</preloaditems>
+				<!-- the focus stays on the first place; in a row that fits, and at the end of one without copies, it moves -->
+				<focusposition>0</focusposition>
+				<movement>5</movement>
+				<onfocus>SetProperty(hm.row,$PARAM[id],home)</onfocus>
+				<onup condition="Integer.IsGreater(Control.GetLabel(116),0)">SetFocus($INFO[Control.GetLabel(116)])</onup>
+				<ondown condition="Integer.IsGreater(Control.GetLabel(117),0)">SetFocus($INFO[Control.GetLabel(117)])</ondown>
+				<onright condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(hm.loop)) + !Skin.HasSetting(HomeNoWrap)">SetFocus($PARAM[id],0,absolute)</onright>
+				<!-- without any action Kodi would go round by itself -->
+				<onright condition="String.IsEmpty(Container($PARAM[id]).ListItem.Property(hm.loop)) + Skin.HasSetting(HomeNoWrap)">noop</onright>
+				<onright condition="!String.IsEmpty(Container($PARAM[id]).ListItem.Property(hm.loop))">SetFocus($PARAM[id],$INFO[Container($PARAM[id]).ListItem.Property(hm.loop)],absolute)</onright>
+				<onleft>7103</onleft>
+				<onclick condition="Container($PARAM[id]).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container($PARAM[id]).ListItem.FolderPath]",return)</onclick>
+				<onclick condition="!Container($PARAM[id]).ListItem.IsFolder">Action(Info)</onclick>
+				<onback>SetFocus(7103)</onback>
+				<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),$PARAM[id])</visible>
+				<include>HM_HomeRowSwitch</include>
+				<!-- twice the same, see hm_home_loop in Timers.xml. Behind a dialog Kodi does not know CurrentItem. -->
+				<include content="HM_PosterLayouts">
+					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="String.IsEqual(Window(Home).Property(hm.settled.row),$PARAM[id]) + [String.IsEqual(Container($PARAM[id]).CurrentItem,Window(Home).Property(hm.settled)) | System.HasActiveModalDialog]" />
+					<param name="condition" value="String.IsEmpty(Window(Home).Property(hm.side))" />
+				</include>
+				<include content="HM_PosterLayouts">
+					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="String.IsEqual(Window(Home).Property(hm.settled.row),$PARAM[id]) + [String.IsEqual(Container($PARAM[id]).CurrentItem,Window(Home).Property(hm.settled)) | System.HasActiveModalDialog]" />
+					<param name="condition" value="!String.IsEmpty(Window(Home).Property(hm.side))" />
+				</include>
+				<content target="videos">$PARAM[path]</content>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A label nobody sees, for conditions to compare with -->
+	<include name="HM_HomeNote">
+		<definition>
+			<control type="label" id="$PARAM[id]">
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Home without films: title, text, and one button (id, button, onclick) -->
+	<include name="HM_HomeMessage">
+		<definition>
+			<control type="label">
+				<left>176</left>
+				<top>409</top>
+				<width>1400</width>
+				<height>76</height>
+				<aligny>center</aligny>
+				<font>hm_display</font>
+				<textcolor>text</textcolor>
+				<label>$PARAM[title]</label>
+			</control>
+			<control type="textbox">
+				<left>176</left>
+				<top>502</top>
+				<width>1400</width>
+				<height>84</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$PARAM[text]</label>
+			</control>
+			<control type="grouplist">
+				<!-- wider and higher than the button, so its ring and zoom are not clipped -->
+				<left>145</left>
+				<top>567</top>
+				<width>860</width>
+				<height>128</height>
+				<orientation>horizontal</orientation>
+				<usecontrolcoords>true</usecontrolcoords>
+				<!-- a grouplist gives its own left and right to the buttons in it -->
+				<onleft>7103</onleft>
+				<onright>noop</onright>
+				<control type="button" id="$PARAM[id]">
+					<left>24</left>
+					<top>17</top>
+					<width min="180" max="800">auto</width>
+					<include content="HM_Button">
+						<param name="style" value="button-accent" />
+					</include>
+					<label>$PARAM[button]</label>
+					<onclick>$PARAM[onclick]</onclick>
+					<onback>SetFocus(7103)</onback>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 	<!-- Changing between the rows of Home: one fades out, the other fades in and settles -->
 	<include name="HM_HomeRowSwitch">
 		<animation type="Visible" reversible="false">
@@ -511,6 +622,9 @@
 			<textoffsetx>47</textoffsetx>
 			<font>hm_label</font>
 			<textcolor>text</textcolor>
+			<include content="HM_AccentButton">
+				<param name="style" value="$PARAM[style]" />
+			</include>
 			<texturefocus border="16">hm/$PARAM[style]-fo.png</texturefocus>
 			<texturenofocus border="16">hm/$PARAM[style]-nofo.png</texturenofocus>
 			<include content="HM_FocusZoom" condition="$PARAM[zoom]" />
@@ -622,7 +736,8 @@
 							<icon>hm/icon_search.png</icon>
 							<property name="section">search</property>
 							<onclick>SetFocus($PARAM[page])</onclick>
-							<onclick>ActivateWindow(Videos,plugin://plugin.video.homeminimal/?action=search,return)</onclick>
+							<onclick condition="!Window.IsActive(1150)">SetProperty(hm.search.fresh,1,home)</onclick>
+							<onclick>ActivateWindow(1150)</onclick>
 						</item>
 						<item>
 							<label>$LOCALIZE[10000]</label>

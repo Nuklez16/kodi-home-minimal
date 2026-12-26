@@ -6,7 +6,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import entries, letters, listing, log, strings
+from resources.lib import entries, homerows, letters, listing, log, strings
 from resources.lib.library import Library
 
 ROOT = (("continue", strings.CONTINUE_WATCHING),
@@ -14,10 +14,14 @@ ROOT = (("continue", strings.CONTINUE_WATCHING),
         ("recent_movies", strings.RECENT_MOVIES),
         ("search", strings.SEARCH))
 ROUTES = {
-    # action: (content, entry builder, category string)
-    "continue": ("videos", entries.continue_entries, strings.CONTINUE_WATCHING),
-    "recent_shows": ("tvshows", entries.recent_show_entries, strings.RECENT_SHOWS),
-    "recent_movies": ("movies", entries.recent_movie_entries, strings.RECENT_MOVIES),
+    # rows of the home screen, see homerows.py. action: category string
+    "continue": strings.CONTINUE_WATCHING,
+    "recent_shows": strings.RECENT_SHOWS,
+    "recent_movies": strings.RECENT_MOVIES,
+    "favourites": strings.ROW_TITLES["favourites"],
+    "unwatched": strings.ROW_TITLES["unwatched"],
+    "again": strings.ROW_TITLES["again"],
+    "genre": strings.RECENT_MOVIES,
 }
 
 
@@ -29,9 +33,8 @@ def run(argv):
         if not action:
             _root(handle, argv[0])
         elif action in ROUTES:
-            content, builder, category = ROUTES[action]
-            found = builder(Library(), strings.format_strings())
-            _finish(handle, content, entries.with_copies(found, params.get("loop")), category)
+            found = homerows.build(params, Library(), strings.format_strings())
+            _finish(handle, homerows.CONTENT.get(action, "videos"), found, ROUTES[action])
         elif action == "letters":  # RunPlugin, not a listing
             letters.publish()
         elif action == "search":

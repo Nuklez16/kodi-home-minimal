@@ -90,3 +90,76 @@ msgstr ""
 msgctxt "#32034"
 msgid "All {n} episodes are watched. Mark all as not watched?"
 msgstr ""
+
+#. The search page (search.py): ids 32060-32079
+#. Under the name of a person, and above their titles
+msgctxt "#32060"
+msgid "{n} title"
+msgstr ""
+
+msgctxt "#32061"
+msgid "{n} titles"
+msgstr ""
+
+#. Heading of Kodi's keyboard
+msgctxt "#32062"
+msgid "Search your library"
+msgstr ""
+
+# player.py: 32040-32059
+
+#. Subtitle from a file next to the video
+msgctxt "#32040"
+msgid "External file"
+msgstr ""
+
+#. Subtitle that is only for lines in another language
+msgctxt "#32041"
+msgid "Forced"
+msgstr ""
+
+msgctxt "#32042"
+msgid "For the hard of hearing"
+msgstr ""
+
+#. Language of a subtitle
+msgctxt "#32043"
+msgid "Unknown"
+msgstr ""
+
+#. The rows of the home screen (homerows.py) and the settings page of the skin: ids 32080-32099
+#. After the number of an episode, under a card: "S2 E5 · Up next"
+msgctxt "#32080"
+msgid "Up next"
+msgstr ""
+
+msgctxt "#32081"
+msgid "Favourites"
+msgstr ""
+
+msgctxt "#32082"
+msgid "Unwatched movies"
+msgstr ""
+
+msgctxt "#32083"
+msgid "Watch again"
+msgstr ""
+
+#. Name of a row, "Drama movies"
+msgctxt "#32084"
+msgid "{genre} movies"
+msgstr ""
+
+#. Name of that row in the settings while the library has no genres
+msgctxt "#32085"
+msgid "Movies of the largest genre"
+msgstr ""
+
+msgctxt "#32086"
+msgid "Movies of the second largest genre"
+msgstr ""
+
+#. Next to a button, after Kodi's settings were put back
+msgctxt "#32087"
+msgid "Done"
+msgstr ""

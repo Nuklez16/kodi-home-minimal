@@ -160,6 +160,11 @@ class Page(object):
 
 def handle(method, window, library, kodi=None):
     """Do what the page asked for. Returns True when the notification was from the page."""
+    if method.startswith("Other.search."):  # the search page talks to the same service
+        from resources.lib import search
+
+        search.handle(method, window, library)
+        return True
     request = parse(method)
     if request is None:
         return False

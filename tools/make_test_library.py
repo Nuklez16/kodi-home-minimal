@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Generate a deterministic sample video library (NFO + artwork + tiny mp4s) for skin testing.
 
-Usage: make_test_library.py [DEST] [--force] [--extra N]
+Usage: make_test_library.py [DEST] [--force] [--extra N] [--long]
 --extra N adds N more films and N // 4 more shows (one episode each) with many first letters, some digits and
 articles, for scrolling and jumping by letter. None start with Q or X. Give it a DEST of its own.
+--long adds videos of 90 seconds, to try the player: a film and the show "Long Takes". They have two audio tracks, an
+embedded and an external subtitle; chapters with names (S1 E1), without (S1 E2, the film) or none (S2 E1, the last one).
 Also writes DEST/manifest.json, which kodi-test.sh uses to apply watched/resume state.
 Needs: ffmpeg, Pillow.
 """
@@ -22,7 +24,7 @@ from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 DEFAULT_DEST = "/tmp/claude-0/s/326009767698/scratchpad/kodi/library"
-VERSION = 3
+VERSION = 4
 
 # title, year, minutes, rating, genre, watched, resume%, plot
 MOVIES = [
@@ -206,19 +208,66 @@ def make_video(path):
                     "-c:a", "aac", "-b:a", "24k", "-fflags", "+bitexact", path], check=True)
 
 
-def generate(dest, extra=0):
+# --long: chapters of the videos as [(first second, name), ...]
+LONG_SECONDS = 90
+LONG_MOVIES = [("One Long Take", 2024, 2, 7.0, "Drama", False, 0, "Ninety seconds of a street corner, with chapters.")]
+LONG_SHOWS = [("Long Takes", 2024, "Drama", 7.0, 2, [[2, 0], [1, 0]], 0, "Three videos long enough to try the player with.")]
+LONG_CHAPTERS = {
+    ("One Long Take", 0, 0): [(0, ""), (30, ""), (60, "")],
+    ("Long Takes", 1, 1): [(0, "Cold open"), (8, "Intro"), (28, "Part one"), (45, "End credits")],
+    ("Long Takes", 1, 2): [(0, ""), (25, ""), (60, "")],
+    ("Long Takes", 2, 1): [],
+}
+
+
+def make_long_video(base, chapters):
+    """BASE.mkv with two audio tracks and an English subtitle, and BASE.fr.srt."""
+    def subtitles(path, text):
+        with open(path, "w", encoding="utf-8") as f:
+            for i in range(LONG_SECONDS // 5):
+                f.write("%d\n00:%02d:%02d,000 --> 00:%02d:%02d,500\n%s %d\n\n" % (
+                    (i + 1,) + divmod(i * 5, 60) + divmod(i * 5 + 4, 60) + (text, i + 1)))
+
+    meta, english = base + ".meta", base + ".tmp.srt"
+    with open(meta, "w", encoding="utf-8") as f:
+        f.write(";FFMETADATA1\n")
+        for (start, name), end in zip(chapters, [at for at, _ in chapters[1:]] + [LONG_SECONDS]):
+            f.write("[CHAPTER]\nTIMEBASE=1/1\nSTART=%d\nEND=%d\n%s" % (start, end, "title=%s\n" % name if name else ""))
+    subtitles(english, "English line")
+    subtitles(base + ".fr.srt", "Ligne en français")
+    subprocess.run(["ffmpeg", "-v", "error", "-y",
+                    "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=10:duration=%d" % LONG_SECONDS,
+                    "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=%d" % LONG_SECONDS,
+                    "-f", "lavfi", "-i", "anullsrc=r=48000:cl=5.1:duration=%d" % LONG_SECONDS,
+                    "-i", english, "-f", "ffmetadata", "-i", meta,
+                    "-map", "0", "-map", "1", "-map", "2", "-map", "3", "-map_metadata", "4", "-map_chapters", "4",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "35", "-pix_fmt", "yuv420p", "-g", "10",
+                    "-c:a:0", "aac", "-b:a:0", "32k", "-c:a:1", "ac3", "-b:a:1", "96k", "-c:s", "srt",
+                    "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=ger",
+                    "-metadata:s:s:0", "language=eng", "-disposition:a:0", "default", "-disposition:s:0", "0",
+                    "-fflags", "+bitexact", base + ".mkv"], check=True)
+    os.remove(meta)
+    os.remove(english)
+
+
+def generate(dest, extra=0, long=False):
     movies, shows = MOVIES + extra_movies(extra), SHOWS + extra_shows(extra // 4)
+    if long:
+        movies, shows = movies + LONG_MOVIES, shows + LONG_SHOWS
     os.makedirs(dest, exist_ok=True)
     video = os.path.join(dest, ".sample.mp4")
     make_video(video)
-    manifest = {"version": VERSION, "extra": extra, "movies": [], "shows": []}
+    manifest = {"version": VERSION, "extra": extra, "long": long, "movies": [], "shows": []}
     newest = dt.datetime(2026, 12, 20, 20, 0, 0)
 
     for i, (title, year, mins, rating, genre, watched, resume, plot) in enumerate(movies):
         base = "%s (%d)" % (title, year)
         folder = os.path.join(dest, "Movies", base)
         os.makedirs(folder, exist_ok=True)
-        shutil.copyfile(video, os.path.join(folder, base + ".mp4"))
+        if (title, 0, 0) in LONG_CHAPTERS:
+            make_long_video(os.path.join(folder, base), LONG_CHAPTERS[title, 0, 0])
+        else:
+            shutil.copyfile(video, os.path.join(folder, base + ".mp4"))
         added = newest - dt.timedelta(days=4 * i)
         lastplayed = None
         if watched or resume:
@@ -261,7 +310,10 @@ def generate(dest, extra=0):
             names = SPECIAL_EPISODE_TITLES.get((title, s))
             for e in range(1, count + 1):
                 base = os.path.join(season_dir, "%s S%02dE%02d" % (title, s, e))
-                shutil.copyfile(video, base + ".mp4")
+                if (title, s, e) in LONG_CHAPTERS:
+                    make_long_video(base, LONG_CHAPTERS[title, s, e])
+                else:
+                    shutil.copyfile(video, base + ".mp4")
                 ep_title = names[e - 1] if names else "Episode %d" % e
                 watched = e <= watched_count
                 pct = 0
@@ -297,19 +349,23 @@ def main():
     parser.add_argument("dest", nargs="?", default=DEFAULT_DEST)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--extra", type=int, metavar="N", help="default: as in DEST, 0 for a new library")
+    parser.add_argument("--long", action="store_true", default=None, help="default: as in DEST, off for a new library")
     args = parser.parse_args()
     dest = os.path.abspath(args.dest)
-    extra = args.extra or 0
+    extra, long = args.extra or 0, bool(args.long)
     marker = os.path.join(dest, "manifest.json")
     if os.path.exists(marker):
         with open(marker) as f:
             present = json.load(f)
         if args.extra is None:
             extra = present.get("extra", 0)
-        if not args.force and present.get("version") == VERSION and present.get("extra", 0) == extra:
+        if args.long is None:
+            long = present.get("long", False)
+        if (not args.force and present.get("version") == VERSION and present.get("extra", 0) == extra
+                and present.get("long", False) == long):
             print("library already present: %s" % dest)
             return
-    generate(dest, extra)
+    generate(dest, extra, long)
     print("library generated: %s" % dest)
 
 

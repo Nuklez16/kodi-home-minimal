@@ -9,6 +9,28 @@
 		<include content="HM_PageTitle">
 			<param name="label" value="$LOCALIZE[5]" />
 		</include>
+			<!-- 24px of room around the button for its ring and zoom -->
+			<control type="grouplist">
+				<right>79</right>
+				<top>18</top>
+				<width>900</width>
+				<height>128</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<usecontrolcoords>true</usecontrolcoords>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<control type="button" id="9002">
+					<top>17</top>
+					<right>10</right>
+					<width min="180" max="800">auto</width>
+					<include>HM_Button</include>
+					<label>$LOCALIZE[31506]</label>
+					<onclick>ActivateWindow(SkinSettings)</onclick>
+					<onup>noop</onup>
+					<ondown>9001</ondown>
+				</control>
+			</control>
 			<control type="panel" id="9001">
 				<left>80</left>
 				<top>136</top>
@@ -16,7 +38,7 @@
 				<height>624</height>
 				<onleft>9001</onleft>
 				<onright>9001</onright>
-				<onup>noop</onup>
+				<onup>9002</onup>
 				<ondown>Control.SetFocus(9000,$INFO[Container(9001).Column],absolute)</ondown>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<itemlayout width="440" height="208">

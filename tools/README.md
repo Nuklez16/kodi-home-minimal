@@ -16,7 +16,9 @@ The name defaults to `default`; each instance has its own HOME, display and port
 `KODI_LIBRARY`, `KODI_DISPLAY`, `KODI_PORT`, `KODI_TCPPORT`, `KODI_KEY_DELAY`.
 Library: `tools/make_test_library.py [dir] [--force] [--extra N]` (needs Pillow, ffmpeg). `--extra 160` adds 160 films and
 40 shows with no titles in Q or X, to try the letters and long lists. Make it in a folder of its own and start with
-`KODI_LIBRARY=<that folder>`.
+`KODI_LIBRARY=<that folder>`. `--long` adds the show "Long Takes" and the film "One Long Take": 90 seconds each, with chapters,
+two audio tracks and two subtitles, for the prompts and panels of the player. The other videos are too short for those.
+Set `KODI_LIBRARY` for every `start`.
 
 Caveats
 - The test Kodi is 20.5 (Nexus), the skin targets 21 (Omega). `start` bumps the system `xbmc.gui` to 5.17.0.

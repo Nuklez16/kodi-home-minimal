@@ -13,6 +13,17 @@
 	<color name="focus">FFFFFFFF</color>
 	<color name="track">FF30343A</color>
 	<color name="scrim">E0121416</color>
+	<!-- The presets on the settings page of the skin, to show them there. accent and accent_bright of <name>.xml -->
+	<color name="preset_red">FF852821</color>
+	<color name="preset_red_bright">FFE0473A</color>
+	<color name="preset_blue">FF1F4E8C</color>
+	<color name="preset_blue_bright">FF4C8DE0</color>
+	<color name="preset_green">FF1E6B3C</color>
+	<color name="preset_green_bright">FF3FA866</color>
+	<color name="preset_purple">FF5E3A94</color>
+	<color name="preset_purple_bright">FF9A74E0</color>
+	<color name="preset_amber">FF7A4E0A</color>
+	<color name="preset_amber_bright">FFE0A030</color>
 	<!-- Estuary names, for the windows that come from it -->
 	<color name="primary_background">FF121416</color>
 	<color name="secondary_background">00121416</color>

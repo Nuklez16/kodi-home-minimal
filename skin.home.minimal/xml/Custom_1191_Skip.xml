@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="1191" type="dialog">
+	<!-- At the start of an intro. player.py of the helper opens it, and closes it after some seconds.
+	     The arrows keep doing what they do during a video. -->
+	<defaultcontrol always="true">1</defaultcontrol>
+	<include>HM_WindowFade</include>
+	<depth>DepthOSD</depth>
+	<controls>
+		<control type="grouplist">
+			<right>89</right>
+			<top>932</top>
+			<width>640</width>
+			<height>110</height>
+			<align>right</align>
+			<orientation>horizontal</orientation>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include>HM_OverSeekBar</include>
+			<control type="button" id="1">
+				<top>7</top>
+				<width>auto</width>
+				<include>HM_Button</include>
+				<label>$VAR[HM_SkipVar]</label>
+				<onleft>StepBack</onleft>
+				<onright>StepForward</onright>
+				<onup>ChapterOrBigStepForward</onup>
+				<ondown>ChapterOrBigStepBack</ondown>
+				<onclick>NotifyAll(plugin.video.homeminimal,player.skip)</onclick>
+				<onclick>Dialog.Close(1191)</onclick>
+			</control>
+		</control>
+	</controls>
+</window>

@@ -11,7 +11,8 @@ layout) and resources/icon.png + fanart.jpg. The output is committed.
 
 Colour rule: media/hm parts are plain white and are tinted in the XML with
 colordiffuse, except the focus ring and the buttons, which need several colours
-(white ring, bg gap, fill) and have them baked in. The restyled Estuary parts have their colours baked in and
+(white ring, bg gap, fill) and have them baked in. Those in the accent colour exist
+once more for every colour preset, in media/hm/<name>/. The restyled Estuary parts have their colours baked in and
 are drawn with a white colordiffuse.
 
 Kodi pads loose textures to a multiple of 16px in width and the padding bleeds into
@@ -33,6 +34,13 @@ RAISED = (0x2A, 0x2E, 0x34)
 GREY = (0xB4, 0xBA, 0xC2)
 ACCENT = (0x85, 0x28, 0x21)
 ACCENT_BRIGHT = (0xE0, 0x47, 0x3A)
+# The other accent presets, colors/<name>.xml: the buttons that have the accent baked in, in media/hm/<name>/
+PRESETS = {
+    "blue": ((0x1F, 0x4E, 0x8C), (0x4C, 0x8D, 0xE0)),
+    "green": ((0x1E, 0x6B, 0x3C), (0x3F, 0xA8, 0x66)),
+    "purple": ((0x5E, 0x3A, 0x94), (0x9A, 0x74, 0xE0)),
+    "amber": ((0x7A, 0x4E, 0x0A), (0xE0, 0xA0, 0x30)),
+}
 MID = (0x5A, 0x60, 0x69)  # a step above RAISED, for tracks on it
 WHITE = (0xFF, 0xFF, 0xFF)
 
@@ -87,6 +95,8 @@ ICONS = {
     "person": "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0z",
     "trash": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
     "close": "M18 6L6 18M6 6l12 12",
+    "space": "M3 11v4h18v-4",
+    "backspace": "M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-7-7zM17 9l-6 6M11 9l6 6",
 }
 STROKE = {"tick": 2.75}
 
@@ -191,7 +201,7 @@ def icon(path, stroke, size=80):
     return solid((size, size), WHITE, image.getchannel("A").resize((size, size), Image.LANCZOS))
 
 
-def action_parts():
+def action_parts(folder="hm", accent_colour=ACCENT, only_accent=False):
     """Tiles of the pages of a film and a show with their icon baked in: 238x150, the 224x136 tile at 7,7.
 
     Kodi draws a texture per button state and has no icon of its own in a button. In the filled icons the
@@ -199,7 +209,9 @@ def action_parts():
     """
     size, box, side = (238, 150), (OUT, OUT, OUT + 224, OUT + 136), 48
     for name, (path, shape, accent) in ACTIONS.items():
-        fill = ACCENT if accent else RAISED
+        if only_accent and not accent:
+            continue
+        fill = accent_colour if accent else RAISED
         drawing = icon(path, ACTION_STROKE.get(name, 2.25), side).getchannel("A") if path else Image.new("L", (side, side), 0)
         if shape:
             svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24"><path d="%s" '
@@ -213,7 +225,7 @@ def action_parts():
             place.paste(drawing, (OUT + (224 - side) // 2, OUT + top))
             for state, image in (("fo", focus(size, box, fill=fill)), ("nofo", solid(size, fill, mask(size, box, 4)))):
                 image.paste(Image.new("RGBA", size, WHITE + (255,)), mask=place)
-                save(image, "hm/action_%s%s-%s.png" % (name, lines, state))
+                save(image, "%s/action_%s%s-%s.png" % (folder, name, lines, state))
 
 
 def hm_parts():
@@ -272,11 +284,8 @@ def estuary_parts():
     save(focus((48, 48), inset((48, 48), OUT), fill=SURFACE), "lists/focus-bg.png")
     # settings category button: only the current-section mark (the ring is drawn over it). Exact size 400x80.
     mark = mask((400, 80), (11, 22, 16, 58), 2)
-    save(solid((400, 80), ACCENT_BRIGHT, mark), "lists/category-mark.png")
-    # the same with the ring, for the category buttons of the add-on settings dialog (they can scroll)
-    ringed = focus((400, 80), inset((400, 80), OUT), fill=RAISED)
-    ringed.paste(Image.new("RGBA", (400, 80), ACCENT_BRIGHT + (255,)), mask=mark)
-    save(ringed, "lists/category-focus.png")
+    save(solid((400, 80), WHITE, mark), "lists/category-mark.png")  # tinted in the XML
+    save(category_focus(ACCENT_BRIGHT), "lists/category-focus.png")
 
     # full-bleed list rows: the ring is inside the row, use with border="16"
     save(focus((48, 48), inset((48, 48), OUT), fill=RAISED), "lists/focus.png")
@@ -306,11 +315,35 @@ def estuary_parts():
     for name in ("texturebg_white", "texturebg_border_white"):
         save(solid((32, 30), WHITE, bar), "progress/%s.png" % name)
 
-    # TV guide, over the time that has passed: a dim, and a thin line at now. The line is in the border.
+    guide_parts("", ACCENT_BRIGHT)
+
+
+def category_focus(bright):
+    """The mark with the ring, for the category buttons of the add-on settings dialog (they can scroll)."""
+    ringed = focus((400, 80), inset((400, 80), OUT), fill=RAISED)
+    ringed.paste(Image.new("RGBA", (400, 80), bright + (255,)), mask=mask((400, 80), (11, 22, 16, 58), 2))
+    return ringed
+
+
+def guide_parts(folder, bright):
+    """TV guide, over the time that has passed: a dim, and a thin line at now. The line is in the border."""
     for name, line in (("vertical", (29, 0, 32, 32)), ("horizontal", (0, 29, 32, 32))):
         past = solid((32, 32), BG, Image.new("L", (32, 32), 64))
-        past.paste(ACCENT_BRIGHT + (255,), line)
-        save(past, "windows/pvr/epg_progress_%s.png" % name)
+        past.paste(bright + (255,), line)
+        save(past, folder + "windows/pvr/epg_progress_%s.png" % name)
+
+
+def preset_parts():
+    """The parts with a baked accent once more for every other preset, see Includes_HM_Accent.xml."""
+    for name, (colour, bright) in PRESETS.items():
+        folder = "hm/" + name
+        for style, size, by in (("button-accent", (48, 48), OUT), ("dlg-accent", (80, 80), 10)):
+            box = inset(size, by)
+            save(focus(size, box, fill=colour), "%s/%s-fo.png" % (folder, style))
+            save(solid(size, colour, mask(size, box, 4)), "%s/%s-nofo.png" % (folder, style))
+        action_parts(folder, colour, True)
+        save(category_focus(bright), folder + "/category-focus.png")
+        guide_parts(folder + "/", bright)
 
 
 def addon_art():
@@ -338,4 +371,5 @@ if __name__ == "__main__":
     hm_parts()
     action_parts()
     estuary_parts()
+    preset_parts()
     addon_art()

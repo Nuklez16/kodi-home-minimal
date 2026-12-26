@@ -555,6 +555,77 @@ msgctxt "#31611"
 msgid "System"
 msgstr ""
 
+#. Search page (31620-31649)
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31620"
+msgid "Search movies, TV shows, episodes and people"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31621"
+msgid "OK for the keyboard"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31622"
+msgid "Recent searches"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31623"
+msgid "Clear recent searches"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31624"
+msgid "Type to search your library"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31625"
+msgid "No results for"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31626"
+msgid "Check the spelling, or try fewer letters."
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31627"
+msgid "Search needs its helper"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31628"
+msgid "Turn on Home Minimal Helper to search movies, TV shows, episodes and people."
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31629"
+msgid "Turn on the helper"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31630"
+msgid "People"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31631"
+msgid "Searching…"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31632"
+msgid "showing the first 30"
+msgstr ""
+
+#: /xml/Custom_1150_Search.xml
+msgctxt "#31633"
+msgid "ABC"
+msgstr ""
+
 #: /xml/Variables.xml
 #. Row on the home screen: films and episodes that have been started
 msgctxt "#31200"
@@ -936,4 +1007,204 @@ msgstr ""
 #. Button on the page of a show, two lines of at most 13 characters
 msgctxt "#31452"
 msgid "Cast and[CR]details"
+msgstr ""
+
+#: /xml/Custom_1190_NextEpisode.xml
+msgctxt "#31550"
+msgid "Play now"
+msgstr ""
+
+#: /xml/Custom_1190_NextEpisode.xml
+#. Closes the panel with the next episode
+msgctxt "#31551"
+msgid "Hide"
+msgstr ""
+
+#: /xml/Custom_1190_NextEpisode.xml
+#. Followed by S1 E2
+msgctxt "#31552"
+msgid "Next episode"
+msgstr ""
+
+#: /xml/Includes_HM_Player.xml
+msgctxt "#31553"
+msgid "Skip intro"
+msgstr ""
+
+#: /xml/Includes_HM_Player.xml
+#. Followed by the number
+msgctxt "#31554"
+msgid "Skip to chapter"
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31555"
+msgid "Audio & subtitles"
+msgstr ""
+
+#: /xml/Custom_1192_Tracks.xml
+#. Opens the dialog to download subtitles
+msgctxt "#31556"
+msgid "Find subtitles"
+msgstr ""
+
+#: /xml/Custom_1192_Tracks.xml
+msgctxt "#31557"
+msgid "Audio"
+msgstr ""
+
+#: /xml/Custom_1192_Tracks.xml
+msgctxt "#31558"
+msgid "Audio settings"
+msgstr ""
+
+#: /xml/Custom_1192_Tracks.xml
+msgctxt "#31559"
+msgid "Subtitle settings"
+msgstr ""
+
+#: /xml/Variables.xml
+#. While the seek bar has the focus
+msgctxt "#31560"
+msgid "Left and Right move in the video"
+msgstr ""
+
+#: /xml/Variables.xml
+#. While the seek bar has the focus and the video is paused
+msgctxt "#31561"
+msgid "Left: step back, Right: next frame"
+msgstr ""
+
+#: /xml/Home.xml
+#. The rows of the home screen and the settings page of the skin: ids 31500-31549
+msgctxt "#31500"
+msgid "Nothing here yet"
+msgstr ""
+
+#: /xml/Home.xml
+msgctxt "#31501"
+msgid "The rows you chose for this screen are empty."
+msgstr ""
+
+#: /xml/Home.xml
+#. Opens the settings page of the skin
+msgctxt "#31502"
+msgid "Choose rows"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31503"
+msgid "Home rows"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31504"
+msgid "Accent colour"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31505"
+msgid "Kodi settings"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#: /xml/Settings.xml
+msgctxt "#31506"
+msgid "Home Minimal settings"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31507"
+msgid "This needs the Home Minimal Helper, which is turned off. Without it the home screen has its first three rows only."
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31508"
+msgid "Turn on the helper"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31509"
+msgid "Next episodes in Continue watching"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31510"
+msgid "Go round at the ends of the home screen"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31511"
+msgid "This page needs the Home Minimal Helper, which is turned off. Without it, choose the colours in Kodi's settings under Interface, Skin, Colours."
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31512"
+msgid "Let the helper adjust Kodi's settings"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31513"
+msgid "Put these settings back to Kodi's own"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31514"
+msgid "Home Minimal works best with these four settings. The helper sets each of them once, and again when you turn this on:[CR][CR]Show parent folder items: off[CR]Select first unwatched season or episode: on first entry[CR]Show \"All items\" entry: off[CR]Default select action for videos: Show information[CR][CR]Putting them back also turns the switch off."
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31515"
+msgid "Red"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31516"
+msgid "Blue"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31517"
+msgid "Green"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31518"
+msgid "Purple"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+msgctxt "#31519"
+msgid "Amber"
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31520"
+msgid "The rows from the top down. OK turns a row on or off, the arrows at the right move it. A row with nothing in it does not show on the home screen."
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31521"
+msgid "The first row also has the next episode of every show you have started."
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31522"
+msgid "After the last row comes the first, and after the last poster of a row its first. Off: both stop at the end."
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31523"
+msgid "Buttons, progress bars and the mark in the menu. The focus stays white. The screen is loaded again for another colour."
+msgstr ""
+
+#: /xml/Variables.xml
+#. Followed by the version number
+msgctxt "#31524"
+msgid "Helper"
+msgstr ""
+
+#: /xml/Variables.xml
+msgctxt "#31525"
+msgid "The helper is turned off"
 msgstr ""

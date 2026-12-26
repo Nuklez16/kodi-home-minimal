@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!--
+		Buttons in the accent colour for the colour presets, colors/<name>.xml. Nearly everything else takes the colours
+		accent and accent_bright from there. But a button has one picture for its ring and its fill, so the presets have
+		their own in media/hm/<name>/, see make_textures.py. Kodi loads the skin anew when the preset changes, so these
+		conditions only have to be right then. Kodi uses the first texture it finds in a control: these includes go
+		before the default one.
+	-->
+	<expression name="hm_accent_blue">String.IsEqual(Skin.CurrentColourTheme,blue) | String.IsEqual(Skin.CurrentColourTheme,blue.xml)</expression>
+	<expression name="hm_accent_green">String.IsEqual(Skin.CurrentColourTheme,green) | String.IsEqual(Skin.CurrentColourTheme,green.xml)</expression>
+	<expression name="hm_accent_purple">String.IsEqual(Skin.CurrentColourTheme,purple) | String.IsEqual(Skin.CurrentColourTheme,purple.xml)</expression>
+	<expression name="hm_accent_amber">String.IsEqual(Skin.CurrentColourTheme,amber) | String.IsEqual(Skin.CurrentColourTheme,amber.xml)</expression>
+	<!-- Which button styles are in the accent colour -->
+	<expression name="hm_accented_button">false</expression>
+	<expression name="hm_accented_button-accent">true</expression>
+	<expression name="hm_accented_dlg">false</expression>
+	<expression name="hm_accented_dlg-accent">true</expression>
+
+	<!-- style: button, button-accent, dlg or dlg-accent; border -->
+	<include name="HM_AccentButton">
+		<param name="border">16</param>
+		<definition>
+			<include content="HM_AccentTextures" condition="[$EXP[hm_accented_$PARAM[style]]] + [$EXP[hm_accent_blue]]">
+				<param name="texture" value="hm/blue/$PARAM[style]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+			<include content="HM_AccentTextures" condition="[$EXP[hm_accented_$PARAM[style]]] + [$EXP[hm_accent_green]]">
+				<param name="texture" value="hm/green/$PARAM[style]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+			<include content="HM_AccentTextures" condition="[$EXP[hm_accented_$PARAM[style]]] + [$EXP[hm_accent_purple]]">
+				<param name="texture" value="hm/purple/$PARAM[style]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+			<include content="HM_AccentTextures" condition="[$EXP[hm_accented_$PARAM[style]]] + [$EXP[hm_accent_amber]]">
+				<param name="texture" value="hm/amber/$PARAM[style]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+		</definition>
+	</include>
+	<include name="HM_AccentTextures">
+		<definition>
+			<texturefocus border="$PARAM[border]">$PARAM[texture]-fo.png</texturefocus>
+			<texturenofocus border="$PARAM[border]">$PARAM[texture]-nofo.png</texturenofocus>
+		</definition>
+	</include>
+	<!-- The same for a tile on the pages of films and shows, HM_PageTile. icon: play or browse, with lines -->
+	<include name="HM_AccentTile">
+		<definition>
+			<include content="HM_AccentTileTextures" condition="$EXP[hm_accent_blue]">
+				<param name="texture" value="hm/blue/action_$PARAM[icon]" />
+			</include>
+			<include content="HM_AccentTileTextures" condition="$EXP[hm_accent_green]">
+				<param name="texture" value="hm/green/action_$PARAM[icon]" />
+			</include>
+			<include content="HM_AccentTileTextures" condition="$EXP[hm_accent_purple]">
+				<param name="texture" value="hm/purple/action_$PARAM[icon]" />
+			</include>
+			<include content="HM_AccentTileTextures" condition="$EXP[hm_accent_amber]">
+				<param name="texture" value="hm/amber/action_$PARAM[icon]" />
+			</include>
+		</definition>
+	</include>
+	<include name="HM_AccentTileTextures">
+		<definition>
+			<texturefocus>$PARAM[texture]-fo.png</texturefocus>
+			<texturenofocus>$PARAM[texture]-nofo.png</texturenofocus>
+		</definition>
+	</include>
+	<!-- A category of the add-on settings -->
+	<include name="HM_AccentCategory">
+		<include content="HM_AccentCategoryTexture" condition="$EXP[hm_accent_blue]">
+			<param name="texture" value="hm/blue/category-focus.png" />
+		</include>
+		<include content="HM_AccentCategoryTexture" condition="$EXP[hm_accent_green]">
+			<param name="texture" value="hm/green/category-focus.png" />
+		</include>
+		<include content="HM_AccentCategoryTexture" condition="$EXP[hm_accent_purple]">
+			<param name="texture" value="hm/purple/category-focus.png" />
+		</include>
+		<include content="HM_AccentCategoryTexture" condition="$EXP[hm_accent_amber]">
+			<param name="texture" value="hm/amber/category-focus.png" />
+		</include>
+	</include>
+	<include name="HM_AccentCategoryTexture">
+		<definition>
+			<texturefocus>$PARAM[texture]</texturefocus>
+		</definition>
+	</include>
+	<!-- The line at "now" in the TV guide. direction: vertical or horizontal -->
+	<include name="HM_AccentGuide">
+		<definition>
+			<include content="HM_AccentGuideTexture" condition="$EXP[hm_accent_blue]">
+				<param name="texture" value="hm/blue/$PARAM[file]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+			<include content="HM_AccentGuideTexture" condition="$EXP[hm_accent_green]">
+				<param name="texture" value="hm/green/$PARAM[file]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+			<include content="HM_AccentGuideTexture" condition="$EXP[hm_accent_purple]">
+				<param name="texture" value="hm/purple/$PARAM[file]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+			<include content="HM_AccentGuideTexture" condition="$EXP[hm_accent_amber]">
+				<param name="texture" value="hm/amber/$PARAM[file]" />
+				<param name="border" value="$PARAM[border]" />
+			</include>
+		</definition>
+	</include>
+	<include name="HM_AccentGuideTexture">
+		<definition>
+			<progresstexture border="$PARAM[border]">$PARAM[texture]</progresstexture>
+		</definition>
+	</include>
+</includes>

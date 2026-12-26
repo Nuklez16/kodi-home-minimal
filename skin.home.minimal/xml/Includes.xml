@@ -5,6 +5,8 @@
 	<include file="Includes_HM_Library.xml" />
 	<include file="Includes_HM_Player.xml" />
 	<include file="Includes_HM_Info.xml" />
+	<include file="Includes_HM_Settings.xml" />
+	<include file="Includes_HM_Accent.xml" />
 	<include file="Includes_Home.xml" />
 	<include file="Includes_Animations.xml" />
 	<include file="Includes_Games.xml" />

@@ -69,6 +69,15 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 | Menu, `C`, or hold OK | more actions, such as "Mark as watched" |
 | Power, at the bottom of the menu, or the power button, or `S` | power menu: exit, power off, restart |
 
+## During playback
+
+- **Next episode**: in the last 30 seconds of an episode, or from a chapter called "Credits" or the like, a panel offers the episode after it. "Play now" starts it and marks the one before as watched. "Hide" only closes the panel. There is none after the last episode, for films, or for a video that is not in the library. In a list of your own it offers what Kodi would play next, if that is an episode.
+- Left alone, the video plays to its end. Whether the next episode then starts by itself is up to Kodi's setting "Play next video automatically" (Settings, Player, Videos). It is off in a new Kodi; turn it on for "Episodes". Kodi alone only does this for an episode started from a season. The helper adds the next episode to Kodi's playlist, so it also works from the home screen and from one season to the next.
+- **Skip intro**: a button for 10 seconds at the start of a chapter called "Intro", "Opening" or the like, of up to 3 minutes. When the chapters of an episode have no names and the first is that short, the button says "Skip to chapter 2", because it can be part of the story. Files without chapters have no button.
+- **Audio & subtitles**: one button in the controls opens both lists. The mark shows what is in use, OK changes it, Back closes the panel. "Find subtitles" and Kodi's own settings are under the lists.
+
+Without the helper there are Kodi's own dialogs for audio and subtitles, and no offers.
+
 ## Known limitations
 
 - The menu has Search, Home, Movies, TV Shows, Live TV (when a TV add-on is set up), Settings and Power. There are no entries for Music, Pictures, Games, Weather or Favourites. Those windows work, but only when something else opens them, such as a key mapping.
@@ -89,7 +98,10 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 - Films and episodes added with "Add favourite" open their page from Kodi's favourites. Ones added before 0.2.1, or with Kodi's own menu, play at once. The new ones find a film by its title and year, so add it again after changing those.
 - The page lists the cast. The director is among the facts, and other crew is not shown: Kodi does not give it to a skin with pictures.
 - Sound and subtitles are chosen during playback. Kodi cannot set them before.
-- On Kodi 20 "From start" asks once more whether to resume.
+- "Skip intro" and the early "Next episode" need chapters with names in the file, such as "Intro" and "Credits". Most files have none; nothing guesses where an intro is.
+- While "Skip intro" or "Next episode" is on the screen it has the focus: OK uses the button instead of opening the controls. Back takes it away.
+- "Play now" starts the next episode from its beginning, also when it was begun before.
+- "Audio & subtitles" lists up to 16 audio tracks and 60 subtitles. "Audio settings" and "Subtitle settings" have all of them.
 - On Kodi 20, OK on a video file that is not in the library only says that there is no information. Press Play instead. Kodi 21 plays it.
 - Versions and extras of a film, new in Kodi 21, could not be tried on Kodi 20.
 - Only English texts for the parts that are new in this skin.
@@ -108,6 +120,7 @@ Tools, all in `tools/`:
 - `check_skin.py` finds broken references in the skin's XML: includes, variables, colours, fonts, texts and pictures
 - `find_unused_media.py` lists pictures, texts and includes nothing uses
 - `make_textures.py` draws the skin's own pictures
+- `make_test_library.py` makes the made-up library for it, with `--long` also videos to try the player
 - `kodi-test.sh` starts Kodi without a screen, presses keys and takes screenshots; see `tools/README.md`
 - `build_repo.py` builds the zips and the listing in `repo/`. Raise the version in `addon.xml` first, or Kodi will not offer the update.
 

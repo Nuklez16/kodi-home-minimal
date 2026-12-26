@@ -81,3 +81,20 @@ def test_an_empty_marker_counts_as_the_first_version(defaults, tmp_path):
     old_marker(tmp_path, "")
     defaults.apply_once()
     assert [c["setting"] for c in defaults.calls] == new_ones(defaults)
+
+
+def test_turned_off_and_on_again_and_restored(defaults):
+    defaults.apply_once()
+    defaults.confirm()
+    assert defaults.allowed()
+    defaults.allow(False)
+    del defaults.calls[:]
+    defaults.apply_once()
+    defaults.confirm()
+    assert not defaults.allowed() and defaults.calls == []
+    defaults.allow(True)
+    assert defaults.allowed() and len(defaults.calls) == len(defaults.SETTINGS)
+    del defaults.calls[:]
+    defaults.restore()
+    assert not defaults.allowed()
+    assert defaults.calls == [{"setting": name} for _, name, _ in defaults.SETTINGS]

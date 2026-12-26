@@ -32,11 +32,11 @@ def test_continue_merges_and_uses_show_art_and_genre():
              "art": {"thumb": "et", "tvshow.poster": "sp", "tvshow.fanart": "sf"}} for i in (1, 2)]},
         GetTVShowDetails={"tvshowdetails": {"title": "Show", "genre": ["Crime"]}})
     result = entries.continue_entries(Library(rpc))
-    assert [e["label"] for e in result] == ["Show", "Show", "Film"]
-    assert [e["title"] for e in result] == ["Ep 2", "Ep 1", "Film"]
+    assert [e["label"] for e in result] == ["Show", "Film"]  # one episode of a show
+    assert [e["title"] for e in result] == ["Ep 2", "Film"]
     assert result[0]["art"] == {"poster": "sp", "fanart": "sf", "thumb": "et"}
     assert result[0]["facts"] == "S1 E2 \u00b7 Ep 2 \u00b7 Crime"
-    assert result[2]["art"] == {"poster": "mp", "thumb": "mp"}
+    assert result[1]["art"] == {"poster": "mp", "thumb": "mp"}
     assert [m for m, _ in rpc.calls].count("VideoLibrary.GetTVShowDetails") == 1
     movies_call = rpc.calls[0][1]
     assert movies_call["filter"] == {"field": "inprogress", "operator": "true", "value": ""}

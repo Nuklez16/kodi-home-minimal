@@ -1,84 +1,521 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<defaultcontrol>9000</defaultcontrol>
+	<!--
+		The settings of the skin. What the helper has to do for a choice goes to it with NotifyAll, see choices.py.
+			9000        the sections at the left
+			801 to 828  Home rows: a switch (80n), up (81n) and down (82n) for each row, see HM_SettingsRow
+			830         the colours. Kodi loads the skin anew for another one; hm.set.page brings the focus back to this section
+	-->
+	<defaultcontrol always="true">9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
+	<onload condition="String.IsEqual(Window(Home).Property(hm.set.page),3)">SetFocus(9000,2,absolute)</onload>
+	<onload>ClearProperty(hm.set.page,home)</onload>
+	<onload>ClearProperty(hm.defaults.done,home)</onload>
 	<controls>
 		<include>HM_Background</include>
 		<control type="group">
 		<include>HM_WindowFade</include>
 		<include content="HM_PageTitle">
-			<param name="label" value="$LOCALIZE[20077]" />
+			<param name="label" value="$LOCALIZE[31506]" />
 		</include>
 		<control type="group" id="10000">
 			<left>537</left>
 			<top>152</top>
+			<!-- Home rows -->
+			<control type="group" id="800">
+				<visible>Container(9000).HasFocus(1) + System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<include content="HM_SettingsRow">
+					<param name="n" value="1" />
+					<param name="top" value="0" />
+					<param name="above" value="8" />
+					<param name="below" value="2" />
+					<param name="first" value="true" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="2" />
+					<param name="top" value="88" />
+					<param name="above" value="1" />
+					<param name="below" value="3" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="3" />
+					<param name="top" value="176" />
+					<param name="above" value="2" />
+					<param name="below" value="4" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="4" />
+					<param name="top" value="264" />
+					<param name="above" value="3" />
+					<param name="below" value="5" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="5" />
+					<param name="top" value="352" />
+					<param name="above" value="4" />
+					<param name="below" value="6" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="6" />
+					<param name="top" value="440" />
+					<param name="above" value="5" />
+					<param name="below" value="7" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="7" />
+					<param name="top" value="528" />
+					<param name="above" value="6" />
+					<param name="below" value="8" />
+				</include>
+				<include content="HM_SettingsRow">
+					<param name="n" value="8" />
+					<param name="top" value="616" />
+					<param name="above" value="7" />
+					<param name="below" value="1" />
+					<param name="last" value="true" />
+				</include>
+			</control>
+			<control type="textbox">
+				<left>32</left>
+				<top>0</top>
+				<width>1160</width>
+				<height>168</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[31507]</label>
+				<visible>Container(9000).HasFocus(1) + !System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+			</control>
+			<control type="grouplist" id="840">
+				<left>0</left>
+				<top>184</top>
+				<width>1294</width>
+				<height>94</height>
+				<onleft>9000</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<itemgap>8</itemgap>
+				<visible>Container(9000).HasFocus(1) + !System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<control type="button" id="841">
+					<label>$LOCALIZE[31508]</label>
+					<include content="HM_SettingsLook" />
+					<onclick>EnableAddon(plugin.video.homeminimal)</onclick>
+				</control>
+			</control>
+			<!-- General -->
 			<control type="grouplist" id="700">
 				<left>0</left>
 				<top>0</top>
 				<width>1294</width>
 				<height>784</height>
 				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>700</onup>
-				<ondown>700</ondown>
-				<pagecontrol>60</pagecontrol>
-				<visible>Container(9000).HasFocus(1)</visible>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<itemgap>8</itemgap>
+				<visible>Container(9000).HasFocus(2)</visible>
+				<control type="radiobutton" id="704">
+					<label>$LOCALIZE[31509]</label>
+					<include content="HM_SettingsLook" />
+					<onclick>Skin.ToggleSetting(HomeNoUpNext)</onclick>
+					<onclick>NotifyAll(plugin.video.homeminimal,home.changed.rows)</onclick>
+					<selected>!Skin.HasSetting(HomeNoUpNext)</selected>
+				</control>
+				<control type="radiobutton" id="705">
+					<label>$LOCALIZE[31510]</label>
+					<include content="HM_SettingsLook" />
+					<onclick>Skin.ToggleSetting(HomeNoWrap)</onclick>
+					<onclick>NotifyAll(plugin.video.homeminimal,home.changed.rows)</onclick>
+					<selected>!Skin.HasSetting(HomeNoWrap)</selected>
+				</control>
 				<control type="radiobutton" id="701">
 					<label>$LOCALIZE[31095]</label>
-					<include content="DefaultSettingButton">
-						<param name="tex" value="lists/focus-bg.png" />
-					</include>
+					<include content="HM_SettingsLook" />
 					<onclick>Skin.ToggleSetting(no_slide_animations)</onclick>
 					<selected>!Skin.HasSetting(no_slide_animations)</selected>
 				</control>
 				<control type="radiobutton" id="702">
 					<label>$LOCALIZE[20189]</label>
-					<include content="DefaultSettingButton">
-						<param name="tex" value="lists/focus-bg.png" />
-					</include>
+					<include content="HM_SettingsLook" />
 					<onclick>Skin.ToggleSetting(autoscroll)</onclick>
 					<selected>Skin.HasSetting(autoscroll)</selected>
 				</control>
 				<control type="radiobutton" id="703">
 					<label>$LOCALIZE[31158]</label>
-					<include content="DefaultSettingButton">
-						<param name="tex" value="lists/focus-bg.png" />
-					</include>
+					<include content="HM_SettingsLook" />
 					<onclick>Skin.ToggleSetting(touchmode)</onclick>
 					<selected>Skin.HasSetting(touchmode)</selected>
 				</control>
 			</control>
+			<!-- Accent colour -->
+			<control type="panel" id="830">
+				<left>-16</left>
+				<top>-16</top>
+				<width>1300</width>
+				<height>208</height>
+				<onleft>9000</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<visible>Container(9000).HasFocus(3) + System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<itemlayout width="260" height="208">
+						<control type="group">
+							<left>16</left>
+							<top>16</top>
+							<width>228</width>
+							<height>172</height>
+							<control type="image">
+								<width>228</width>
+								<height>172</height>
+								<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),red)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_red">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_red_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),blue)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_blue">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_blue_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),green)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_green">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_green_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),purple)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_purple">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_purple_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),amber)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_amber">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_amber_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="label">
+								<left>16</left>
+								<top>112</top>
+								<width>152</width>
+								<height>44</height>
+								<aligny>center</aligny>
+								<font>hm_label</font>
+								<textcolor>text_secondary</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+							</control>
+							<control type="image">
+								<left>172</left>
+								<top>114</top>
+								<width>40</width>
+								<height>40</height>
+								<texture colordiffuse="text">hm/icon_tick.png</texture>
+								<visible>String.IsEqual(ListItem.Property(theme),Skin.CurrentColourTheme)</visible>
+							</control>
+						</control>
+				</itemlayout>
+				<focusedlayout width="260" height="208">
+						<control type="group">
+							<left>16</left>
+							<top>16</top>
+							<width>228</width>
+							<height>172</height>
+							<include content="HM_FocusZoom" />
+							<control type="image">
+								<width>228</width>
+								<height>172</height>
+								<texture border="8" colordiffuse="surface">hm/fill_r4.png</texture>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),red)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_red">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_red_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),blue)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_blue">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_blue_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),green)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_green">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_green_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),purple)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_purple">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_purple_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="group">
+								<visible>String.IsEqual(ListItem.Property(name),amber)</visible>
+								<control type="image">
+									<left>16</left>
+									<top>16</top>
+									<width>196</width>
+									<height>64</height>
+									<texture border="8" colordiffuse="preset_amber">hm/fill_r4.png</texture>
+								</control>
+								<control type="image">
+									<left>16</left>
+									<top>88</top>
+									<width>196</width>
+									<height>8</height>
+									<texture border="3" colordiffuse="preset_amber_bright">hm/fill_r2.png</texture>
+								</control>
+							</control>
+							<control type="label">
+								<left>16</left>
+								<top>112</top>
+								<width>152</width>
+								<height>44</height>
+								<aligny>center</aligny>
+								<font>hm_label</font>
+								<textcolor>text</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+							</control>
+							<control type="image">
+								<left>172</left>
+								<top>114</top>
+								<width>40</width>
+								<height>40</height>
+								<texture colordiffuse="text">hm/icon_tick.png</texture>
+								<visible>String.IsEqual(ListItem.Property(theme),Skin.CurrentColourTheme)</visible>
+							</control>
+							<include content="HM_FocusRing">
+								<param name="id" value="830" />
+							</include>
+						</control>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[31515]</label>
+						<property name="name">red</property>
+						<property name="theme">SKINDEFAULT</property>
+						<onclick>SetProperty(hm.set.page,3,home)</onclick>
+						<onclick>NotifyAll(plugin.video.homeminimal,home.accent.red)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31516]</label>
+						<property name="name">blue</property>
+						<property name="theme">blue</property>
+						<onclick>SetProperty(hm.set.page,3,home)</onclick>
+						<onclick>NotifyAll(plugin.video.homeminimal,home.accent.blue)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31517]</label>
+						<property name="name">green</property>
+						<property name="theme">green</property>
+						<onclick>SetProperty(hm.set.page,3,home)</onclick>
+						<onclick>NotifyAll(plugin.video.homeminimal,home.accent.green)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31518]</label>
+						<property name="name">purple</property>
+						<property name="theme">purple</property>
+						<onclick>SetProperty(hm.set.page,3,home)</onclick>
+						<onclick>NotifyAll(plugin.video.homeminimal,home.accent.purple)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[31519]</label>
+						<property name="name">amber</property>
+						<property name="theme">amber</property>
+						<onclick>SetProperty(hm.set.page,3,home)</onclick>
+						<onclick>NotifyAll(plugin.video.homeminimal,home.accent.amber)</onclick>
+					</item>
+				</content>
+			</control>
+			<control type="textbox">
+				<left>32</left>
+				<top>0</top>
+				<width>1160</width>
+				<height>168</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[31511]</label>
+				<visible>Container(9000).HasFocus(3) + !System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+			</control>
+			<!-- Kodi settings -->
+			<control type="grouplist" id="850">
+				<left>0</left>
+				<top>0</top>
+				<width>1294</width>
+				<height>176</height>
+				<onleft>9000</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<itemgap>8</itemgap>
+				<visible>Container(9000).HasFocus(4) + System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<control type="radiobutton" id="851">
+					<label>$LOCALIZE[31512]</label>
+					<include content="HM_SettingsLook" />
+					<onclick>NotifyAll(plugin.video.homeminimal,home.defaults.toggle)</onclick>
+					<selected>!String.IsEmpty(Window(Home).Property(hm.defaults))</selected>
+				</control>
+				<control type="button" id="852">
+					<label>$LOCALIZE[31513]</label>
+					<label2>$INFO[Window(Home).Property(hm.defaults.done)]</label2>
+					<include content="HM_SettingsLook" />
+					<onclick>NotifyAll(plugin.video.homeminimal,home.defaults.restore)</onclick>
+				</control>
+			</control>
+			<control type="textbox">
+				<left>32</left>
+				<top>200</top>
+				<width>1160</width>
+				<height>480</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[31514]</label>
+				<visible>Container(9000).HasFocus(4) + System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+			</control>
+			<control type="textbox">
+				<left>32</left>
+				<top>0</top>
+				<width>1160</width>
+				<height>168</height>
+				<font>hm_body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[31507]</label>
+				<visible>Container(9000).HasFocus(4) + !System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+			</control>
+			<!-- Player -->
 			<control type="grouplist" id="622">
 				<left>0</left>
 				<top>0</top>
 				<width>1294</width>
 				<height>784</height>
 				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>622</onup>
-				<ondown>622</ondown>
-				<pagecontrol>60</pagecontrol>
-				<visible>Container(9000).HasFocus(2)</visible>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<itemgap>8</itemgap>
+				<visible>Container(9000).HasFocus(5)</visible>
 				<control type="radiobutton" id="623">
 					<label>$LOCALIZE[31172]</label>
-					<include content="DefaultSettingButton">
-						<param name="tex" value="lists/focus-bg.png" />
-					</include>
+					<include content="HM_SettingsLook" />
 					<onclick>Skin.ToggleSetting(OSDAutoClose)</onclick>
 					<selected>Skin.HasSetting(OSDAutoClose)</selected>
 				</control>
 				<control type="button" id="624">
 					<label>- $LOCALIZE[31173]</label>
 					<label2>$VAR[SkinSettingOSDAutoCloseTime]</label2>
-					<include content="DefaultSettingButton">
-						<param name="tex" value="lists/focus-bg.png" />
-					</include>
+					<include content="HM_SettingsLook" />
 					<onclick>Skin.SetNumeric(OSDAutoCloseTime)</onclick>
 					<enable>Skin.HasSetting(OSDAutoClose)</enable>
 				</control>
 			</control>
+			<!-- About -->
 			<control type="group">
-				<visible>Container(9000).HasFocus(3)</visible>
+				<visible>Container(9000).HasFocus(6)</visible>
 				<control type="label">
 					<left>32</left>
 					<width>1100</width>
@@ -88,10 +525,20 @@
 					<textcolor>text</textcolor>
 					<label>Home Minimal $INFO[System.AddonVersion(skin.home.minimal)]</label>
 				</control>
+				<control type="label">
+					<left>32</left>
+					<top>72</top>
+					<width>1100</width>
+					<height>42</height>
+					<aligny>center</aligny>
+					<font>hm_body</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$VAR[HM_HelperVersionVar]</label>
+				</control>
 				<control type="textbox">
 					<left>32</left>
-					<top>96</top>
-					<width>860</width>
+					<top>146</top>
+					<width>1100</width>
 					<height>420</height>
 					<font>hm_body</font>
 					<textcolor>text_secondary</textcolor>
@@ -105,7 +552,7 @@
 			<top>152</top>
 			<width>400</width>
 			<height>704</height>
-			<onleft>10000</onleft>
+			<onleft>noop</onleft>
 			<onright>10000</onright>
 			<onup>9000</onup>
 			<ondown>9000</ondown>
@@ -115,38 +562,40 @@
 			</include>
 			<content>
 				<item id="1">
-					<label>$LOCALIZE[128]</label>
+					<label>$LOCALIZE[31503]</label>
 					<onclick>noop</onclick>
 				</item>
 				<item id="2">
-					<label>$LOCALIZE[31170]</label>
+					<label>$LOCALIZE[128]</label>
 					<onclick>noop</onclick>
 				</item>
 				<item id="3">
+					<label>$LOCALIZE[31504]</label>
+					<onclick>noop</onclick>
+				</item>
+				<item id="4">
+					<label>$LOCALIZE[31505]</label>
+					<onclick>noop</onclick>
+				</item>
+				<item id="5">
+					<label>$LOCALIZE[31170]</label>
+					<onclick>noop</onclick>
+				</item>
+				<item id="6">
 					<label>$LOCALIZE[31260]</label>
 					<onclick>noop</onclick>
 				</item>
 			</content>
 		</control>
-		<control type="scrollbar" id="60">
-			<left>1840</left>
-			<top>152</top>
-			<width>6</width>
-			<height>784</height>
-			<orientation>vertical</orientation>
-			<onleft>10000</onleft>
-			<onright>10000</onright>
-		</control>
 		<control type="textbox" id="6">
 			<description>description area</description>
 			<left>569</left>
-			<top>954</top>
+			<top>904</top>
 			<width>1255</width>
-			<height>72</height>
+			<height>122</height>
 			<font>hm_meta</font>
 			<textcolor>text_secondary</textcolor>
 			<label>$VAR[SkinSettingsHelpTextVar]</label>
-			<autoscroll time="3000" delay="5000" repeat="5000">true</autoscroll>
 		</control>
 		</control>
 	</controls>

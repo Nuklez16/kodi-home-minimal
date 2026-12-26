@@ -10,6 +10,7 @@ STRINGS = {
     "new_episode": "{n} new episode",
     "new_episodes": "{n} new episodes",
     "all_watched": "All watched",
+    "up_next": "Up next",
     "season": "{n} season",
     "seasons": "{n} seasons",
     "episode_code": "S{season} E{episode}",
@@ -117,6 +118,18 @@ def episode_continue_lines(episode, genre="", strings=None):
     return join(code, episode.get("title"), genre, left), join(code, left)
 
 
+def episode_lines(episode, genre="", strings=None):
+    """An episode that was not begun."""
+    code = episode_code(episode, strings)
+    length = duration(episode.get("runtime"), strings)
+    return join(code, episode.get("title"), genre, length), join(code, length)
+
+
+def up_next_lines(episode, genre="", strings=None):
+    facts, _ = episode_lines(episode, genre, strings)
+    return facts, join(episode_code(episode, strings), _text(strings, "up_next"))
+
+
 def movie_lines(movie, strings=None):
     """Recently added movies and movie search results."""
     year = year_text(movie)
@@ -131,6 +144,44 @@ def next_episode(episodes):
         return None
     return min(unwatched, key=lambda e: (e.get("season", 0) == 0,
                                          e.get("season", 0), e.get("episode", 0)))
+
+
+def one_per_show(episodes):
+    """The episode of every show that was played last. An episode without a show stands for itself."""
+    result, seen = [], set()
+    for episode in sorted(episodes, key=lambda e: e.get("lastplayed") or "", reverse=True):
+        show = episode.get("tvshowid", -1)
+        if show not in seen or show < 0:
+            seen.add(show)
+            result.append(episode)
+    return result
+
+
+def up_next(shows, unwatched, started):
+    """The next episode of the shows somebody is following: {show id: episode}, details of the episodes still missing.
+
+    shows      begun but not finished
+    unwatched  episodes of these shows
+    started    the episode of each show that was left half way, see one_per_show
+
+    A special is never next. A show goes on with the episode that was left half way, unless another one was
+    played after it and a new one is next, as on the page of the show.
+    """
+    by_show = {}
+    for episode in unwatched:
+        if (episode.get("season") or 0) > 0:
+            by_show.setdefault(episode.get("tvshowid"), []).append(episode)
+    half_way = {episode.get("tvshowid"): episode for episode in started}
+    result = {}
+    for show in shows:
+        episode = next_episode(by_show.get(show["tvshowid"], []))
+        if not episode or resume_times(episode)[0] > 0:
+            continue
+        other = half_way.get(show["tvshowid"])
+        if other and (show.get("lastplayed") or "") <= (other.get("lastplayed") or ""):
+            continue
+        result[show["tvshowid"]] = episode
+    return result
 
 
 def episode_to_play(episodes):

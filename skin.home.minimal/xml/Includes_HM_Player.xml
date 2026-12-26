@@ -9,6 +9,10 @@
 		<value condition="Player.HasVideo + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[Player.Title]</value>
 	</variable>
+	<variable name="HM_SkipVar">
+		<value condition="String.IsEqual(Window(Home).Property(hm.skip),intro)">$LOCALIZE[31553]</value>
+		<value>$LOCALIZE[31554]$INFO[Window(Home).Property(hm.skip), ]</value>
+	</variable>
 	<variable name="HM_PlayerMetaVar">
 		<value condition="Player.HasVideo + VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)">$INFO[VideoPlayer.Season,S,]$INFO[VideoPlayer.Episode, E,]$INFO[VideoPlayer.Title, · ,]</value>
 		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelNumberLabel,, · ]$INFO[VideoPlayer.ChannelName]</value>
@@ -49,5 +53,424 @@
 			<visible>Control.HasFocus(87)</visible>
 			<animation effect="fade" time="150">Visible</animation>
 		</control>
+	</include>
+
+	<!-- ==================== Over the video: next episode (1190), skip (1191), sound and subtitles (1192) ==================== -->
+
+	<!-- player.py of the helper opens the first two and fills the properties, see there -->
+	<include name="HM_OverSeekBar">
+		<!-- the title and the seek bar are at the bottom while the video is paused, or moved in -->
+		<animation effect="slide" end="0,-236" time="200" tween="cubic" easing="out" condition="Window.IsVisible(seekbar)">Conditional</animation>
+	</include>
+
+	<!-- One row of the panel, 480x80 at 16,8.  current  condition: the track in use -->
+	<include name="HM_TrackLayouts">
+		<definition>
+			<itemlayout width="512" height="96">
+				<include content="HM_TrackRow">
+					<param name="current" value="$PARAM[current]"/>
+				</include>
+			</itemlayout>
+			<focusedlayout width="512" height="96">
+				<include content="HM_TrackRow">
+					<param name="current" value="$PARAM[current]"/>
+				</include>
+				<control type="group">
+					<left>16</left>
+					<top>8</top>
+					<width>480</width>
+					<height>80</height>
+					<include content="HM_FocusRing">
+						<param name="id" value="$PARAM[id]"/>
+					</include>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="HM_TrackRow">
+		<definition>
+			<control type="group">
+				<left>16</left>
+				<top>8</top>
+				<width>480</width>
+				<height>80</height>
+				<control type="image">
+					<width>480</width>
+					<height>80</height>
+					<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+				</control>
+				<control type="image">
+					<left>10</left>
+					<top>22</top>
+					<width>5</width>
+					<height>36</height>
+					<texture border="2" colordiffuse="accent_bright">hm/fill_r2.png</texture>
+					<visible>$PARAM[current]</visible>
+				</control>
+				<control type="label">
+					<left>32</left>
+					<top>4</top>
+					<width>424</width>
+					<height>38</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!String.IsEmpty(ListItem.Label2)</visible>
+				</control>
+				<control type="label">
+					<left>32</left>
+					<top>40</top>
+					<width>424</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+				</control>
+				<control type="label">
+					<left>32</left>
+					<width>424</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>hm_label</font>
+					<textcolor>text</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>String.IsEmpty(ListItem.Label2)</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- kind: audio or subtitle; n: number of the track -->
+	<include name="HM_TrackItem">
+		<definition>
+			<item>
+				<label>$INFO[Window(Home).Property(hm.$PARAM[kind].$PARAM[n])]</label>
+				<label2>$INFO[Window(Home).Property(hm.$PARAM[kind].$PARAM[n].sub)]</label2>
+				<!-- a bare number would be the number of a text -->
+				<property name="n">t$PARAM[n]</property>
+				<onclick>NotifyAll(plugin.video.homeminimal,player.$PARAM[kind].$PARAM[n])</onclick>
+				<visible>!String.IsEmpty(Window(Home).Property(hm.$PARAM[kind].$PARAM[n]))</visible>
+			</item>
+		</definition>
+	</include>
+	<!-- As many as player.py fills in (MOST_AUDIO, MOST_SUBTITLES) -->
+	<include name="HM_AudioItems">
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="0"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="1"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="2"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="3"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="4"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="5"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="6"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="7"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="8"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="9"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="10"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="11"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="12"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="13"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="14"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="audio"/>
+			<param name="n" value="15"/>
+		</include>
+	</include>
+	<include name="HM_SubtitleItems">
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="0"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="1"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="2"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="3"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="4"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="5"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="6"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="7"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="8"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="9"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="10"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="11"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="12"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="13"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="14"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="15"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="16"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="17"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="18"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="19"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="20"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="21"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="22"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="23"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="24"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="25"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="26"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="27"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="28"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="29"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="30"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="31"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="32"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="33"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="34"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="35"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="36"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="37"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="38"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="39"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="40"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="41"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="42"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="43"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="44"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="45"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="46"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="47"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="48"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="49"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="50"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="51"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="52"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="53"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="54"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="55"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="56"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="57"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="58"/>
+		</include>
+		<include content="HM_TrackItem">
+			<param name="kind" value="subtitle"/>
+			<param name="n" value="59"/>
+		</include>
+	</include>
+	<include name="HM_TracksButton">
+		<definition>
+			<width>494</width>
+			<align>left</align>
+			<textoffsetx>39</textoffsetx>
+			<include content="HM_Button">
+				<param name="zoom" value="false"/>
+			</include>
+		</definition>
 	</include>
 </includes>

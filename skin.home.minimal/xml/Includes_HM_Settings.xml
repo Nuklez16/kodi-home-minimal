@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Look of a line on the settings page of the skin, in a button or radiobutton -->
+	<include name="HM_SettingsLook">
+		<param name="width">1294</param>
+		<definition>
+			<width>$PARAM[width]</width>
+			<height>80</height>
+			<textoffsetx>32</textoffsetx>
+			<aligny>center</aligny>
+			<font>hm_label</font>
+			<textcolor>text_secondary</textcolor>
+			<focusedcolor>text</focusedcolor>
+			<selectedcolor>selected</selectedcolor>
+			<texturefocus border="16">lists/focus-bg.png</texturefocus>
+			<texturenofocus />
+		</definition>
+	</include>
+	<!--
+		One row of the home screen on the settings page: its switch and two buttons that move it. The helper keeps the order,
+		see choices.py. A button goes along with the row it moves, so OK again moves it on.
+			n             place from 1 to 8
+			top           where it is
+			above, below  the places next to it
+			first, last   true for the first and the last place: nothing goes further
+	-->
+	<include name="HM_SettingsRow">
+		<param name="first">false</param>
+		<param name="last">false</param>
+		<definition>
+			<control type="radiobutton" id="80$PARAM[n]">
+				<top>$PARAM[top]</top>
+				<include content="HM_SettingsLook">
+					<param name="width" value="1070" />
+				</include>
+				<label>$INFO[Window(Home).Property(hm.set.$PARAM[n].title)]</label>
+				<onclick>NotifyAll(plugin.video.homeminimal,home.toggle.$PARAM[n])</onclick>
+				<selected>!String.IsEmpty(Window(Home).Property(hm.set.$PARAM[n].on))</selected>
+				<onleft>9000</onleft>
+				<onright>81$PARAM[n]</onright>
+				<onup>80$PARAM[above]</onup>
+				<ondown>80$PARAM[below]</ondown>
+			</control>
+			<include content="HM_SettingsArrow">
+				<param name="id" value="81$PARAM[n]" />
+				<param name="left" value="1086" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="hm/icon_chevron_up.png" />
+				<param name="end" value="$PARAM[first]" />
+				<param name="onclick" value="NotifyAll(plugin.video.homeminimal,home.up.$PARAM[n])" />
+				<param name="next" value="81$PARAM[above]" />
+				<param name="onleft" value="80$PARAM[n]" />
+				<param name="onright" value="82$PARAM[n]" />
+				<param name="onup" value="81$PARAM[above]" />
+				<param name="ondown" value="81$PARAM[below]" />
+			</include>
+			<include content="HM_SettingsArrow">
+				<param name="id" value="82$PARAM[n]" />
+				<param name="left" value="1190" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="hm/icon_chevron_down.png" />
+				<param name="end" value="$PARAM[last]" />
+				<param name="onclick" value="NotifyAll(plugin.video.homeminimal,home.down.$PARAM[n])" />
+				<param name="next" value="82$PARAM[below]" />
+				<param name="onleft" value="81$PARAM[n]" />
+				<param name="onright" value="noop" />
+				<param name="onup" value="82$PARAM[above]" />
+				<param name="ondown" value="82$PARAM[below]" />
+			</include>
+		</definition>
+	</include>
+	<include name="HM_SettingsArrow">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>96</width>
+				<height>80</height>
+				<label></label>
+				<texturefocus border="16">lists/focus-bg.png</texturefocus>
+				<texturenofocus />
+				<onclick condition="![$PARAM[end]]">$PARAM[onclick]</onclick>
+				<onclick condition="![$PARAM[end]]">SetFocus($PARAM[next])</onclick>
+				<onleft>$PARAM[onleft]</onleft>
+				<onright>$PARAM[onright]</onright>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>96</width>
+				<height>80</height>
+				<aspectratio>center</aspectratio>
+				<texture colordiffuse="text_secondary">$PARAM[icon]</texture>
+				<visible>![$PARAM[end]] + !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>96</width>
+				<height>80</height>
+				<aspectratio>center</aspectratio>
+				<texture colordiffuse="text">$PARAM[icon]</texture>
+				<visible>![$PARAM[end]] + Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>96</width>
+				<height>80</height>
+				<aspectratio>center</aspectratio>
+				<texture colordiffuse="disabled">$PARAM[icon]</texture>
+				<visible>$PARAM[end]</visible>
+			</control>
+		</definition>
+	</include>
+</includes>

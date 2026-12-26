@@ -77,6 +77,7 @@
 				<control type="button" id="9">
 					<include content="HM_PageTileTall">
 						<param name="icon" value="play"/>
+						<param name="accent" value="true"/>
 					</include>
 					<label>$VAR[HM_PageResumeVar]</label>
 					<visible>$EXP[hm_page_resumes]</visible>
@@ -84,17 +85,28 @@
 				<control type="togglebutton" id="8">
 					<include content="HM_PageTile">
 						<param name="icon" value="play"/>
+						<param name="accent" value="true"/>
 						<param name="alt" value="restart"/>
 					</include>
 					<label>$LOCALIZE[208]</label>
 					<altlabel>$LOCALIZE[31410]</altlabel>
 					<usealttexture>$EXP[hm_page_resumes]</usealttexture>
-					<visible>$EXP[hm_page_plays]</visible>
+					<visible>$EXP[hm_page_plays] + ![$EXP[hm_page_restarts]]</visible>
+				</control>
+				<control type="button" id="5205">
+					<include content="HM_PageTile">
+						<param name="icon" value="restart"/>
+					</include>
+					<label>$LOCALIZE[31410]</label>
+					<onclick>NotifyAll(plugin.video.homeminimal,player.$INFO[ListItem.DBType].$INFO[ListItem.DBID])</onclick>
+					<onclick>Dialog.Close(MovieInformation)</onclick>
+					<visible>$EXP[hm_page_restarts]</visible>
 				</control>
 				<!-- Shows, seasons and sets. Kodi's button 8 opens them too, but on Kodi 20 no show without an episode guide. -->
 				<control type="button" id="5204">
 					<include content="HM_PageTile">
 						<param name="icon" value="browse"/>
+						<param name="accent" value="true"/>
 					</include>
 					<label>$LOCALIZE[1024]</label>
 					<onclick condition="String.IsEqual(ListItem.DBType,tvshow)">Dialog.Close(MovieInformation)</onclick>

@@ -68,6 +68,9 @@
 							<height>94</height>
 							<label></label>
 							<font></font>
+							<include content="HM_AccentButton">
+								<param name="style" value="button-accent" />
+							</include>
 							<texturefocus border="16">hm/button-accent-fo.png</texturefocus>
 							<texturenofocus border="16">hm/button-accent-nofo.png</texturenofocus>
 							<include>HM_FocusZoom</include>

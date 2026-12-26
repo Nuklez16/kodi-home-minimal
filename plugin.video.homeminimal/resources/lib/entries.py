@@ -72,10 +72,31 @@ def show_entry(show, lines):
     }
 
 
-def continue_entries(library, strings=None):
-    merged = formatting.merge_continue(library.in_progress_movies(),
-                                       library.in_progress_episodes())
-    shows = {}
+def next_episodes(library, started):
+    """The next episode of the shows somebody is following, with details, and these shows by their id.
+
+    lastplayed is that of the show: when its last episode was watched. Three requests, however many shows there are.
+    """
+    shows = {show["tvshowid"]: show for show in library.followed_shows()}
+    if not shows:
+        return [], {}
+    unwatched = library.unwatched_episodes([show.get("title") or "" for show in shows.values()])
+    chosen = formatting.up_next(list(shows.values()), unwatched, started)
+    if not chosen:
+        return [], shows
+    ids = {episode["episodeid"] for episode in chosen.values()}
+    found = [dict(episode, lastplayed=shows[episode["tvshowid"]].get("lastplayed") or "", up_next=True)
+             for episode in library.episodes_named(list(chosen.values())) if episode["episodeid"] in ids]
+    return found, shows
+
+
+def continue_entries(library, strings=None, up_next=True):
+    """What was left half way and, with up_next, the next episodes. One entry for each show."""
+    started = formatting.one_per_show(library.in_progress_episodes())
+    upcoming, shows = next_episodes(library, started) if up_next else ([], {})
+    another = {episode["tvshowid"] for episode in upcoming}
+    started = [episode for episode in started if episode.get("tvshowid") not in another]
+    merged = formatting.merge_continue(library.in_progress_movies(), started + upcoming)
     result = []
     for kind, item in merged:
         if kind == "movie":
@@ -85,7 +106,8 @@ def continue_entries(library, strings=None):
         if tvshowid not in shows:
             shows[tvshowid] = library.show(tvshowid)
         show = shows[tvshowid]
-        lines = formatting.episode_continue_lines(item, formatting.first_genre(show), strings)
+        write = formatting.up_next_lines if item.get("up_next") else formatting.episode_continue_lines
+        lines = write(item, formatting.first_genre(show), strings)
         result.append(episode_entry(item, lines, show))
     return result
 

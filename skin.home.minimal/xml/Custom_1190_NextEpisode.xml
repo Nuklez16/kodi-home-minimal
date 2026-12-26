@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="1190" type="dialog">
+	<!-- Near the end of an episode. player.py of the helper opens and closes it. -->
+	<defaultcontrol always="true">1</defaultcontrol>
+	<include>HM_WindowFade</include>
+	<depth>DepthOSD</depth>
+	<controls>
+		<control type="group">
+			<left>1184</left>
+			<top>806</top>
+			<width>640</width>
+			<height>220</height>
+			<include>HM_OverSeekBar</include>
+			<control type="image">
+				<width>640</width>
+				<height>220</height>
+				<texture border="8" colordiffuse="surface">hm/fill_r6.png</texture>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>18</top>
+				<width>592</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>hm_meta</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[31552]$INFO[Window(Home).Property(hm.next.code), · ]</label>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>54</top>
+				<width>592</width>
+				<height>44</height>
+				<aligny>center</aligny>
+				<font>hm_heading</font>
+				<textcolor>text</textcolor>
+				<label>$INFO[Window(Home).Property(hm.next.title)]</label>
+			</control>
+			<control type="button" id="1">
+				<left>17</left>
+				<top>109</top>
+				<width>302</width>
+				<include content="HM_Button">
+					<param name="style" value="button-accent"/>
+				</include>
+				<label>$LOCALIZE[31550]</label>
+				<onleft>noop</onleft>
+				<onright>2</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onclick>NotifyAll(plugin.video.homeminimal,player.next)</onclick>
+				<onclick>Dialog.Close(1190)</onclick>
+			</control>
+			<control type="button" id="2">
+				<left>321</left>
+				<top>109</top>
+				<width>302</width>
+				<include>HM_Button</include>
+				<label>$LOCALIZE[31551]</label>
+				<onleft>1</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onclick>Dialog.Close(1190)</onclick>
+			</control>
+		</control>
+	</controls>
+</window>

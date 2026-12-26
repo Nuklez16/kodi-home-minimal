@@ -1,0 +1,2242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="1150">
+	<!--
+		Home Minimal: the search page. The helper's service (resources/lib/search.py) fills the lists and answers
+		NotifyAll(plugin.video.homeminimal,search.*). Window properties hm.search.* are explained there; the skin adds
+		hm.search.row (the row of cards on screen, for the slide) and hm.search.digits.
+
+		Control ids: 6100 query field, 6300 keys, 6200 recent searches, 6210 clear them, 6900 the page, 6910 turn on the
+		helper. Rows of cards: 6001-6004 movies, TV shows, episodes, people; 6005 and 6006 the movies and shows of one person.
+		Kodi runs no onclick for a list the helper fills, so the focus is on an invisible button, list id + 10, which
+		moves the selection of its list. Rows above the one in use are faded out and stay focusable.
+	-->
+	<defaultcontrol always="true">6900</defaultcontrol>
+	<backgroundcolor>bg</backgroundcolor>
+	<onload>ClearProperty(hm.search.row,home)</onload>
+	<onload>ClearProperty(hm.search.page,home)</onload>
+	<onload condition="System.AddonIsEnabled(plugin.video.homeminimal)">SetFocus(6300,4,absolute)</onload>
+	<onload condition="!System.AddonIsEnabled(plugin.video.homeminimal)">SetFocus(6910)</onload>
+	<onload condition="System.AddonIsEnabled(plugin.video.homeminimal)">NotifyAll(plugin.video.homeminimal,search.open)</onload>
+	<controls>
+		<include>HM_Background</include>
+		<control type="group" id="6900">
+			<defaultcontrol>6300</defaultcontrol>
+			<include>HM_WindowFade</include>
+			<control type="group">
+				<visible>System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<animation effect="fade" start="100" end="0" time="200" condition="!String.IsEmpty(Window(Home).Property(hm.search.person))">Conditional</animation>
+				<control type="grouplist">
+					<left>160</left>
+					<top>240</top>
+					<width>1760</width>
+					<height>2100</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime>0</scrolltime>
+					<animation effect="slide" end="0,-556" time="200" tween="sine" easing="inout" condition="Integer.IsGreater(Container(6001).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.search.row),6002) | String.IsEqual(Window(Home).Property(hm.search.row),6003) | String.IsEqual(Window(Home).Property(hm.search.row),6004)]">Conditional</animation>
+					<animation effect="slide" end="0,-556" time="200" tween="sine" easing="inout" condition="Integer.IsGreater(Container(6002).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.search.row),6003) | String.IsEqual(Window(Home).Property(hm.search.row),6004)]">Conditional</animation>
+					<animation effect="slide" end="0,-480" time="200" tween="sine" easing="inout" condition="Integer.IsGreater(Container(6003).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.search.row),6004)]">Conditional</animation>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>1760</width>
+						<height>556</height>
+						<visible>Integer.IsGreater(Container(6001).NumItems,0)</visible>
+						<animation effect="fade" start="100" end="0" time="200" condition="String.IsEqual(Window(Home).Property(hm.search.row),6002) | String.IsEqual(Window(Home).Property(hm.search.row),6003) | String.IsEqual(Window(Home).Property(hm.search.row),6004)">Conditional</animation>
+						<control type="label">
+							<left>16</left>
+							<top>0</top>
+							<width>1600</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>hm_heading</font>
+							<textcolor>text</textcolor>
+							<selectedcolor>text</selectedcolor>
+							<label>$LOCALIZE[342]$INFO[Window(Home).Property(hm.search.count.movies),  [COLOR text_secondary],[/COLOR]]$VAR[HM_SearchMore_movies]</label>
+							<include>HM_FadeWithMenu</include>
+						</control>
+						<control type="list" id="6001">
+							<left>0</left>
+							<top>40</top>
+							<width>1760</width>
+							<height>516</height>
+							<orientation>horizontal</orientation>
+							<scrolltime tween="cubic" easing="out">200</scrolltime>
+							<preloaditems>1</preloaditems>
+							<itemlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(6011)">Conditional</animation>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+									<control type="image">
+										<left>-7</left>
+										<right>-7</right>
+										<top>-7</top>
+										<bottom>-7</bottom>
+										<texture border="16">hm/ring.png</texture>
+										<visible>Control.HasFocus(6011)</visible>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+										<visible>Control.HasFocus(6011)</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+						<control type="button" id="6011">
+							<left>16</left>
+							<top>100</top>
+							<width>1</width>
+							<height>1</height>
+							<texturefocus></texturefocus>
+							<texturenofocus></texturenofocus>
+							<label></label>
+							<onup>SetFocus(6300)</onup>
+							<ondown condition="Integer.IsGreater(Container(6002).NumItems,0)">SetFocus(6012)</ondown>
+							<ondown condition="Integer.IsGreater(Container(6003).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0)">SetFocus(6013)</ondown>
+							<ondown condition="Integer.IsGreater(Container(6004).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6003).NumItems,0)">SetFocus(6014)</ondown>
+							<ondown condition="!Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6003).NumItems,0) + !Integer.IsGreater(Container(6004).NumItems,0)">noop</ondown>
+							<onleft condition="Integer.IsEqual(Container(6001).CurrentItem,1)">SetFocus(7103)</onleft>
+							<onleft condition="!Integer.IsEqual(Container(6001).CurrentItem,1)">Control.Move(6001,-1)</onleft>
+							<onright>Control.Move(6001,1)</onright>
+							<onback>6100</onback>
+							<onfocus>SetProperty(hm.search.row,6001,home)</onfocus>
+							<onclick>SetProperty(hm.search.focus,6011,home)</onclick>
+							<onclick>SetProperty(hm.search.pos.6011,$INFO[Container(6001).CurrentItem],home)</onclick>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.info.6001.$INFO[Container(6001).CurrentItem])</onclick>
+						</control>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>1760</width>
+						<height>556</height>
+						<visible>Integer.IsGreater(Container(6002).NumItems,0)</visible>
+						<animation effect="fade" start="100" end="0" time="200" condition="String.IsEqual(Window(Home).Property(hm.search.row),6003) | String.IsEqual(Window(Home).Property(hm.search.row),6004)">Conditional</animation>
+						<control type="label">
+							<left>16</left>
+							<top>0</top>
+							<width>1600</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>hm_heading</font>
+							<textcolor>text</textcolor>
+							<selectedcolor>text</selectedcolor>
+							<label>$LOCALIZE[31206]$INFO[Window(Home).Property(hm.search.count.tvshows),  [COLOR text_secondary],[/COLOR]]$VAR[HM_SearchMore_tvshows]</label>
+							<include>HM_FadeWithMenu</include>
+						</control>
+						<control type="list" id="6002">
+							<left>0</left>
+							<top>40</top>
+							<width>1760</width>
+							<height>516</height>
+							<orientation>horizontal</orientation>
+							<scrolltime tween="cubic" easing="out">200</scrolltime>
+							<preloaditems>1</preloaditems>
+							<itemlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(6012)">Conditional</animation>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+									<control type="image">
+										<left>-7</left>
+										<right>-7</right>
+										<top>-7</top>
+										<bottom>-7</bottom>
+										<texture border="16">hm/ring.png</texture>
+										<visible>Control.HasFocus(6012)</visible>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+										<visible>Control.HasFocus(6012)</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+						<control type="button" id="6012">
+							<left>16</left>
+							<top>100</top>
+							<width>1</width>
+							<height>1</height>
+							<texturefocus></texturefocus>
+							<texturenofocus></texturenofocus>
+							<label></label>
+							<onup condition="Integer.IsGreater(Container(6001).NumItems,0)">SetFocus(6011)</onup>
+							<onup condition="!Integer.IsGreater(Container(6001).NumItems,0)">SetFocus(6300)</onup>
+							<ondown condition="Integer.IsGreater(Container(6003).NumItems,0)">SetFocus(6013)</ondown>
+							<ondown condition="Integer.IsGreater(Container(6004).NumItems,0) + !Integer.IsGreater(Container(6003).NumItems,0)">SetFocus(6014)</ondown>
+							<ondown condition="!Integer.IsGreater(Container(6003).NumItems,0) + !Integer.IsGreater(Container(6004).NumItems,0)">noop</ondown>
+							<onleft condition="Integer.IsEqual(Container(6002).CurrentItem,1)">SetFocus(7103)</onleft>
+							<onleft condition="!Integer.IsEqual(Container(6002).CurrentItem,1)">Control.Move(6002,-1)</onleft>
+							<onright>Control.Move(6002,1)</onright>
+							<onback>6100</onback>
+							<onfocus>SetProperty(hm.search.row,6002,home)</onfocus>
+							<onclick>SetProperty(hm.search.focus,6012,home)</onclick>
+							<onclick>SetProperty(hm.search.pos.6012,$INFO[Container(6002).CurrentItem],home)</onclick>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.opened)</onclick>
+							<onclick>ActivateWindow(Videos,"$INFO[Container(6002).ListItem.FolderPath]",return)</onclick>
+						</control>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>1760</width>
+						<height>480</height>
+						<visible>Integer.IsGreater(Container(6003).NumItems,0)</visible>
+						<animation effect="fade" start="100" end="0" time="200" condition="String.IsEqual(Window(Home).Property(hm.search.row),6004)">Conditional</animation>
+						<control type="label">
+							<left>16</left>
+							<top>0</top>
+							<width>1600</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>hm_heading</font>
+							<textcolor>text</textcolor>
+							<selectedcolor>text</selectedcolor>
+							<label>$LOCALIZE[20360]$INFO[Window(Home).Property(hm.search.count.episodes),  [COLOR text_secondary],[/COLOR]]$VAR[HM_SearchMore_episodes]</label>
+							<include>HM_FadeWithMenu</include>
+						</control>
+						<control type="list" id="6003">
+							<left>0</left>
+							<top>40</top>
+							<width>1760</width>
+							<height>440</height>
+							<orientation>horizontal</orientation>
+							<scrolltime tween="cubic" easing="out">200</scrolltime>
+							<preloaditems>1</preloaditems>
+							<itemlayout width="560" height="440">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>528</width>
+									<height>297</height>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>528</width>
+										<height>297</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>528</width>
+										<height>297</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_wide.png">$VAR[HM_WideVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>353</top>
+									<width>528</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>528</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>528</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>494</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>494</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="560" height="440">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>528</width>
+									<height>297</height>
+									<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(6013)">Conditional</animation>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>528</width>
+										<height>297</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>528</width>
+										<height>297</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_wide.png">$VAR[HM_WideVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+									<control type="image">
+										<left>-7</left>
+										<right>-7</right>
+										<top>-7</top>
+										<bottom>-7</bottom>
+										<texture border="16">hm/ring.png</texture>
+										<visible>Control.HasFocus(6013)</visible>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>353</top>
+									<width>528</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>528</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>528</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+										<visible>Control.HasFocus(6013)</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>528</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>494</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>494</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+						<control type="button" id="6013">
+							<left>16</left>
+							<top>100</top>
+							<width>1</width>
+							<height>1</height>
+							<texturefocus></texturefocus>
+							<texturenofocus></texturenofocus>
+							<label></label>
+							<onup condition="Integer.IsGreater(Container(6002).NumItems,0)">SetFocus(6012)</onup>
+							<onup condition="Integer.IsGreater(Container(6001).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0)">SetFocus(6011)</onup>
+							<onup condition="!Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6001).NumItems,0)">SetFocus(6300)</onup>
+							<ondown condition="Integer.IsGreater(Container(6004).NumItems,0)">SetFocus(6014)</ondown>
+							<ondown condition="!Integer.IsGreater(Container(6004).NumItems,0)">noop</ondown>
+							<onleft condition="Integer.IsEqual(Container(6003).CurrentItem,1)">SetFocus(7103)</onleft>
+							<onleft condition="!Integer.IsEqual(Container(6003).CurrentItem,1)">Control.Move(6003,-1)</onleft>
+							<onright>Control.Move(6003,1)</onright>
+							<onback>6100</onback>
+							<onfocus>SetProperty(hm.search.row,6003,home)</onfocus>
+							<onclick>SetProperty(hm.search.focus,6013,home)</onclick>
+							<onclick>SetProperty(hm.search.pos.6013,$INFO[Container(6003).CurrentItem],home)</onclick>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.info.6003.$INFO[Container(6003).CurrentItem])</onclick>
+						</control>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>1760</width>
+						<height>480</height>
+						<visible>Integer.IsGreater(Container(6004).NumItems,0)</visible>
+						<control type="label">
+							<left>16</left>
+							<top>0</top>
+							<width>1600</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>hm_heading</font>
+							<textcolor>text</textcolor>
+							<selectedcolor>text</selectedcolor>
+							<label>$LOCALIZE[31630]$INFO[Window(Home).Property(hm.search.count.people),  [COLOR text_secondary],[/COLOR]]$VAR[HM_SearchMore_people]</label>
+							<include>HM_FadeWithMenu</include>
+						</control>
+						<control type="list" id="6004">
+							<left>0</left>
+							<top>40</top>
+							<width>1760</width>
+							<height>440</height>
+							<orientation>horizontal</orientation>
+							<scrolltime tween="cubic" easing="out">200</scrolltime>
+							<preloaditems>1</preloaditems>
+							<itemlayout width="280" height="440">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>300</height>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>300</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="image">
+										<left>76</left>
+										<top>102</top>
+										<width>96</width>
+										<height>96</height>
+										<texture colordiffuse="text_secondary">hm/icon_person.png</texture>
+										<visible>String.IsEmpty(ListItem.Art(thumb))</visible>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>300</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Art(thumb)]</texture>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>356</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Property(hm.sub)]</label>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="280" height="440">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>300</height>
+									<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(6014)">Conditional</animation>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>300</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="image">
+										<left>76</left>
+										<top>102</top>
+										<width>96</width>
+										<height>96</height>
+										<texture colordiffuse="text_secondary">hm/icon_person.png</texture>
+										<visible>String.IsEmpty(ListItem.Art(thumb))</visible>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>300</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$INFO[ListItem.Art(thumb)]</texture>
+									</control>
+									<control type="image">
+										<left>-7</left>
+										<right>-7</right>
+										<top>-7</top>
+										<bottom>-7</bottom>
+										<texture border="16">hm/ring.png</texture>
+										<visible>Control.HasFocus(6014)</visible>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>356</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+										<visible>Control.HasFocus(6014)</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Property(hm.sub)]</label>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+						<control type="button" id="6014">
+							<left>16</left>
+							<top>100</top>
+							<width>1</width>
+							<height>1</height>
+							<texturefocus></texturefocus>
+							<texturenofocus></texturenofocus>
+							<label></label>
+							<onup condition="Integer.IsGreater(Container(6003).NumItems,0)">SetFocus(6013)</onup>
+							<onup condition="Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6003).NumItems,0)">SetFocus(6012)</onup>
+							<onup condition="Integer.IsGreater(Container(6001).NumItems,0) + !Integer.IsGreater(Container(6003).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0)">SetFocus(6011)</onup>
+							<onup condition="!Integer.IsGreater(Container(6003).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6001).NumItems,0)">SetFocus(6300)</onup>
+							<ondown>noop</ondown>
+							<onleft condition="Integer.IsEqual(Container(6004).CurrentItem,1)">SetFocus(7103)</onleft>
+							<onleft condition="!Integer.IsEqual(Container(6004).CurrentItem,1)">Control.Move(6004,-1)</onleft>
+							<onright>Control.Move(6004,1)</onright>
+							<onback>6100</onback>
+							<onfocus>SetProperty(hm.search.row,6004,home)</onfocus>
+							<onclick>SetProperty(hm.search.focus,6014,home)</onclick>
+							<onclick>SetProperty(hm.search.pos.6014,$INFO[Container(6004).CurrentItem],home)</onclick>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.person.$INFO[Container(6004).CurrentItem])</onclick>
+						</control>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<visible>String.IsEqual(Window(Home).Property(hm.search.state),none)</visible>
+					<control type="label">
+						<left>176</left>
+						<top>330</top>
+						<width>1648</width>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>hm_title</font>
+						<textcolor>text</textcolor>
+						<selectedcolor>text</selectedcolor>
+						<label>$LOCALIZE[31625] “$INFO[Window(Home).Property(hm.search.q)]”</label>
+						<include>HM_FadeWithMenu</include>
+					</control>
+					<control type="label">
+						<left>176</left>
+						<top>406</top>
+						<width>1648</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>hm_body</font>
+						<textcolor>text_secondary</textcolor>
+						<selectedcolor>text_secondary</selectedcolor>
+						<label>$LOCALIZE[31626]</label>
+						<include>HM_FadeWithMenu</include>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<visible>String.IsEqual(Window(Home).Property(hm.search.state),busy)</visible>
+					<control type="label">
+						<left>176</left>
+						<top>330</top>
+						<width>1648</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>hm_body</font>
+						<textcolor>text_secondary</textcolor>
+						<selectedcolor>text_secondary</selectedcolor>
+						<label>$LOCALIZE[31631]</label>
+						<include>HM_FadeWithMenu</include>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<visible>String.IsEqual(Window(Home).Property(hm.search.state),idle)</visible>
+					<control type="label">
+						<left>176</left>
+						<top>256</top>
+						<width>1648</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>hm_heading</font>
+						<textcolor>text</textcolor>
+						<selectedcolor>text</selectedcolor>
+						<label>$LOCALIZE[31622]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hm.search.recents))</visible>
+						<include>HM_FadeWithMenu</include>
+					</control>
+					<control type="label">
+						<left>176</left>
+						<top>330</top>
+						<width>1648</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>hm_body</font>
+						<textcolor>text_secondary</textcolor>
+						<selectedcolor>text_secondary</selectedcolor>
+						<label>$LOCALIZE[31624]</label>
+						<visible>!!String.IsEmpty(Window(Home).Property(hm.search.recents))</visible>
+						<include>HM_FadeWithMenu</include>
+					</control>
+				</control>
+				<control type="panel" id="6200">
+					<left>168</left>
+					<top>320</top>
+					<width>1664</width>
+					<height>192</height>
+					<orientation>vertical</orientation>
+					<scrolltime>0</scrolltime>
+					<visible>String.IsEqual(Window(Home).Property(hm.search.state),idle) + !String.IsEmpty(Window(Home).Property(hm.search.recents))</visible>
+					<onup>6300</onup>
+					<ondown>6210</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback>6100</onback>
+					<itemlayout width="416" height="96">
+						<control type="group">
+							<left>8</left>
+							<top>8</top>
+							<width>400</width>
+							<height>80</height>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>400</width>
+								<height>80</height>
+								<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+							</control>
+							<control type="image">
+								<left>24</left>
+								<top>24</top>
+								<width>32</width>
+								<height>32</height>
+								<texture colordiffuse="text_secondary">hm/icon_search.png</texture>
+							</control>
+							<control type="label">
+								<left>76</left>
+								<top>0</top>
+								<width>300</width>
+								<height>80</height>
+								<aligny>center</aligny>
+								<font>hm_label</font>
+								<textcolor>text_secondary</textcolor>
+								<selectedcolor>text_secondary</selectedcolor>
+								<label>$INFO[ListItem.Property(q)]</label>
+							</control>
+						</control>
+					</itemlayout>
+					<focusedlayout width="416" height="96">
+						<control type="group">
+							<left>8</left>
+							<top>8</top>
+							<width>400</width>
+							<height>80</height>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>400</width>
+								<height>80</height>
+								<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+							</control>
+							<control type="image">
+								<left>24</left>
+								<top>24</top>
+								<width>32</width>
+								<height>32</height>
+								<texture colordiffuse="text">hm/icon_search.png</texture>
+							</control>
+							<control type="label">
+								<left>76</left>
+								<top>0</top>
+								<width>300</width>
+								<height>80</height>
+								<aligny>center</aligny>
+								<font>hm_label</font>
+								<textcolor>text</textcolor>
+								<selectedcolor>text</selectedcolor>
+								<label>$INFO[ListItem.Property(q)]</label>
+							</control>
+							<control type="image">
+								<left>-7</left>
+								<right>-7</right>
+								<top>-7</top>
+								<bottom>-7</bottom>
+								<texture border="16">hm/ring.png</texture>
+								<visible>Control.HasFocus(6200)</visible>
+							</control>
+						</control>
+					</focusedlayout>
+					<content>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.1)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.1)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.1))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.2)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.2)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.2))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.3)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.3)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.3))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.4)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.4)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.4))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.5)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.5)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.5))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.6)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.6)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.6))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.7)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.7)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.7))</visible>
+						</item>
+						<item>
+							<property name="q">$INFO[Window(Home).Property(hm.search.recent.8)]</property>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.recent.8)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.recent.8))</visible>
+						</item>
+					</content>
+				</control>
+				<control type="button" id="6210">
+					<left>169</left>
+					<top>529</top>
+					<width>460</width>
+					<include content="HM_Button">
+						<param name="zoom" value="false" />
+					</include>
+					<label>$LOCALIZE[31623]</label>
+					<visible>String.IsEqual(Window(Home).Property(hm.search.state),idle) + !String.IsEmpty(Window(Home).Property(hm.search.recents))</visible>
+					<onup>6200</onup>
+					<ondown>noop</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback>6100</onback>
+					<onclick>SetFocus(6300)</onclick>
+					<onclick>NotifyAll(plugin.video.homeminimal,search.clear)</onclick>
+				</control>
+				<!-- Kodi opens the page of a film or episode only from a list that reads a path itself: this one, with only that title -->
+				<control type="list" id="6020">
+					<left>-3000</left>
+					<width>10</width>
+					<height>10</height>
+					<itemlayout width="10" height="10" />
+					<focusedlayout width="10" height="10" />
+					<content>$VAR[HM_SearchPageVar]</content>
+				</control>
+			</control>
+			<control type="group">
+				<visible>System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<animation effect="fade" start="100" end="0" time="200" condition="!String.IsEmpty(Window(Home).Property(hm.search.person))">Conditional</animation>
+				<control type="button" id="6100">
+					<left>169</left>
+					<top>47</top>
+					<width>1662</width>
+					<include content="HM_Button">
+						<param name="zoom" value="false" />
+					</include>
+					<label></label>
+					<onup>noop</onup>
+					<ondown>6300</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onfocus>ClearProperty(hm.search.row,home)</onfocus>
+					<onclick>NotifyAll(plugin.video.homeminimal,search.keyboard)</onclick>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<include>HM_FadeWithMenu</include>
+					<control type="image">
+						<left>204</left>
+						<top>74</top>
+						<width>40</width>
+						<height>40</height>
+						<texture colordiffuse="text_secondary">hm/icon_search.png</texture>
+					</control>
+					<control type="label">
+						<left>268</left>
+						<top>54</top>
+						<width>1160</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_heading</font>
+						<textcolor>text</textcolor>
+						<selectedcolor>text</selectedcolor>
+						<label>$INFO[Window(Home).Property(hm.search.q)]</label>
+					</control>
+					<control type="label">
+						<left>268</left>
+						<top>54</top>
+						<width>1160</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_heading</font>
+						<textcolor>text_secondary</textcolor>
+						<selectedcolor>text_secondary</selectedcolor>
+						<label>$LOCALIZE[31620]</label>
+						<visible>String.IsEmpty(Window(Home).Property(hm.search.q))</visible>
+					</control>
+					<control type="label">
+						<left>1440</left>
+						<top>54</top>
+						<width>360</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>hm_meta</font>
+						<textcolor>text_secondary</textcolor>
+						<selectedcolor>text_secondary</selectedcolor>
+						<label>$LOCALIZE[31621]</label>
+						<align>right</align>
+						<visible>Control.HasFocus(6100)</visible>
+					</control>
+				</control>
+				<control type="list" id="6300">
+					<left>168</left>
+					<top>142</top>
+					<width>1674</width>
+					<height>84</height>
+					<orientation>horizontal</orientation>
+					<scrolltime>0</scrolltime>
+					<onup>6100</onup>
+					<ondown condition="String.IsEqual(Window(Home).Property(hm.search.state),results) + Integer.IsGreater(Container(6001).NumItems,0)">SetFocus(6011)</ondown>
+					<ondown condition="String.IsEqual(Window(Home).Property(hm.search.state),results) + Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6001).NumItems,0)">SetFocus(6012)</ondown>
+					<ondown condition="String.IsEqual(Window(Home).Property(hm.search.state),results) + Integer.IsGreater(Container(6003).NumItems,0) + !Integer.IsGreater(Container(6001).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0)">SetFocus(6013)</ondown>
+					<ondown condition="String.IsEqual(Window(Home).Property(hm.search.state),results) + Integer.IsGreater(Container(6004).NumItems,0) + !Integer.IsGreater(Container(6001).NumItems,0) + !Integer.IsGreater(Container(6002).NumItems,0) + !Integer.IsGreater(Container(6003).NumItems,0)">SetFocus(6014)</ondown>
+					<ondown condition="String.IsEqual(Window(Home).Property(hm.search.state),idle) + !String.IsEmpty(Window(Home).Property(hm.search.recents))">SetFocus(6200)</ondown>
+					<onleft>7103</onleft>
+					<onright>noop</onright>
+					<onback>6100</onback>
+					<onfocus>ClearProperty(hm.search.row,home)</onfocus>
+					<itemlayout width="54" height="84">
+						<control type="group">
+							<left>8</left>
+							<top>10</top>
+							<width>46</width>
+							<height>64</height>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>46</width>
+								<height>64</height>
+								<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+							</control>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>46</width>
+								<height>64</height>
+								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text_secondary</textcolor>
+								<selectedcolor>text_secondary</selectedcolor>
+								<label>$INFO[ListItem.Label]</label>
+								<align>center</align>
+							</control>
+							<control type="image">
+								<left>7</left>
+								<top>16</top>
+								<width>32</width>
+								<height>32</height>
+								<texture colordiffuse="text_secondary">$INFO[ListItem.Icon]</texture>
+							</control>
+						</control>
+					</itemlayout>
+					<focusedlayout width="54" height="84">
+						<control type="group">
+							<left>8</left>
+							<top>10</top>
+							<width>46</width>
+							<height>64</height>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>46</width>
+								<height>64</height>
+								<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+							</control>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>46</width>
+								<height>64</height>
+								<aligny>center</aligny>
+								<font>hm_meta</font>
+								<textcolor>text</textcolor>
+								<selectedcolor>text</selectedcolor>
+								<label>$INFO[ListItem.Label]</label>
+								<align>center</align>
+							</control>
+							<control type="image">
+								<left>7</left>
+								<top>16</top>
+								<width>32</width>
+								<height>32</height>
+								<texture colordiffuse="text">$INFO[ListItem.Icon]</texture>
+							</control>
+							<control type="image">
+								<left>-7</left>
+								<right>-7</right>
+								<top>-7</top>
+								<bottom>-7</bottom>
+								<texture border="16">hm/ring.png</texture>
+								<visible>Control.HasFocus(6300)</visible>
+							</control>
+						</control>
+					</focusedlayout>
+					<content>
+						<item>
+							<label>0-9</label>
+							<onclick>SetProperty(hm.search.digits,1,home)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31633]</label>
+							<onclick>ClearProperty(hm.search.digits,home)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label></label>
+							<icon>hm/icon_space.png</icon>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.space)</onclick>
+						</item>
+						<item>
+							<label></label>
+							<icon>hm/icon_backspace.png</icon>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.delete)</onclick>
+						</item>
+						<item>
+							<label></label>
+							<icon>hm/icon_close.png</icon>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.clearquery)</onclick>
+						</item>
+						<item>
+							<label>A</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.a)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>B</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.b)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>C</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.c)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>D</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.d)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>E</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.e)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>F</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.f)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>G</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.g)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>H</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.h)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>I</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.i)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>J</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.j)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>K</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.k)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>L</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.l)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>M</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.m)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>N</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.n)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>O</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.o)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>P</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.p)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>Q</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.q)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>R</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.r)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>S</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.s)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>T</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.t)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>U</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.u)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>V</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.v)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>W</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.w)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>X</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.x)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>Y</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.y)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>Z</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.z)</onclick>
+							<visible>!!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>0</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.0)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>1</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.1)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>2</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.2)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>3</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.3)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>4</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.4)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>5</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.5)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>6</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.6)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>7</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.7)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>8</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.8)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+						<item>
+							<label>9</label>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.key.9)</onclick>
+							<visible>!String.IsEmpty(Window(Home).Property(hm.search.digits))</visible>
+						</item>
+					</content>
+				</control>
+			</control>
+			<!-- The titles of one person -->
+			<control type="group">
+				<visible>!String.IsEmpty(Window(Home).Property(hm.search.person))</visible>
+				<animation effect="fade" start="0" end="100" time="200" tween="cubic" easing="out">Visible</animation>
+				<control type="grouplist">
+					<left>160</left>
+					<top>240</top>
+					<width>1760</width>
+					<height>2100</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime>0</scrolltime>
+					<animation effect="slide" end="0,-556" time="200" tween="sine" easing="inout" condition="Integer.IsGreater(Container(6005).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.search.row),6006)]">Conditional</animation>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>1760</width>
+						<height>556</height>
+						<visible>Integer.IsGreater(Container(6005).NumItems,0)</visible>
+						<animation effect="fade" start="100" end="0" time="200" condition="String.IsEqual(Window(Home).Property(hm.search.row),6006)">Conditional</animation>
+						<control type="label">
+							<left>16</left>
+							<top>0</top>
+							<width>1600</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>hm_heading</font>
+							<textcolor>text</textcolor>
+							<selectedcolor>text</selectedcolor>
+							<label>$LOCALIZE[342]$INFO[Window(Home).Property(hm.search.count.pmovies),  [COLOR text_secondary],[/COLOR]]</label>
+							<include>HM_FadeWithMenu</include>
+						</control>
+						<control type="list" id="6005">
+							<left>0</left>
+							<top>40</top>
+							<width>1760</width>
+							<height>516</height>
+							<orientation>horizontal</orientation>
+							<scrolltime tween="cubic" easing="out">200</scrolltime>
+							<preloaditems>1</preloaditems>
+							<itemlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(6015)">Conditional</animation>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+									<control type="image">
+										<left>-7</left>
+										<right>-7</right>
+										<top>-7</top>
+										<bottom>-7</bottom>
+										<texture border="16">hm/ring.png</texture>
+										<visible>Control.HasFocus(6015)</visible>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+										<visible>Control.HasFocus(6015)</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+						<control type="button" id="6015">
+							<left>16</left>
+							<top>100</top>
+							<width>1</width>
+							<height>1</height>
+							<texturefocus></texturefocus>
+							<texturenofocus></texturenofocus>
+							<label></label>
+							<onup>noop</onup>
+							<ondown condition="Integer.IsGreater(Container(6006).NumItems,0)">SetFocus(6016)</ondown>
+							<ondown condition="!Integer.IsGreater(Container(6006).NumItems,0)">noop</ondown>
+							<onleft condition="Integer.IsEqual(Container(6005).CurrentItem,1)">SetFocus(7103)</onleft>
+							<onleft condition="!Integer.IsEqual(Container(6005).CurrentItem,1)">Control.Move(6005,-1)</onleft>
+							<onright>Control.Move(6005,1)</onright>
+							<onback>6014</onback>
+							<onback>ClearProperty(hm.search.person,home)</onback>
+							<onback>NotifyAll(plugin.video.homeminimal,search.closeperson)</onback>
+							<onfocus>SetProperty(hm.search.row,6005,home)</onfocus>
+							<onclick>SetProperty(hm.search.focus,6015,home)</onclick>
+							<onclick>SetProperty(hm.search.pos.6015,$INFO[Container(6005).CurrentItem],home)</onclick>
+							<onclick>NotifyAll(plugin.video.homeminimal,search.info.6005.$INFO[Container(6005).CurrentItem])</onclick>
+						</control>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>1760</width>
+						<height>556</height>
+						<visible>Integer.IsGreater(Container(6006).NumItems,0)</visible>
+						<control type="label">
+							<left>16</left>
+							<top>0</top>
+							<width>1600</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>hm_heading</font>
+							<textcolor>text</textcolor>
+							<selectedcolor>text</selectedcolor>
+							<label>$LOCALIZE[31206]$INFO[Window(Home).Property(hm.search.count.ptvshows),  [COLOR text_secondary],[/COLOR]]</label>
+							<include>HM_FadeWithMenu</include>
+						</control>
+						<control type="list" id="6006">
+							<left>0</left>
+							<top>40</top>
+							<width>1760</width>
+							<height>516</height>
+							<orientation>horizontal</orientation>
+							<scrolltime tween="cubic" easing="out">200</scrolltime>
+							<preloaditems>1</preloaditems>
+							<itemlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="280" height="516">
+								<control type="group">
+									<left>16</left>
+									<top>24</top>
+									<width>248</width>
+									<height>372</height>
+									<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="Control.HasFocus(6016)">Conditional</animation>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>372</height>
+										<texture border="8" colordiffuse="surface_raised">hm/fill_r4.png</texture>
+									</control>
+									<control type="textbox">
+										<left>24</left>
+										<right>24</right>
+										<top>24</top>
+										<bottom>24</bottom>
+										<align>center</align>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="image">
+										<width>248</width>
+										<height>372</height>
+										<aspectratio scalediffuse="false">scale</aspectratio>
+										<texture background="true" diffuse="hm/mask_poster.png">$VAR[HM_PosterVar]</texture>
+									</control>
+									<control type="group">
+										<visible>ListItem.IsResumable + !ListItem.IsFolder</visible>
+										<control type="image">
+											<bottom>0</bottom>
+											<height>96</height>
+											<texture colordiffuse="bg">hm/scrim_card.png</texture>
+										</control>
+										<include content="HM_ProgressBar">
+											<param name="left" value="16" />
+											<param name="right" value="16" />
+											<param name="bottom" value="16" />
+										</include>
+									</control>
+									<control type="image">
+										<left>-7</left>
+										<right>-7</right>
+										<top>-7</top>
+										<bottom>-7</bottom>
+										<texture border="16">hm/ring.png</texture>
+										<visible>Control.HasFocus(6016)</visible>
+									</control>
+								</control>
+								<control type="group">
+									<left>16</left>
+									<top>428</top>
+									<width>248</width>
+									<height>72</height>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>0</top>
+										<width>248</width>
+										<height>38</height>
+										<aligny>center</aligny>
+										<font>hm_label</font>
+										<textcolor>text</textcolor>
+										<selectedcolor>text</selectedcolor>
+										<label>$INFO[ListItem.Label]</label>
+										<visible>Control.HasFocus(6016)</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>248</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>![[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]]</visible>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>38</top>
+										<width>214</width>
+										<height>34</height>
+										<aligny>center</aligny>
+										<font>hm_meta</font>
+										<textcolor>text_secondary</textcolor>
+										<selectedcolor>text_secondary</selectedcolor>
+										<label>$VAR[HM_CardSubVar]</label>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+									<control type="image">
+										<left>214</left>
+										<top>38</top>
+										<width>34</width>
+										<height>34</height>
+										<texture colordiffuse="text">hm/icon_tick.png</texture>
+										<visible>[!ListItem.IsFolder + Integer.IsGreater(ListItem.PlayCount,0)] | [ListItem.IsFolder + String.IsEqual(ListItem.Property(UnWatchedEpisodes),0)]</visible>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+						<control type="button" id="6016">
+							<left>16</left>
+							<top>100</top>
+							<width>1</width>
+							<height>1</height>
+							<texturefocus></texturefocus>
+							<texturenofocus></texturenofocus>
+							<label></label>
+							<onup condition="Integer.IsGreater(Container(6005).NumItems,0)">SetFocus(6015)</onup>
+							<onup condition="!Integer.IsGreater(Container(6005).NumItems,0)">noop</onup>
+							<ondown>noop</ondown>
+							<onleft condition="Integer.IsEqual(Container(6006).CurrentItem,1)">SetFocus(7103)</onleft>
+							<onleft condition="!Integer.IsEqual(Container(6006).CurrentItem,1)">Control.Move(6006,-1)</onleft>
+							<onright>Control.Move(6006,1)</onright>
+							<onback>6014</onback>
+							<onback>ClearProperty(hm.search.person,home)</onback>
+							<onback>NotifyAll(plugin.video.homeminimal,search.closeperson)</onback>
+							<onfocus>SetProperty(hm.search.row,6006,home)</onfocus>
+							<onclick>SetProperty(hm.search.focus,6016,home)</onclick>
+							<onclick>SetProperty(hm.search.pos.6016,$INFO[Container(6006).CurrentItem],home)</onclick>
+							<onclick>ActivateWindow(Videos,"$INFO[Container(6006).ListItem.FolderPath]",return)</onclick>
+						</control>
+					</control>
+				</control>
+				<control type="image">
+					<width>1920</width>
+					<height>200</height>
+					<texture colordiffuse="bg">hm/white.png</texture>
+				</control>
+				<control type="label">
+					<left>176</left>
+					<top>54</top>
+					<width>1648</width>
+					<height>56</height>
+					<aligny>center</aligny>
+					<font>hm_title</font>
+					<textcolor>text</textcolor>
+					<selectedcolor>text</selectedcolor>
+					<label>$INFO[Window(Home).Property(hm.search.person)]</label>
+					<include>HM_FadeWithMenu</include>
+				</control>
+				<control type="label">
+					<left>176</left>
+					<top>118</top>
+					<width>1648</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>hm_meta</font>
+					<textcolor>text_secondary</textcolor>
+					<selectedcolor>text_secondary</selectedcolor>
+					<label>$INFO[Window(Home).Property(hm.search.personcount)]</label>
+					<include>HM_FadeWithMenu</include>
+				</control>
+			</control>
+			<!-- Without the helper there is nothing to search with -->
+			<control type="group">
+				<visible>!System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<control type="label">
+					<left>176</left>
+					<top>300</top>
+					<width>1648</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<font>hm_title</font>
+					<textcolor>text</textcolor>
+					<selectedcolor>text</selectedcolor>
+					<label>$LOCALIZE[31627]</label>
+					<include>HM_FadeWithMenu</include>
+				</control>
+				<control type="label">
+					<left>176</left>
+					<top>380</top>
+					<width>1648</width>
+					<height>44</height>
+					<aligny>center</aligny>
+					<font>hm_body</font>
+					<textcolor>text_secondary</textcolor>
+					<selectedcolor>text_secondary</selectedcolor>
+					<label>$LOCALIZE[31628]</label>
+					<include>HM_FadeWithMenu</include>
+				</control>
+			</control>
+			<control type="button" id="6910">
+				<left>169</left>
+				<top>489</top>
+				<width>420</width>
+				<include content="HM_Button">
+					<param name="style" value="button-accent" />
+					<param name="zoom" value="false" />
+				</include>
+				<label>$LOCALIZE[31629]</label>
+				<visible allowhiddenfocus="true">!System.AddonIsEnabled(plugin.video.homeminimal)</visible>
+				<onleft>7103</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onclick>EnableAddon(plugin.video.homeminimal)</onclick>
+			</control>
+		</control>
+		<include content="HM_MenuRail">
+			<param name="section" value="search" />
+			<param name="page" value="6900" />
+			<param name="back" value="6900" />
+		</include>
+	</controls>
+</window>

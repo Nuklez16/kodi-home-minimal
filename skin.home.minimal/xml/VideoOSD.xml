@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <window>
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
+	<onload>NotifyAll(plugin.video.homeminimal,player.tracks)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<depth>DepthOSD</depth>
 	<controls>
@@ -16,7 +17,7 @@
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackOSDButton</include>
 		<control type="group">
-			<visible>![Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide)]</visible>
+			<visible>![Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(1192) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide)]</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
 			<control type="label">
 				<right>96</right>
@@ -25,8 +26,8 @@
 				<height>34</height>
 				<align>right</align>
 				<aligny>center</aligny>
-				<font>hm_meta</font>
-				<textcolor>text_secondary</textcolor>
+				<font>hm_label</font>
+				<textcolor>text</textcolor>
 				<label>$VAR[OSDHelpTextVar]</label>
 			</control>
 			<control type="group" id="200">
@@ -68,6 +69,12 @@
 							<height>94</height>
 							<label></label>
 							<font></font>
+							<include content="HM_AccentButton">
+								<param name="style" value="button-accent"/>
+							</include>
+							<include content="HM_AccentButton">
+								<param name="style" value="button-accent" />
+							</include>
 							<texturefocus border="16">hm/button-accent-fo.png</texturefocus>
 							<texturenofocus border="16">hm/button-accent-nofo.png</texturenofocus>
 							<include>HM_FocusZoom</include>
@@ -129,7 +136,7 @@
 					<orientation>horizontal</orientation>
 					<onup>87</onup>
 					<ondown>noop</ondown>
-															<onleft>608</onleft>
+					<onleft>608</onleft>
 					<onright>600</onright>
 					<control type="radiobutton" id="804">
 						<include content="OSDButton">
@@ -187,15 +194,17 @@
 						<include content="OSDButton">
 							<param name="texture" value="hm/icon_subtitles.png"/>
 						</include>
-						<onclick>ActivateWindow(osdsubtitlesettings)</onclick>
-						<visible>!VideoPlayer.Content(LiveTV) | VideoPlayer.HasSubtitles</visible>
+						<!-- one panel for sound and subtitles; without the helper Kodi's own dialogs, one button each -->
+						<onclick condition="System.AddonIsEnabled(plugin.video.homeminimal)">ActivateWindow(1192)</onclick>
+						<onclick condition="!System.AddonIsEnabled(plugin.video.homeminimal)">ActivateWindow(osdsubtitlesettings)</onclick>
+						<visible>!VideoPlayer.Content(LiveTV) | VideoPlayer.HasSubtitles | [System.AddonIsEnabled(plugin.video.homeminimal) + Integer.IsGreater(VideoPlayer.AudioStreamCount,1)]</visible>
 					</control>
 					<control type="radiobutton" id="70049">
 						<include content="OSDButton">
 							<param name="texture" value="hm/icon_audio.png"/>
 						</include>
 						<onclick>ActivateWindow(osdaudiosettings)</onclick>
-						<visible>!VideoPlayer.Content(LiveTV)</visible>
+						<visible>!VideoPlayer.Content(LiveTV) + !System.AddonIsEnabled(plugin.video.homeminimal)</visible>
 					</control>
 					<control type="radiobutton" id="70047">
 						<include content="OSDButton">

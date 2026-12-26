@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+	<!-- Accent preset. Kodi takes all other colours from defaults.xml. The buttons are in media/hm/green/. -->
+	<color name="accent">FF1E6B3C</color>
+	<color name="accent_bright">FF3FA866</color>
+</colors>

@@ -12,28 +12,21 @@
         Home: 100 is an invisible control that has the focus while the rows load. These timers move the focus to
         the first row with items, or to the button of the empty library, and catch it when its row runs empty.
         The row that was on screen (hm.row) goes before the others, also when it is still loading. 100 itself
-        returns to it at once when it has items (see Home.xml).
+        returns to it at once when it has items (see Home.xml). The rows are in the group 510.
     -->
     <timer>
-        <name>hm_home_row1</name>
-        <description>Home: focus Continue watching</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Container(501).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.row),501) | [![[String.IsEqual(Window(Home).Property(hm.row),502) + [Integer.IsGreater(Container(502).NumItems,0) | Container(502).IsUpdating]] | [String.IsEqual(Window(Home).Property(hm.row),503) + [Integer.IsGreater(Container(503).NumItems,0) | Container(503).IsUpdating]]]]]</start>
+        <name>hm_home_row</name>
+        <description>Home: focus the first row with something in it. Label 113 is its id, 0 while that is not known</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Control.GetLabel(113),0)</start>
         <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
-        <onstart>SetFocus(501)</onstart>
+        <onstart>SetFocus($INFO[Control.GetLabel(113)])</onstart>
     </timer>
     <timer>
-        <name>hm_home_row2</name>
-        <description>Home: focus Recently added TV Shows, nothing to continue</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Container(502).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.row),502) | [!Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating + ![[String.IsEqual(Window(Home).Property(hm.row),501) + [Integer.IsGreater(Container(501).NumItems,0) | Container(501).IsUpdating]] | [String.IsEqual(Window(Home).Property(hm.row),503) + [Integer.IsGreater(Container(503).NumItems,0) | Container(503).IsUpdating]]]]]</start>
+        <name>hm_home_no_rows</name>
+        <description>Home: focus Choose rows when none has anything in it</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + !String.IsEmpty(Window(Home).Property(hm.rows.empty)) + Control.IsVisible(9200)</start>
         <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
-        <onstart>SetFocus(502)</onstart>
-    </timer>
-    <timer>
-        <name>hm_home_row3</name>
-        <description>Home: focus Recently added Movies, the other rows are empty</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + Control.HasFocus(100) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + Integer.IsGreater(Container(503).NumItems,0) + [String.IsEqual(Window(Home).Property(hm.row),503) | [!Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating + !Integer.IsGreater(Container(502).NumItems,0) + !Container(502).IsUpdating + ![[String.IsEqual(Window(Home).Property(hm.row),501) + [Integer.IsGreater(Container(501).NumItems,0) | Container(501).IsUpdating]] | [String.IsEqual(Window(Home).Property(hm.row),502) + [Integer.IsGreater(Container(502).NumItems,0) | Container(502).IsUpdating]]]]]</start>
-        <stop>!Control.HasFocus(100) | !Window.IsActive(home)</stop>
-        <onstart>SetFocus(503)</onstart>
+        <onstart>SetFocus(9200)</onstart>
     </timer>
     <timer>
         <name>hm_home_empty</name>
@@ -45,7 +38,7 @@
     <timer>
         <name>hm_home_lost</name>
         <description>Home: the focused row ran empty, the empty library got its first items, or nothing has the focus</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [![Control.HasFocus(100) | Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503) | Control.HasFocus(9100) | Control.HasFocus(7103) | ControlGroup(7100).HasFocus] | [[Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503)] + !Library.HasContent(movies) + !Library.HasContent(tvshows)] | [Control.HasFocus(9100) + [Library.HasContent(movies) | Library.HasContent(tvshows)]] | [Control.HasFocus(501) + !Integer.IsGreater(Container(501).NumItems,0) + !Container(501).IsUpdating] | [Control.HasFocus(502) + !Integer.IsGreater(Container(502).NumItems,0) + !Container(502).IsUpdating] | [Control.HasFocus(503) + !Integer.IsGreater(Container(503).NumItems,0) + !Container(503).IsUpdating]]</start>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [![Control.HasFocus(100) | ControlGroup(510).HasFocus | Control.HasFocus(9100) | Control.HasFocus(9200) | Control.HasFocus(7103) | ControlGroup(7100).HasFocus] | [ControlGroup(510).HasFocus + !Library.HasContent(movies) + !Library.HasContent(tvshows)] | [Control.HasFocus(9100) + [Library.HasContent(movies) | Library.HasContent(tvshows)]] | [Control.HasFocus(9200) + String.IsEmpty(Window(Home).Property(hm.rows.empty))] | [ControlGroup(510).HasFocus + String.IsEqual(Control.GetLabel(114),0)]]</start>
         <stop>Control.HasFocus(100) | !Window.IsActive(home)</stop>
         <onstart>SetFocus(100)</onstart>
     </timer>
@@ -53,42 +46,38 @@
         Home: on a copy of one of the first cards (see Home.xml), change to the card itself. The cards around both are the
         same, so nothing is to be seen. This waits until the row rests, or does it on the way when a key is held down.
         A list scrolls to its new place, but not when its layouts change: hm.side switches between two that are the same.
-        Kodi does not play the Focus animation right then, so hm.settled.<row> has the card drawn as focused without one,
+        Kodi does not play the Focus animation right then, so hm.settled (its place, and hm.settled.row) has the card drawn as focused without one,
         until the focus moves on.
     -->
     <timer>
         <name>hm_home_loop</name>
         <description>Home: from the copy of a card to the card</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503)] + [Control.IsVisible(111) | Control.IsVisible(112) | Integer.IsGreater(Control.GetLabel(110),3)]</start>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + ControlGroup(510).HasFocus + [Control.IsVisible(111) | Control.IsVisible(112) | Integer.IsGreater(Control.GetLabel(110),3)]</start>
         <!-- Kodi looks at timers twice a second: done the next time, ready again after that -->
         <stop>true</stop>
-        <onstart condition="Control.HasFocus(501)">SetFocus(501,$INFO[Control.GetLabel(110)],absolute)</onstart>
-        <onstart condition="Control.HasFocus(501)">SetProperty(hm.settled.501,$INFO[Container(501).CurrentItem],home)</onstart>
-        <onstart condition="Control.HasFocus(502)">SetFocus(502,$INFO[Control.GetLabel(110)],absolute)</onstart>
-        <onstart condition="Control.HasFocus(502)">SetProperty(hm.settled.502,$INFO[Container(502).CurrentItem],home)</onstart>
-        <onstart condition="Control.HasFocus(503)">SetFocus(503,$INFO[Control.GetLabel(110)],absolute)</onstart>
-        <onstart condition="Control.HasFocus(503)">SetProperty(hm.settled.503,$INFO[Container(503).CurrentItem],home)</onstart>
+        <onstart>SetFocus($INFO[Window(Home).Property(hm.row)],$INFO[Control.GetLabel(110)],absolute)</onstart>
+        <onstart>SetProperty(hm.settled,$VAR[HM_HomeCurrentVar],home)</onstart>
+        <onstart>SetProperty(hm.settled.row,$INFO[Window(Home).Property(hm.row)],home)</onstart>
         <onstart condition="String.IsEmpty(Window(Home).Property(hm.side))">SetProperty(hm.side,1,home)</onstart>
         <onstart condition="!String.IsEmpty(Window(Home).Property(hm.side))">ClearProperty(hm.side,home)</onstart>
     </timer>
     <timer>
         <name>hm_home_unsettle</name>
         <description>Home: the focus moved on, animate it again</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [[!String.IsEmpty(Window(Home).Property(hm.settled.501)) + ![Control.HasFocus(501) + String.IsEqual(Container(501).CurrentItem,Window(Home).Property(hm.settled.501))]] | [!String.IsEmpty(Window(Home).Property(hm.settled.502)) + ![Control.HasFocus(502) + String.IsEqual(Container(502).CurrentItem,Window(Home).Property(hm.settled.502))]] | [!String.IsEmpty(Window(Home).Property(hm.settled.503)) + ![Control.HasFocus(503) + String.IsEqual(Container(503).CurrentItem,Window(Home).Property(hm.settled.503))]]]</start>
-        <stop>!Window.IsActive(home) | [String.IsEmpty(Window(Home).Property(hm.settled.501)) + String.IsEmpty(Window(Home).Property(hm.settled.502)) + String.IsEmpty(Window(Home).Property(hm.settled.503))]</stop>
-        <onstart>ClearProperty(hm.settled.501,home)</onstart>
-        <onstart>ClearProperty(hm.settled.502,home)</onstart>
-        <onstart>ClearProperty(hm.settled.503,home)</onstart>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + !String.IsEmpty(Window(Home).Property(hm.settled)) + ![ControlGroup(510).HasFocus + String.IsEqual(Window(Home).Property(hm.row),Window(Home).Property(hm.settled.row)) + String.IsEqual(Control.GetLabel(115),Window(Home).Property(hm.settled))]</start>
+        <stop>!Window.IsActive(home) | String.IsEmpty(Window(Home).Property(hm.settled))</stop>
+        <onstart>ClearProperty(hm.settled,home)</onstart>
+        <onstart>ClearProperty(hm.settled.row,home)</onstart>
     </timer>
-    <!-- The helper's service has the rows load one after the other, see HM_ContinuePathVar. This is for when it does not run. -->
+    <!-- The helper's service has the rows load one after the other, see HM_HomePath501Var. This is for when it does not run. -->
     <timer>
         <name>hm_home_wait</name>
-        <description>Home: load the rows without the service</description>
-        <start reset="true">Window.IsActive(home) + System.AddonIsEnabled(plugin.video.homeminimal) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + String.IsEmpty(Window(Home).Property(hm.reload.501)) + String.IsEmpty(Window(Home).Property(hm.reload.502)) + String.IsEmpty(Window(Home).Property(hm.reload.503))</start>
-        <stop>Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9) | !Window.IsActive(home) | !System.AddonIsEnabled(plugin.video.homeminimal) | !String.IsEmpty(Window(Home).Property(hm.reload.501)) | !String.IsEmpty(Window(Home).Property(hm.reload.502)) | !String.IsEmpty(Window(Home).Property(hm.reload.503))</stop>
-        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.reload.501,0,home)</onstop>
-        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.reload.502,0,home)</onstop>
-        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.reload.503,0,home)</onstop>
+        <description>Home: load the first rows without the service</description>
+        <start reset="true">Window.IsActive(home) + System.AddonIsEnabled(plugin.video.homeminimal) + [Library.HasContent(movies) | Library.HasContent(tvshows)] + String.IsEmpty(Window(Home).Property(hm.rows)) + String.IsEmpty(Window(Home).Property(hm.path.501)) + String.IsEmpty(Window(Home).Property(hm.path.502)) + String.IsEmpty(Window(Home).Property(hm.path.503))</start>
+        <stop>Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9) | !Window.IsActive(home) | !System.AddonIsEnabled(plugin.video.homeminimal) | !String.IsEmpty(Window(Home).Property(hm.rows))</stop>
+        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.path.501,plugin://plugin.video.homeminimal/?action=continue&amp;loop=6,home)</onstop>
+        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.path.502,plugin://plugin.video.homeminimal/?action=recent_shows&amp;loop=6,home)</onstop>
+        <onstop condition="Integer.IsGreater(Skin.TimerElapsedSecs(hm_home_wait),9)">SetProperty(hm.path.503,plugin://plugin.video.homeminimal/?action=recent_movies&amp;loop=6,home)</onstop>
     </timer>
     <!-- Videos: an empty list cannot hold the focus in a visible way, its button can. And back once there is something. -->
     <timer>
@@ -164,5 +153,42 @@
         <stop>!Window.IsActive(videos) | !String.Contains(Container.FolderPath,hm=page)</stop>
         <onstart>ClearProperty(hm.page.wanted,home)</onstart>
         <onstart>Action(Back)</onstart>
+    </timer>
+    <!-- Search: a list of cards got the focus, for Info or by a click. Its cursor button takes it back. Kodi does not know $EXP here. -->
+    <timer>
+        <name>hm_search_cursor</name>
+        <description>Search: from a list of cards to its button</description>
+        <start>Window.IsActive(1150) + !System.HasActiveModalDialog + [Control.HasFocus(6001) | Control.HasFocus(6002) | Control.HasFocus(6003) | Control.HasFocus(6004) | Control.HasFocus(6005) | Control.HasFocus(6006)]</start>
+        <stop>true</stop>
+        <onstart condition="Control.HasFocus(6001)">SetFocus(6011)</onstart>
+        <onstart condition="Control.HasFocus(6002)">SetFocus(6012)</onstart>
+        <onstart condition="Control.HasFocus(6003)">SetFocus(6013)</onstart>
+        <onstart condition="Control.HasFocus(6004)">SetFocus(6014)</onstart>
+        <onstart condition="Control.HasFocus(6005)">SetFocus(6015)</onstart>
+        <onstart condition="Control.HasFocus(6006)">SetFocus(6016)</onstart>
+    </timer>
+    <timer>
+        <name>hm_search_page</name>
+        <description>Search: open the page of the only title in the hidden list 6020</description>
+        <start>Window.IsActive(1150) + !System.HasActiveModalDialog + !String.IsEmpty(Window(Home).Property(hm.search.page)) + Integer.IsGreater(Container(6020).NumItems,0) + !Container(6020).IsUpdating</start>
+        <stop>String.IsEmpty(Window(Home).Property(hm.search.page)) | !Window.IsActive(1150)</stop>
+        <onstart>SetFocus(6020)</onstart>
+        <onstart>Action(Info)</onstart>
+    </timer>
+    <timer>
+        <name>hm_search_page_closed</name>
+        <description>Search: back to the card after its page, and empty the hidden list</description>
+        <start>Window.IsActive(1150) + !System.HasActiveModalDialog + Control.HasFocus(6020)</start>
+        <stop>true</stop>
+        <onstart>SetFocus($INFO[Window(Home).Property(hm.search.focus)])</onstart>
+        <onstart>ClearProperty(hm.search.page,home)</onstart>
+    </timer>
+    <!-- Search: the helper was turned on from the page itself -->
+    <timer>
+        <name>hm_search_enabled</name>
+        <description>Search: go to the keys once the helper is on</description>
+        <start>Window.IsActive(1150) + !System.HasActiveModalDialog + Control.HasFocus(6910) + System.AddonIsEnabled(plugin.video.homeminimal)</start>
+        <stop>!Window.IsActive(1150) | !Control.HasFocus(6910)</stop>
+        <onstart>SetFocus(6300,4,absolute)</onstart>
     </timer>
 </timers>

@@ -10,6 +10,7 @@ The marker file says how far this has come:
     pending                  the same, but Kodi has not exited normally since
     done 2                   those up to VERSION 2
     pending 2 1              those after 1 up to 2, Kodi has not exited normally since
+    off                      the user does not want it, on the settings page of the skin
 """
 import json
 import os
@@ -33,7 +34,7 @@ SETTINGS = (
     (2, "myvideos.selectaction", 3),
 )
 
-PENDING, DONE = "pending", "done"
+PENDING, DONE, OFF = "pending", "done", "off"
 
 
 def _marker():
@@ -47,6 +48,8 @@ def _read(marker):
         return DONE, 0, 0
     with open(marker) as handle:
         words = handle.read().split()
+    if words[:1] == [OFF]:
+        return OFF, 0, 0
     state = PENDING if words[:1] == [PENDING] else DONE
     numbers = [int(word) for word in words[1:] if word.isdigit()] or [1]
     return state, numbers[0], numbers[1] if len(numbers) > 1 else 0
@@ -58,16 +61,21 @@ def _write(profile, marker, *words):
         handle.write(" ".join(str(word) for word in words))
 
 
+def _request(method, setting, **more):
+    request = {"jsonrpc": "2.0", "id": 1, "method": "Settings." + method, "params": dict(more, setting=setting)}
+    response = json.loads(xbmc.executeJSONRPC(json.dumps(request)))
+    if "error" in response:
+        log.warning("could not set %s: %s" % (setting, response["error"]))
+    return "error" not in response
+
+
+def set_value(setting, value):
+    return _request("SetSettingValue", setting, value=value)
+
+
 def _apply(after):
     for since, setting, value in SETTINGS:
-        if since <= after:
-            continue
-        request = {"jsonrpc": "2.0", "id": 1, "method": "Settings.SetSettingValue",
-                   "params": {"setting": setting, "value": value}}
-        response = json.loads(xbmc.executeJSONRPC(json.dumps(request)))
-        if "error" in response:
-            log.warning("could not set %s: %s" % (setting, response["error"]))
-        else:
+        if since > after and set_value(setting, value):
             log.info("set %s to %r (once)" % (setting, value))
 
 
@@ -75,6 +83,8 @@ def apply_once():
     try:
         profile, marker = _marker()
         state, reached, before = _read(marker)
+        if state == OFF:
+            return
         if reached < VERSION:
             # After an unconfirmed session the settings of that session get their second try along the way.
             before = before if state == PENDING else reached
@@ -96,3 +106,28 @@ def confirm():
             _write(profile, marker, DONE, reached)
     except Exception as error:
         log.warning("first-run defaults: %r" % error)
+
+
+# ==================== The settings page of the skin ====================
+
+def allowed():
+    """Whether the helper may set Kodi settings."""
+    return _read(_marker()[1])[0] != OFF
+
+
+def allow(on):
+    """On: set them all now. Off: leave Kodi's settings alone from now on, also after an update."""
+    profile, marker = _marker()
+    if on:
+        _write(profile, marker, PENDING, VERSION, 0)
+        _apply(0)
+    else:
+        _write(profile, marker, OFF)
+
+
+def restore():
+    """Put the settings back to what Kodi itself starts with, and leave them alone from now on."""
+    allow(False)
+    for _, setting, _ in SETTINGS:
+        if _request("ResetSettingValue", setting):
+            log.info("reset %s" % setting)

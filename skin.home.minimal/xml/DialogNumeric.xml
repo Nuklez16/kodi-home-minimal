@@ -71,6 +71,10 @@
 					<font>hm_meta</font>
 					<align>center</align>
 					<aligny>center</aligny>
+					<include content="HM_AccentButton">
+						<param name="style" value="dlg-accent" />
+						<param name="border" value="30" />
+					</include>
 					<texturefocus border="30">buttons/dlg-accent-fo.png</texturefocus>
 					<texturenofocus border="30">buttons/dlg-accent-nofo.png</texturenofocus>
 					<label>$LOCALIZE[20177]</label>

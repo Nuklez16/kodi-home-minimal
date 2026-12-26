@@ -38,6 +38,7 @@
 				<font>hm_label</font>
 				<textcolor>text_secondary</textcolor>
 				<focusedcolor>text</focusedcolor>
+				<include>HM_AccentCategory</include>
 				<texturefocus>lists/category-focus.png</texturefocus>
 				<texturenofocus />
 			</control>

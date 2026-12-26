@@ -325,6 +325,7 @@
 				<control type="button" id="5310">
 					<include content="HM_PageTileTall">
 						<param name="icon" value="play" />
+						<param name="accent" value="true" />
 					</include>
 					<label>$INFO[Window(Home).Property(hm.show.play)]$INFO[Window(Home).Property(hm.show.left),[CR][COLOR text_secondary],[/COLOR]]</label>
 					<include>HM_ShowPlay</include>
@@ -334,6 +335,7 @@
 				<control type="button" id="5314">
 					<include content="HM_PageTile">
 						<param name="icon" value="play" />
+						<param name="accent" value="true" />
 					</include>
 					<label>$VAR[HM_ShowPlayVar]</label>
 					<include>HM_ShowPlay</include>

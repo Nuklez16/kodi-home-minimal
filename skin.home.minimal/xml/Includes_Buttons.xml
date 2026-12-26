@@ -105,6 +105,10 @@
 				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
 				<align>center</align>
 				<aligny>center</aligny>
+				<include content="HM_AccentButton">
+					<param name="style" value="$PARAM[style]" />
+					<param name="border" value="30" />
+				</include>
 				<texturefocus border="30">buttons/$PARAM[style]-fo.png</texturefocus>
 				<texturenofocus border="30">buttons/$PARAM[style]-nofo.png</texturenofocus>
 				<visible>$PARAM[visible]</visible>
@@ -266,7 +270,7 @@
 				<control type="image">
 					<width>400</width>
 					<height>80</height>
-					<texture>lists/category-mark.png</texture>
+					<texture colordiffuse="accent_bright">lists/category-mark.png</texture>
 				</control>
 				<control type="group">
 					<width>400</width>

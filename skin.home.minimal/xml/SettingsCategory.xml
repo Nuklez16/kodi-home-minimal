@@ -84,7 +84,7 @@
 			<font>hm_label</font>
 			<textcolor>text_secondary</textcolor>
 			<focusedcolor>text</focusedcolor>
-			<texturefocus>lists/category-mark.png</texturefocus>
+			<texturefocus colordiffuse="accent_bright">lists/category-mark.png</texturefocus>
 			<texturenofocus />
 		</control>
 		<!-- Kodi draws the current category with its focus texture; the ring belongs to the remote only -->

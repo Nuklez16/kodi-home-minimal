@@ -1,3 +1,11 @@
+[B]0.3.0[/B]
+- Next episode: a panel near the end of an episode with "Play now" and "Hide". "Play now" marks the episode before as watched. Kodi's setting "Play next video automatically" now also works for episodes started from the home screen, and goes on with the next season
+- "Skip intro" at the start of a chapter with that name, "Skip to chapter 2" when the first chapter of an episode is short and has no name. Only for files with chapters
+- Audio and subtitles share one button in the playback controls. It opens a panel with both lists, a mark at the ones in use, "Find subtitles" and Kodi's settings
+- The name of the focused playback button is larger
+- Kodi 20: "From start" on a page starts the video without asking whether to resume
+- The dialog to find subtitles has a focus when no subtitle add-on is installed
+
 [B]0.2.2[/B]
 - Home screen: rows with more than six posters go round. After the last poster comes the first again, without a jump back. The poster in focus stays at the left and the row moves behind it. Left on the first poster still opens the menu
 - Needs the helper 0.2.2; with an older one, Right on the last poster jumps back to the first as before
