@@ -57,7 +57,8 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 | Left or Back, on the letters | opens the menu |
 | Right or Back, in the menu | closes the menu |
 | Up and Down, on the home screen | the next or previous row, round and round |
-| Right, from the last poster on the home screen | back to the first one |
+| Right, on the home screen | the next poster. After the last one the row goes on with the first. A row of six or fewer posters does not move; there the focus goes back to the first |
+| Back, on the home screen | opens the menu, from any poster |
 | Up, from the top row of Movies or TV Shows | the Sort button. "Genre" in its list shows a card for every genre |
 | OK, twice on the same sort order | reverses the order |
 | Back, in Movies or TV Shows | opens the menu |
@@ -76,6 +77,8 @@ It sets each of them once. Change them back in Kodi's settings if you like; the 
 - A genre always opens in the order Title, A to Z.
 - A genre card shows a picture from the newest film or show in it that no other card uses. Without the helper it is plain.
 - The rows of the home screen load one after the other, so right after the start Up and Down can take a second or two to work.
+- On the home screen, Left on the first poster opens the menu. If you got there by going past the last one, that takes up to a second; before that, Left goes back to the last poster.
+- While Right is held down on the home screen, a row can skip a little when it starts over. Without the helper, a row stops at its end and jumps back to the first poster.
 - Where Kodi uses Python 3.12.0 to 3.12.6, such as on Ubuntu 24.04, a fault in Python can crash Kodi when several add-ons run at the same moment. The helper avoids that for its own rows; it cannot for other add-ons. Kodi's own builds use Python 3.11, which does not have the fault.
 - A long plot on the home screen stops after three lines, sometimes in the middle of a sentence. The Plot button on its page has all of it.
 - Shows can be sorted by number of episodes. Kodi cannot sort them by number of unwatched episodes.

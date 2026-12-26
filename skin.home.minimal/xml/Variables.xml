@@ -40,19 +40,24 @@
 		without films: Kodi logs an error for an empty path.
 	-->
 	<variable name="HM_ContinuePathVar">
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.501))">plugin://plugin.video.homeminimal/?action=continue&amp;reload=$INFO[Window(Home).Property(hm.reload.501)]</value>
+		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.501))">plugin://plugin.video.homeminimal/?action=continue&amp;loop=6&amp;reload=$INFO[Window(Home).Property(hm.reload.501)]</value>
 		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">special://skin/playlists/none.xsp</value>
 		<value>special://skin/playlists/inprogress_movies.xsp</value>
 	</variable>
 	<variable name="HM_RecentShowsPathVar">
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.502))">plugin://plugin.video.homeminimal/?action=recent_shows&amp;reload=$INFO[Window(Home).Property(hm.reload.502)]</value>
+		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.502))">plugin://plugin.video.homeminimal/?action=recent_shows&amp;loop=6&amp;reload=$INFO[Window(Home).Property(hm.reload.502)]</value>
 		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">special://skin/playlists/none.xsp</value>
 		<value>special://skin/playlists/recent_tvshows.xsp</value>
 	</variable>
 	<variable name="HM_RecentMoviesPathVar">
-		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.503))">plugin://plugin.video.homeminimal/?action=recent_movies&amp;reload=$INFO[Window(Home).Property(hm.reload.503)]</value>
+		<value condition="System.AddonIsEnabled(plugin.video.homeminimal) + !String.IsEmpty(Window(Home).Property(hm.reload.503))">plugin://plugin.video.homeminimal/?action=recent_movies&amp;loop=6&amp;reload=$INFO[Window(Home).Property(hm.reload.503)]</value>
 		<value condition="System.AddonIsEnabled(plugin.video.homeminimal)">special://skin/playlists/none.xsp</value>
 		<value>videodb://recentlyaddedmovies/</value>
+	</variable>
+	<variable name="HM_HomeLoopVar">
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),502)">$INFO[Container(502).ListItem.Property(hm.loop)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hm.row),503)">$INFO[Container(503).ListItem.Property(hm.loop)]</value>
 	</variable>
 	<variable name="HM_HomeTitleVar">
 		<value condition="String.IsEqual(Window(Home).Property(hm.row),501)">$INFO[Container(501).ListItem.Label]</value>

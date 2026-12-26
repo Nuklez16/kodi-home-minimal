@@ -211,13 +211,16 @@
 		selectedcolor: Kodi uses it for the video that is playing, white if not set.
 	-->
 	<include name="HM_Card">
+		<param name="settled">false</param>
 		<definition>
 			<control type="group">
 				<left>16</left>
 				<top>24</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<include condition="$PARAM[focused]">HM_FocusZoom</include>
+				<include content="HM_FocusZoom" condition="$PARAM[focused]">
+					<param name="settled" value="$PARAM[settled]" />
+				</include>
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
@@ -259,6 +262,7 @@
 				</control>
 				<include content="HM_FocusRing" condition="$PARAM[focused]">
 					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="$PARAM[settled]" />
 				</include>
 			</control>
 			<control type="group">
@@ -277,6 +281,7 @@
 				</control>
 				<include content="HM_CardTitleFocused" condition="$PARAM[focused]">
 					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="$PARAM[settled]" />
 					<param name="width" value="$PARAM[width]" />
 					<param name="title" value="$PARAM[title]" />
 				</include>
@@ -316,6 +321,7 @@
 	</include>
 
 	<include name="HM_CardTitleFocused">
+		<param name="settled">false</param>
 		<definition>
 			<control type="label">
 				<width>$PARAM[width]</width>
@@ -327,6 +333,7 @@
 				<label>$PARAM[title]</label>
 				<include content="HM_FocusFade">
 					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="$PARAM[settled]" />
 				</include>
 			</control>
 		</definition>
@@ -335,21 +342,28 @@
 	<!--
 		Focus motion for things inside a focusedlayout.
 			id  the container; a focusedlayout is also drawn while its container is not focused, the fade hides it then
+			settled  condition: it is the focused one without having got there, see hm_home_loop in Timers.xml. No motion then
 	-->
 	<include name="HM_FocusFade">
+		<param name="settled">false</param>
 		<definition>
-			<animation effect="fade" start="0" end="100" time="150" tween="cubic" easing="out">Focus</animation>
+			<animation effect="fade" start="0" end="100" time="150" tween="cubic" easing="out" condition="![$PARAM[settled]]">Focus</animation>
 			<animation effect="fade" start="100" end="0" time="150" tween="cubic" easing="out">UnFocus</animation>
 			<animation effect="fade" start="100" end="0" time="150" tween="cubic" easing="out" condition="!Control.HasFocus($PARAM[id])">Conditional</animation>
 		</definition>
 	</include>
 	<include name="HM_FocusZoom">
-		<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out">Focus</animation>
-		<animation effect="zoom" start="106" end="100" center="auto" time="150" tween="cubic" easing="out">UnFocus</animation>
+		<param name="settled">false</param>
+		<definition>
+			<animation effect="zoom" start="100" end="106" center="auto" time="150" tween="cubic" easing="out" condition="![$PARAM[settled]]">Focus</animation>
+			<animation effect="zoom" start="106" end="100" center="auto" time="150" tween="cubic" easing="out">UnFocus</animation>
+			<animation effect="zoom" start="100" end="106" center="auto" time="0" condition="$PARAM[settled]">Conditional</animation>
+		</definition>
 	</include>
 
 	<!-- The focus ring around its parent group, for use in a focusedlayout. id: the container -->
 	<include name="HM_FocusRing">
+		<param name="settled">false</param>
 		<definition>
 			<control type="image">
 				<left>-7</left>
@@ -359,6 +373,7 @@
 				<texture border="16">hm/ring.png</texture>
 				<include content="HM_FocusFade">
 					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="$PARAM[settled]" />
 				</include>
 			</control>
 		</definition>
@@ -376,6 +391,8 @@
 			watched   condition: show the tick
 	-->
 	<include name="HM_PosterLayouts">
+		<param name="condition">true</param>
+		<param name="settled">false</param>
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="sub">$VAR[HM_CardSubVar]</param>
 		<param name="art">$VAR[HM_PosterVar]</param>
@@ -383,7 +400,7 @@
 		<param name="started">ListItem.IsResumable</param>
 		<param name="watched">Integer.IsGreater(ListItem.PlayCount,0)</param>
 		<definition>
-			<itemlayout width="280" height="516">
+			<itemlayout condition="$PARAM[condition]" width="280" height="516">
 				<include content="HM_Card">
 					<param name="focused" value="false" />
 					<param name="id" value="$PARAM[id]" />
@@ -399,10 +416,11 @@
 					<param name="watched" value="$PARAM[watched]" />
 				</include>
 			</itemlayout>
-			<focusedlayout width="280" height="516">
+			<focusedlayout condition="$PARAM[condition]" width="280" height="516">
 				<include content="HM_Card">
 					<param name="focused" value="true" />
 					<param name="id" value="$PARAM[id]" />
+					<param name="settled" value="$PARAM[settled]" />
 					<param name="width" value="248" />
 					<param name="height" value="372" />
 					<param name="label_top" value="428" />
@@ -495,7 +513,7 @@
 			<textcolor>text</textcolor>
 			<texturefocus border="16">hm/$PARAM[style]-fo.png</texturefocus>
 			<texturenofocus border="16">hm/$PARAM[style]-nofo.png</texturenofocus>
-			<include condition="$PARAM[zoom]">HM_FocusZoom</include>
+			<include content="HM_FocusZoom" condition="$PARAM[zoom]" />
 		</definition>
 	</include>
 

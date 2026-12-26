@@ -49,6 +49,37 @@
         <stop>Control.HasFocus(100) | !Window.IsActive(home)</stop>
         <onstart>SetFocus(100)</onstart>
     </timer>
+    <!--
+        Home: on a copy of one of the first cards (see Home.xml), change to the card itself. The cards around both are the
+        same, so nothing is to be seen. This waits until the row rests, or does it on the way when a key is held down.
+        A list scrolls to its new place, but not when its layouts change: hm.side switches between two that are the same.
+        Kodi does not play the Focus animation right then, so hm.settled.<row> has the card drawn as focused without one,
+        until the focus moves on.
+    -->
+    <timer>
+        <name>hm_home_loop</name>
+        <description>Home: from the copy of a card to the card</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [Control.HasFocus(501) | Control.HasFocus(502) | Control.HasFocus(503)] + [Control.IsVisible(111) | Control.IsVisible(112) | Integer.IsGreater(Control.GetLabel(110),3)]</start>
+        <!-- Kodi looks at timers twice a second: done the next time, ready again after that -->
+        <stop>true</stop>
+        <onstart condition="Control.HasFocus(501)">SetFocus(501,$INFO[Control.GetLabel(110)],absolute)</onstart>
+        <onstart condition="Control.HasFocus(501)">SetProperty(hm.settled.501,$INFO[Container(501).CurrentItem],home)</onstart>
+        <onstart condition="Control.HasFocus(502)">SetFocus(502,$INFO[Control.GetLabel(110)],absolute)</onstart>
+        <onstart condition="Control.HasFocus(502)">SetProperty(hm.settled.502,$INFO[Container(502).CurrentItem],home)</onstart>
+        <onstart condition="Control.HasFocus(503)">SetFocus(503,$INFO[Control.GetLabel(110)],absolute)</onstart>
+        <onstart condition="Control.HasFocus(503)">SetProperty(hm.settled.503,$INFO[Container(503).CurrentItem],home)</onstart>
+        <onstart condition="String.IsEmpty(Window(Home).Property(hm.side))">SetProperty(hm.side,1,home)</onstart>
+        <onstart condition="!String.IsEmpty(Window(Home).Property(hm.side))">ClearProperty(hm.side,home)</onstart>
+    </timer>
+    <timer>
+        <name>hm_home_unsettle</name>
+        <description>Home: the focus moved on, animate it again</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + [[!String.IsEmpty(Window(Home).Property(hm.settled.501)) + ![Control.HasFocus(501) + String.IsEqual(Container(501).CurrentItem,Window(Home).Property(hm.settled.501))]] | [!String.IsEmpty(Window(Home).Property(hm.settled.502)) + ![Control.HasFocus(502) + String.IsEqual(Container(502).CurrentItem,Window(Home).Property(hm.settled.502))]] | [!String.IsEmpty(Window(Home).Property(hm.settled.503)) + ![Control.HasFocus(503) + String.IsEqual(Container(503).CurrentItem,Window(Home).Property(hm.settled.503))]]]</start>
+        <stop>!Window.IsActive(home) | [String.IsEmpty(Window(Home).Property(hm.settled.501)) + String.IsEmpty(Window(Home).Property(hm.settled.502)) + String.IsEmpty(Window(Home).Property(hm.settled.503))]</stop>
+        <onstart>ClearProperty(hm.settled.501,home)</onstart>
+        <onstart>ClearProperty(hm.settled.502,home)</onstart>
+        <onstart>ClearProperty(hm.settled.503,home)</onstart>
+    </timer>
     <!-- The helper's service has the rows load one after the other, see HM_ContinuePathVar. This is for when it does not run. -->
     <timer>
         <name>hm_home_wait</name>

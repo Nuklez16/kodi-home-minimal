@@ -6,8 +6,11 @@
 			501, 502, 503  Continue watching, Recently added TV Shows, Recently added Movies
 			               Window(Home).Property(hm.row) holds the id of the row on screen. Hidden rows stay
 			               loaded (allowhiddenfocus), so the others know whether they are empty.
-			               Down goes on to the next row and from the last to the first, Up the other way round. Right on
-			               the last card goes back to the first one; Left on the first opens the menu.
+			               Down goes on to the next row and from the last to the first, Up the other way round.
+			               Left on the first card opens the menu. A row that does not fit on the screen goes round: the
+			               helper adds copies of the first cards after the last (loop=6: only when there are more than
+			               six), and Timers.xml (hm_home_loop) changes from a copy to the real card without a trace.
+			               In a row that fits, Right on the last card goes back to the first.
 			100            takes the focus while nothing else can. Timers.xml (hm_home_*) moves it on to the
 			               first row with items, or to 9100 when the library is empty.
 			9100           "Open Settings" in the empty library
@@ -37,6 +40,35 @@
 				<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),502) + Integer.IsGreater(Container(502).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(502)</onfocus>
 				<onfocus condition="String.IsEqual(Window(Home).Property(hm.row),503) + Integer.IsGreater(Container(503).NumItems,0) + [Library.HasContent(movies) | Library.HasContent(tvshows)]">SetFocus(503)</onfocus>
 			</control>
+			<!-- 110: the place of the first card that the focused one is a copy of. 111 or 112 shows up when the row has
+			     come to rest on a copy: its scroll time after the last step. For hm_home_loop in Timers.xml. -->
+			<control type="label" id="110">
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<label>$VAR[HM_HomeLoopVar]</label>
+			</control>
+			<control type="label" id="111">
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<visible>String.IsEqual(Control.GetLabel(110),0) | String.IsEqual(Control.GetLabel(110),2)</visible>
+				<animation type="Visible" reversible="false">
+					<effect type="fade" start="0" end="100" delay="230" time="10" />
+				</animation>
+			</control>
+			<control type="label" id="112">
+				<left>-100</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<visible>String.IsEqual(Control.GetLabel(110),1) | String.IsEqual(Control.GetLabel(110),3)</visible>
+				<animation type="Visible" reversible="false">
+					<effect type="fade" start="0" end="100" delay="230" time="10" />
+				</animation>
+			</control>
 			<control type="group">
 				<visible>Library.HasContent(movies) | Library.HasContent(tvshows)</visible>
 				<include>HM_WindowFade</include>
@@ -54,7 +86,7 @@
 					<param name="icon" value="hm/icon_chevron_down.png" />
 					<param name="icon_visible" value="[Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)] | [Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)] | [Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)]" />
 				</include>
-				<control type="list" id="501">
+				<control type="fixedlist" id="501">
 					<description>Continue watching</description>
 					<left>160</left>
 					<top>526</top>
@@ -63,24 +95,36 @@
 					<orientation>horizontal</orientation>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
+					<!-- the focus stays on the first place; in a row that fits, and at the end of one without copies, it moves -->
+					<focusposition>0</focusposition>
+					<movement>5</movement>
 					<onfocus>SetProperty(hm.row,501,home)</onfocus>
 					<onup condition="Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</onup>
 					<onup condition="!Integer.IsGreater(Container(503).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</onup>
 					<ondown condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</ondown>
 					<ondown condition="!Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</ondown>
-					<onright>SetFocus(501,0,absolute)</onright>
+					<onright condition="String.IsEmpty(Container(501).ListItem.Property(hm.loop))">SetFocus(501,0,absolute)</onright>
+					<onright condition="!String.IsEmpty(Container(501).ListItem.Property(hm.loop))">SetFocus(501,$INFO[Container(501).ListItem.Property(hm.loop)],absolute)</onright>
 					<onleft>7103</onleft>
 					<onclick condition="Container(501).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container(501).ListItem.FolderPath]",return)</onclick>
 					<onclick condition="!Container(501).ListItem.IsFolder">Action(Info)</onclick>
 					<onback>SetFocus(7103)</onback>
 					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),501)</visible>
 					<include>HM_HomeRowSwitch</include>
+					<!-- twice the same, see hm_home_loop in Timers.xml. Behind a dialog Kodi does not know CurrentItem. -->
 					<include content="HM_PosterLayouts">
 						<param name="id" value="501" />
+						<param name="settled" value="!String.IsEmpty(Window(Home).Property(hm.settled.501)) + [String.IsEqual(Container(501).CurrentItem,Window(Home).Property(hm.settled.501)) | System.HasActiveModalDialog]" />
+						<param name="condition" value="String.IsEmpty(Window(Home).Property(hm.side))" />
+					</include>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="501" />
+						<param name="settled" value="!String.IsEmpty(Window(Home).Property(hm.settled.501)) + [String.IsEqual(Container(501).CurrentItem,Window(Home).Property(hm.settled.501)) | System.HasActiveModalDialog]" />
+						<param name="condition" value="!String.IsEmpty(Window(Home).Property(hm.side))" />
 					</include>
 					<content target="videos">$VAR[HM_ContinuePathVar]</content>
 				</control>
-				<control type="list" id="502">
+				<control type="fixedlist" id="502">
 					<description>Recently added TV Shows</description>
 					<left>160</left>
 					<top>526</top>
@@ -89,24 +133,36 @@
 					<orientation>horizontal</orientation>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
+					<!-- the focus stays on the first place; in a row that fits, and at the end of one without copies, it moves -->
+					<focusposition>0</focusposition>
+					<movement>5</movement>
 					<onfocus>SetProperty(hm.row,502,home)</onfocus>
 					<onup condition="Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</onup>
 					<onup condition="!Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</onup>
 					<ondown condition="Integer.IsGreater(Container(503).NumItems,0)">SetFocus(503)</ondown>
 					<ondown condition="!Integer.IsGreater(Container(503).NumItems,0) + Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</ondown>
-					<onright>SetFocus(502,0,absolute)</onright>
+					<onright condition="String.IsEmpty(Container(502).ListItem.Property(hm.loop))">SetFocus(502,0,absolute)</onright>
+					<onright condition="!String.IsEmpty(Container(502).ListItem.Property(hm.loop))">SetFocus(502,$INFO[Container(502).ListItem.Property(hm.loop)],absolute)</onright>
 					<onleft>7103</onleft>
 					<onclick condition="Container(502).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container(502).ListItem.FolderPath]",return)</onclick>
 					<onclick condition="!Container(502).ListItem.IsFolder">Action(Info)</onclick>
 					<onback>SetFocus(7103)</onback>
 					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),502)</visible>
 					<include>HM_HomeRowSwitch</include>
+					<!-- twice the same, see hm_home_loop in Timers.xml. Behind a dialog Kodi does not know CurrentItem. -->
 					<include content="HM_PosterLayouts">
 						<param name="id" value="502" />
+						<param name="settled" value="!String.IsEmpty(Window(Home).Property(hm.settled.502)) + [String.IsEqual(Container(502).CurrentItem,Window(Home).Property(hm.settled.502)) | System.HasActiveModalDialog]" />
+						<param name="condition" value="String.IsEmpty(Window(Home).Property(hm.side))" />
+					</include>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="502" />
+						<param name="settled" value="!String.IsEmpty(Window(Home).Property(hm.settled.502)) + [String.IsEqual(Container(502).CurrentItem,Window(Home).Property(hm.settled.502)) | System.HasActiveModalDialog]" />
+						<param name="condition" value="!String.IsEmpty(Window(Home).Property(hm.side))" />
 					</include>
 					<content target="videos">$VAR[HM_RecentShowsPathVar]</content>
 				</control>
-				<control type="list" id="503">
+				<control type="fixedlist" id="503">
 					<description>Recently added Movies</description>
 					<left>160</left>
 					<top>526</top>
@@ -115,20 +171,32 @@
 					<orientation>horizontal</orientation>
 					<scrolltime tween="cubic" easing="out">200</scrolltime>
 					<preloaditems>2</preloaditems>
+					<!-- the focus stays on the first place; in a row that fits, and at the end of one without copies, it moves -->
+					<focusposition>0</focusposition>
+					<movement>5</movement>
 					<onfocus>SetProperty(hm.row,503,home)</onfocus>
 					<onup condition="Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</onup>
 					<onup condition="!Integer.IsGreater(Container(502).NumItems,0) + Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</onup>
 					<ondown condition="Integer.IsGreater(Container(501).NumItems,0)">SetFocus(501)</ondown>
 					<ondown condition="!Integer.IsGreater(Container(501).NumItems,0) + Integer.IsGreater(Container(502).NumItems,0)">SetFocus(502)</ondown>
-					<onright>SetFocus(503,0,absolute)</onright>
+					<onright condition="String.IsEmpty(Container(503).ListItem.Property(hm.loop))">SetFocus(503,0,absolute)</onright>
+					<onright condition="!String.IsEmpty(Container(503).ListItem.Property(hm.loop))">SetFocus(503,$INFO[Container(503).ListItem.Property(hm.loop)],absolute)</onright>
 					<onleft>7103</onleft>
 					<onclick condition="Container(503).ListItem.IsFolder">ActivateWindow(Videos,"$INFO[Container(503).ListItem.FolderPath]",return)</onclick>
 					<onclick condition="!Container(503).ListItem.IsFolder">Action(Info)</onclick>
 					<onback>SetFocus(7103)</onback>
 					<visible allowhiddenfocus="true">String.IsEqual(Window(Home).Property(hm.row),503)</visible>
 					<include>HM_HomeRowSwitch</include>
+					<!-- twice the same, see hm_home_loop in Timers.xml. Behind a dialog Kodi does not know CurrentItem. -->
 					<include content="HM_PosterLayouts">
 						<param name="id" value="503" />
+						<param name="settled" value="!String.IsEmpty(Window(Home).Property(hm.settled.503)) + [String.IsEqual(Container(503).CurrentItem,Window(Home).Property(hm.settled.503)) | System.HasActiveModalDialog]" />
+						<param name="condition" value="String.IsEmpty(Window(Home).Property(hm.side))" />
+					</include>
+					<include content="HM_PosterLayouts">
+						<param name="id" value="503" />
+						<param name="settled" value="!String.IsEmpty(Window(Home).Property(hm.settled.503)) + [String.IsEqual(Container(503).CurrentItem,Window(Home).Property(hm.settled.503)) | System.HasActiveModalDialog]" />
+						<param name="condition" value="!String.IsEmpty(Window(Home).Property(hm.side))" />
 					</include>
 					<content target="videos">$VAR[HM_RecentMoviesPathVar]</content>
 				</control>

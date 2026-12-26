@@ -106,6 +106,35 @@ def recent_show_entries(library, strings=None):
     return result
 
 
+def with_copies(found, fits):
+    """Add copies of the first entries at the end, so that a row of the home screen can go round.
+
+    fits: how many cards the row shows, None for no copies. A row with no more than that needs none.
+    "loop" of a copy is the place of the entry it copies. The skin leaves a copy as soon as it can, which
+    takes half a second; three screenfuls keep a row going that long while a key is held down. When a row loads again Kodi finds the focused
+    card by its path, so a copy has another one.
+    """
+    fits = int(fits) if (fits or "").isdigit() else 0
+    found = [entry for entry in found if entry["url"]]  # listing.py skips the others, "loop" must not count them
+    if not fits or len(found) <= fits:
+        return found
+    copies = []
+    for i in range(3 * fits):
+        place = i % len(found)
+        copies.append(dict(found[place], loop=place, url=_other_path(found[place], i), file=found[place]["url"]))
+    return found + copies
+
+
+def _other_path(entry, i):
+    if entry["is_folder"]:
+        return "%s?copy=%d" % (entry["url"], i)
+    if entry["mediatype"] == "movie":
+        return "videodb://movies/titles/%s?copy=%d" % (entry["dbid"], i)
+    record = entry["record"]
+    return "videodb://tvshows/titles/%s/%s/%s?copy=%d" % (
+        record.get("tvshowid"), record.get("season"), entry["dbid"], i)
+
+
 def search_entries(library, query, strings=None):
     result = [movie_entry(m, formatting.movie_lines(m, strings))
               for m in library.search_movies(query)]

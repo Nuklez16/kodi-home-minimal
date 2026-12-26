@@ -74,3 +74,33 @@ def test_search_movies_then_shows():
     assert [(e["mediatype"], e["sub"]) for e in result] == [
         ("movie", "2026 \u00b7 1 h 58 min"), ("tvshow", "2 seasons")]
     assert rpc.calls[0][1]["filter"] == {"field": "title", "operator": "contains", "value": "a"}
+
+
+def _movies(count):
+    return [entries.movie_entry({"movieid": i, "title": "M%d" % i, "file": "/%d.mkv" % i}, ("", ""))
+            for i in range(count)]
+
+
+def test_copies_only_for_a_row_that_does_not_fit():
+    six = _movies(6)
+    assert entries.with_copies(six, "6") == six
+    assert entries.with_copies(_movies(20), None) == _movies(20)
+    assert entries.with_copies(_movies(20), "x") == _movies(20)
+    assert entries.with_copies([], "6") == []
+
+
+def test_copies_go_on_with_the_first_entries():
+    row = entries.with_copies(_movies(7), "6")
+    assert row[:7] == _movies(7)
+    copies = row[7:]
+    assert [c["loop"] for c in copies] == [i % 7 for i in range(18)]
+    assert [c["label"] for c in copies] == ["M%d" % (i % 7) for i in range(18)]
+    assert copies[8]["file"] == "/1.mkv"
+    assert len({entry["url"] for entry in row}) == len(row)  # Kodi finds the focused card by its path
+
+
+def test_copies_leave_out_what_the_listing_leaves_out():
+    broken = dict(_movies(1)[0], url="")
+    row = entries.with_copies([broken] + _movies(8), "6")
+    assert [entry["label"] for entry in row[:8]] == ["M%d" % i for i in range(8)]
+    assert row[8]["loop"] == 0 and row[8]["label"] == "M0"

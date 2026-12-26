@@ -34,7 +34,7 @@ def build(entry):
                             "WatchedEpisodes": str(watched),
                             "UnWatchedEpisodes": str(max(0, total - watched))})
     else:
-        tag.setFilenameAndPath(entry["url"])
+        tag.setFilenameAndPath(entry.get("file") or entry["url"])
         if (record.get("runtime") or 0) > 0:
             tag.setDuration(int(record["runtime"]))
         position, total = formatting.resume_times(record)
@@ -51,6 +51,8 @@ def build(entry):
         # "33 min left" on its own, for views that show the episode code elsewhere.
         item.setProperty("hm.left", formatting.time_left(record, _format_strings()))
 
+    if "loop" in entry:
+        item.setProperty("hm.loop", str(entry["loop"]))
     item.setProperty("hm.facts", entry["facts"])
     item.setProperty("hm.sub", entry["sub"])
     item.setArt(entry["art"])

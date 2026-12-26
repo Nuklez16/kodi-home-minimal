@@ -30,7 +30,8 @@ def run(argv):
             _root(handle, argv[0])
         elif action in ROUTES:
             content, builder, category = ROUTES[action]
-            _finish(handle, content, builder(Library(), strings.format_strings()), category)
+            found = builder(Library(), strings.format_strings())
+            _finish(handle, content, entries.with_copies(found, params.get("loop")), category)
         elif action == "letters":  # RunPlugin, not a listing
             letters.publish()
         elif action == "search":

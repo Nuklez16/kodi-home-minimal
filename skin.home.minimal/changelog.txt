@@ -1,3 +1,7 @@
+[B]0.2.2[/B]
+- Home screen: rows with more than six posters go round. After the last poster comes the first again, without a jump back. The poster in focus stays at the left and the row moves behind it. Left on the first poster still opens the menu
+- Needs the helper 0.2.2; with an older one, Right on the last poster jumps back to the first as before
+
 [B]0.2.1[/B]
 - Fewer crashes of Kodi right after it starts, seen where Kodi uses Python 3.12.0 to 3.12.6, such as on Ubuntu 24.04. The rows of the home screen now load one after the other instead of all at once, and only once at the start. The other rows can appear a second or two after the first
 - Larger buttons on the pages of films, episodes and shows, with their name inside, in one even row. "Mark watched" and "Add favourite" change to "Watched" and "Favourite" with a filled icon
